@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup: Tablet (list-detail)</title>
+<link rel="stylesheet" href="mockup.css">
+<script src="mockup.js"></script>
+<style>
+  .panes { flex: 1; display: flex; overflow: hidden; }
+  .listpane { width: 360px; background: var(--surface); overflow: hidden; padding-bottom: 12px; }
+  .detail { flex: 1; margin: 0 16px 16px 0; border-radius: 28px; background: var(--surface-low); overflow: hidden; padding: 8px 20px 20px; }
+  .row.selected { background: var(--secondary-container) !important; }
+  .reading { display: grid; grid-template-columns: 1fr auto 80px; gap: 8px; padding: 9px 14px; border-radius: 6px; background: var(--surface-lowest); font-size: 14px; }
+  .reading .n { font-family: "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+  .reading .ts { text-align: right; font-size: 12px; color: var(--on-surface-variant); }
+</style>
+</head>
+<body>
+<div class="device tablet">
+  <div data-statusbar></div>
+  <div class="panes">
+    <nav class="rail" data-active="rooms">
+      <span class="avatar home" style="width:48px;height:48px;border-radius:16px;font-size:20px;margin-bottom:12px">H</span>
+    </nav>
+    <div class="listpane">
+      <div class="topbar" style="padding-left:20px">
+        <span class="title">Living room</span>
+        <span class="icon-btn"><i data-icon="search"></i></span>
+      </div>
+      <div class="chips">
+        <span class="chip"><i data-icon="thermo" data-size="18"></i>21.4 °C</span>
+        <span class="chip"><i data-icon="drop" data-size="18"></i>48 %</span>
+        <span class="chip"><i data-icon="bulb" data-size="18"></i>2 on</span>
+      </div>
+      <div class="section-label">Lights</div>
+      <div class="list">
+        <div class="row">
+          <span class="ic warm"><i data-icon="bulb"></i></span>
+          <div><div class="t">Ceiling</div><div class="s">on · 80 %</div></div>
+          <span class="switch on"></span>
+          <div class="full slider warm" style="--v:0.8"><span class="act"></span><span class="handle"></span><span class="inact"></span></div>
+        </div>
+        <div class="row">
+          <span class="ic"><i data-icon="bulb"></i></span>
+          <div><div class="t">Floor lamp</div><div class="s">off</div></div>
+          <span class="switch"></span>
+        </div>
+      </div>
+      <div class="section-label">Climate</div>
+      <div class="list">
+        <div class="row selected">
+          <span class="ic active"><i data-icon="thermo"></i></span>
+          <div><div class="t">Heating</div><div class="s">Actual 21.4 ° · target 21.0 °</div></div>
+          <div class="trail"><i data-icon="right"></i></div>
+        </div>
+        <div class="row">
+          <span class="ic"><i data-icon="blinds"></i></span>
+          <div><div class="t">South blind</div><div class="s">40 % open</div></div>
+          <div class="trail"><i data-icon="right"></i></div>
+        </div>
+        <div class="row">
+          <span class="ic"><i data-icon="window"></i></span>
+          <div><div class="t">Left window</div><div class="s">closed</div></div>
+          <div class="trail"><i data-icon="right"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="detail">
+      <div class="topbar" style="padding-left:0">
+        <span class="title" style="font-size:24px;font-weight:600">Living room heating</span>
+        <span class="icon-btn"><i data-icon="star"></i></span>
+        <span class="icon-btn"><i data-icon="more"></i></span>
+      </div>
+      <div style="display:grid;grid-template-columns:330px 1fr;gap:20px">
+        <div class="card" style="display:flex;flex-direction:column;align-items:center;padding:16px 10px">
+          <div id="dial"></div>
+          <div style="display:flex;gap:30px;margin-top:-66px;position:relative">
+            <span class="icon-btn tonal"><i data-icon="remove"></i></span>
+            <span class="icon-btn tonal"><i data-icon="add"></i></span>
+          </div>
+          <div class="segmented" style="width:100%;margin-top:22px;padding:0 6px">
+            <span>Off</span><span class="selected">Auto</span><span>Manual</span><span>Boost</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="chart-card">
+            <div class="chart-title"><span class="key s1"></span>Temperature today <span class="muted" style="font-weight:400">°C</span></div>
+            <div id="c1"></div>
+          </div>
+          <div class="list" style="margin:0">
+            <div class="reading highlight"><span class="n">measured-temp</span><b>21.4</b><span class="ts">15:30:09</span></div>
+            <div class="reading"><span class="n">desired-temp</span><b>21.0</b><span class="ts">06:00:00</span></div>
+            <div class="reading"><span class="n">valveposition</span><b>34</b><span class="ts">15:28:55</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div data-gesturebar></div>
+</div>
+<script>
+function render() {
+  document.getElementById("dial").innerHTML =
+    dial({ size: 290, min: 5, max: 30, value: 21.0, current: 21.4, sub: "Actual 21.4 °C" });
+  document.getElementById("c1").innerHTML =
+    lineChart({ w: document.getElementById("c1").clientWidth, h: 250, data: TEMP_DAY, yMin: 20, yMax: 23, yStep: 1, color: "var(--series-1)" });
+}
+</script>
+</body>
+</html>

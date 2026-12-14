@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup: Slider variants</title>
+<link rel="stylesheet" href="mockup.css">
+<script src="mockup.js"></script>
+<style>
+  .board { width: 1040px; background: var(--surface); border-radius: 32px; padding: 28px; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18); }
+  .board h1 { font-size: 24px; font-weight: 600; margin: 0 0 4px; }
+  .cells { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+  .cell { background: var(--surface-lowest); border-radius: 24px; padding: 18px 18px 20px; min-height: 196px; display: flex; flex-direction: column; }
+  .cell .note { font-size: 12.5px; color: var(--on-surface-variant); margin-top: auto; padding-top: 12px; line-height: 1.4; }
+  .lab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="board">
+  <h1>Sliders – variants and states</h1>
+  <div class="muted">Component family <span class="mono">FhemSlider</span> in the design system · Material 3 Expressive</div>
+  <div class="cells">
+
+    <div class="cell">
+      <div class="caption"><span class="num">1</span>Row slider · idle</div>
+      <div class="lab"><span style="display:flex;align-items:center;gap:8px"><i data-icon="bulb" data-size="20"></i>Ceiling</span><b>80 %</b></div>
+      <div class="slider warm" style="--v:0.8"><span class="act"></span><span class="handle"></span><span class="inact"></span></div>
+      <div class="note">slider,0,1,100 · value from reading <span class="mono">pct</span>. The dot at the end marks the maximum.</div>
+    </div>
+
+    <div class="cell">
+      <div class="caption"><span class="num">2</span>While dragging</div>
+      <div style="height:46px"></div>
+      <div class="slider warm dragging" style="--v:0.64">
+        <span class="act"><span class="bubble" style="left:auto;right:-46px;transform:none">64 %</span></span>
+        <span class="handle"></span><span class="inact"></span>
+      </div>
+      <div class="note">The handle becomes narrow, a value bubble shows the target value. Haptic tick per step; incoming events are ignored.</div>
+    </div>
+
+    <div class="cell">
+      <div class="caption"><span class="num">3</span>Pending</div>
+      <div class="lab"><span>Sent</span><span style="display:flex;align-items:center;gap:8px"><span class="spinner" style="width:16px;height:16px;border-width:2px"></span><b>64 %</b></span></div>
+      <div class="slider warm pending" style="--v:0.64">
+        <span class="act"></span><span class="handle"></span>
+        <span class="inact"></span>
+        <span class="ghost" style="left:calc((100% - 16px) * 0.30)"></span>
+      </div>
+      <div class="note">The handle pulses until the FHEM event confirms the value. The thin mark shows the last confirmed value (30 %).</div>
+    </div>
+
+    <div class="cell">
+      <div class="caption"><span class="num">4</span>With steps</div>
+      <div class="lab"><span>Fan level</span><b>6</b></div>
+      <div class="slider" id="stepped" style="--v:0.6">
+        <span class="act"></span><span class="handle"></span><span class="inact"></span>
+      </div>
+      <div class="slider-scale"><span>0</span><span>10</span></div>
+      <div class="note">selectnumbers,0,1,10 · tick marks for at most 20 steps, snapping to every step.</div>
+    </div>
+
+    <div class="cell">
+      <div class="caption"><span class="num">5</span>Tile as slider</div>
+      <div class="tile fill warm" style="--level:65%;height:112px">
+        <div class="head"><span class="ic"><i data-icon="bulb"></i></span><div><div class="name">Reading lamp</div><div class="meta">Living room</div></div></div>
+        <div class="value">65 <small>%</small></div>
+      </div>
+      <div class="note">Drag horizontally across the tile = dim, tap = toggle. Active only after a clearly horizontal movement.</div>
+    </div>
+
+    <div class="cell">
+      <div class="caption"><span class="num">6</span>Vertical (shutter)</div>
+      <div style="display:flex;gap:14px;align-items:stretch">
+        <div class="blind" style="--closed:60%;width:110px;height:132px;margin:0;flex:none"><span class="slats"></span><span class="pos">40 %</span></div>
+        <div style="display:flex;flex-direction:column;justify-content:space-between">
+          <span class="round-btn"><i data-icon="up"></i></span>
+          <span class="round-btn"><i data-icon="stop" data-size="20"></i></span>
+          <span class="round-btn"><i data-icon="down"></i></span>
+        </div>
+      </div>
+      <div class="note">Vertical drag sets the position (<span class="mono">pct</span>); up/stop/down next to it.</div>
+    </div>
+
+    <div class="cell" style="align-items:center">
+      <div class="caption" style="align-self:flex-start"><span class="num">7</span>Circular slider</div>
+      <div id="dial"></div>
+      <div class="note" style="align-self:stretch">Thermostat and <span class="mono">knob</span>. Outer mark = actual value.</div>
+    </div>
+
+    <div class="cell">
+      <div class="caption"><span class="num">8</span>Colour temperature and hue</div>
+      <div class="lab"><span>Colour temperature</span><b>3200 K</b></div>
+      <div class="grad ct" style="margin:10px 0 22px"><span class="knob" style="left:calc(27% - 4px)"></span></div>
+      <div class="lab"><span>Hue</span><b>210°</b></div>
+      <div class="grad hue" style="margin-top:10px"><span class="knob" style="left:calc(58% - 4px)"></span></div>
+      <div class="note">colorpicker,CT,2000,10,6500 and colorpicker,HUE,0,1,360</div>
+    </div>
+
+    <div class="cell">
+      <div class="caption"><span class="num">9</span>Thermostat value list</div>
+      <div class="lab"><span>Target temperature</span><b>21.0 °C</b></div>
+      <div class="slider" style="--v:0.64"><span class="act"></span><span class="handle"></span><span class="inact"></span></div>
+      <div class="slider-scale"><span>5.0</span><span>30.0</span></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <span class="chip">Off</span><span class="chip">On</span>
+      </div>
+      <div class="note">From <span class="mono">desired-temp:off,on,5.0,…,30.0</span>: the evenly spaced numeric part becomes the slider, off/on become chips.</div>
+    </div>
+  </div>
+</div>
+<script>
+function render() {
+  // Tick dots exactly at each step of selectnumbers,0,1,10 (value 6; the handle replaces its own dot)
+  const el = document.getElementById("stepped");
+  const w = el.clientWidth - 16;
+  for (let i = 0; i <= 10; i++) {
+    if (i === 6) continue;
+    const xPos = (w * i) / 10 + (i > 6 ? 16 : 0);
+    const dot = document.createElement("i");
+    dot.style.cssText = `position:absolute;top:20px;width:4px;height:4px;border-radius:50%;` +
+      `left:${Math.min(Math.max(xPos - 2, 6), el.clientWidth - 10)}px;` +
+      `background:${i < 6 ? "var(--on-primary)" : "var(--on-secondary-container)"};opacity:.7`;
+    el.appendChild(dot);
+  }
+  document.getElementById("dial").innerHTML =
+    dial({ size: 170, min: 5, max: 30, value: 21.0, current: 21.4, stroke: 14 });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="feature_dashboard_title">Favoriten</string>
+  <string name="feature_dashboard_placeholder">Hier erscheinen die Favoriten-Dashboards dieser Instanz.</string>
+</resources>

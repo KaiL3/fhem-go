@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup: Setup wizard</title>
+<link rel="stylesheet" href="mockup.css">
+<script src="mockup.js"></script>
+<style>
+  .step { display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding: 10px 4px; align-items: center; }
+  .step .st-t { font-size: 15px; font-weight: 500; }
+  .step .st-d { font-size: 12.5px; color: var(--on-surface-variant); }
+  .step .ok { color: var(--primary); }
+  .step .todo { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--outline-variant); }
+  .step.pending .st-t { color: var(--on-surface-variant); }
+  .bottom { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; padding: 12px 16px 14px; background: var(--surface); }
+  .kv { display: grid; grid-template-columns: 104px 1fr; gap: 4px 8px; font-size: 13.5px; }
+  .kv .k { color: var(--on-surface-variant); }
+</style>
+</head>
+<body>
+<div class="device">
+  <div data-statusbar></div>
+  <div class="topbar small">
+    <span class="icon-btn"><i data-icon="close"></i></span>
+    <span class="title">New instance</span>
+    <span class="muted" style="padding-right:16px;font-size:13px">Step 2 of 5</span>
+  </div>
+  <div class="progress" style="--p:40%;margin:0 16px"></div>
+  <div class="content">
+    <div class="pad" style="padding-top:20px">
+      <div class="headline">Check connection</div>
+      <div class="muted" style="margin:6px 0 20px">The app checks step by step whether FHEM is reachable.</div>
+      <div class="field focused"><label>Address</label>https://fhem.local:8084/fhem</div>
+    </div>
+    <div class="card" style="margin:16px 16px 0;padding:8px 14px" id="steps"></div>
+    <div class="card tonal" style="margin:12px 16px 0">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-weight:600">Recommended FHEM configuration</span>
+        <span class="muted"><i data-icon="copy" data-size="20"></i></span>
+      </div>
+      <div class="code">define WEBapp FHEMWEB 8084 global
+attr WEBapp HTTPS 1
+define allowed_WEBapp allowed
+attr allowed_WEBapp validFor WEBapp
+set allowed_WEBapp basicAuth app ****</div>
+    </div>
+    <div class="bottom"><span class="btn text">Back</span><span class="btn filled" id="next">Next</span></div>
+  </div>
+  <div data-gesturebar></div>
+  <div id="overlay"></div>
+</div>
+<script>
+const DONE = (t, d) => ({ state: "done", t, d });
+function render() {
+  const cert = new URLSearchParams(location.search).get("dialog") === "cert";
+  const steps = cert ? [
+    DONE("Server reachable", "fhem.local → 192.168.1.10 · 38 ms"),
+    { state: "busy", t: "TLS connection", d: "Self-signed certificate found" },
+    { state: "todo", t: "FHEMWEB detected" },
+    { state: "todo", t: "Login" },
+    { state: "todo", t: "CSRF token" },
+    { state: "todo", t: "Live connection" },
+  ] : [
+    DONE("Server reachable", "fhem.local → 192.168.1.10 · 38 ms"),
+    DONE("TLS connection", "Self-signed · fingerprint confirmed"),
+    DONE("FHEMWEB detected", "Instance WEBapp · port 8084"),
+    DONE("Login", "User app"),
+    DONE("CSRF token received", "csrf_1736…"),
+    { state: "busy", t: "Live connection", d: "Opening WebSocket …" },
+  ];
+  document.getElementById("steps").innerHTML = steps.map((s) => `
+    <div class="step ${s.state === "todo" ? "pending" : ""}">
+      ${s.state === "done" ? `<span class="ok">${icon("checkCircle", 26)}</span>` : s.state === "busy" ? '<span class="spinner"></span>' : '<span class="todo"></span>'}
+      <div><div class="st-t">${s.t}</div>${s.d ? `<div class="st-d">${s.d}</div>` : ""}</div>
+    </div>`).join("");
+
+  if (cert) {
+    document.getElementById("next").style.opacity = "0.4";
+    document.getElementById("overlay").innerHTML = `
+      <div class="scrim"></div>
+      <div class="dialog" style="top:150px">
+        <div style="display:flex;justify-content:center;color:var(--tertiary)">${icon("shield", 32)}</div>
+        <div class="headline" style="text-align:center;margin:12px 0 12px">Unknown certificate</div>
+        <div class="muted" style="font-size:14px;line-height:1.45;margin-bottom:14px">
+          <b style="color:var(--on-surface)">fhem.local:8084</b> uses a certificate that no known authority trusts.
+          This is normal for FHEM with <span class="mono">HTTPS 1</span>.
+        </div>
+        <div class="kv">
+          <span class="k">Issued to</span><span>FHEM</span>
+          <span class="k">Valid until</span><span>2035-03-12</span>
+          <span class="k">SHA-256</span><span class="mono" style="font-size:12.5px;line-height:1.5">3F:A9:12:7C:5E:01:B8:D2<br>9A:44:C0:7F:E3:21:6B:0B<br>…:7D:19:AE:0B:44</span>
+        </div>
+        <div class="muted" style="font-size:13px;margin:14px 0 6px">Compare the fingerprint on the FHEM server:</div>
+        <div class="code" style="font-size:11px">openssl x509 -in certs/server-cert.pem \\
+  -noout -fingerprint -sha256</div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px">
+          <span class="btn text">Cancel</span><span class="btn filled">Trust</span>
+        </div>
+      </div>`;
+  }
+}
+</script>
+</body>
+</html>

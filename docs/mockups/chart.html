@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup: Chart</title>
+<link rel="stylesheet" href="mockup.css">
+<script src="mockup.js"></script>
+</head>
+<body>
+<div class="device">
+  <div data-statusbar></div>
+  <div class="topbar small">
+    <span class="icon-btn"><i data-icon="back"></i></span>
+    <span class="title">Living room climate</span>
+    <span class="icon-btn"><i data-icon="fullscreen"></i></span>
+    <span class="icon-btn"><i data-icon="more"></i></span>
+  </div>
+  <div class="content" id="content">
+    <div class="segmented pad" style="padding:0 16px">
+      <span>1 h</span><span>6 h</span><span class="selected">Day</span><span>Week</span><span>Month</span><span>Year</span>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 4px">
+      <span class="icon-btn"><i data-icon="left"></i></span>
+      <span style="font-weight:600">Sun, 13 Dec 2026</span>
+      <span class="icon-btn"><i data-icon="right"></i></span>
+    </div>
+    <!-- One panel per y-axis of the gplot definition, shared time axis -->
+    <div class="chart-card" style="margin:0 16px">
+      <div class="chart-title"><span class="key s1"></span>Temperature <span class="muted" style="font-weight:400">°C</span><b id="r1" style="margin-left:auto;font-size:16px"></b></div>
+      <div id="c1"></div>
+    </div>
+    <div class="chart-card" style="margin:10px 16px 0">
+      <div class="chart-title"><span class="key s2"></span>Humidity <span class="muted" style="font-weight:400">%</span><b id="r2" style="margin-left:auto;font-size:16px"></b></div>
+      <div id="c2"></div>
+    </div>
+    <div class="chips" style="padding:12px 16px 8px">
+      <span class="chip selected"><span class="keydot s1"></span>Temperature</span>
+      <span class="chip selected"><span class="keydot s2"></span>Humidity</span>
+      <span class="chip"><i data-icon="filter" data-size="18"></i>Table</span>
+    </div>
+    <div class="card" style="margin:0 16px;padding:10px 14px">
+      <table class="stats" id="stats"></table>
+    </div>
+    <div class="muted" style="font-size:12px;padding:10px 20px 0">Source: FileLog_LR · temp4hum4.gplot · values top right apply at the crosshair</div>
+  </div>
+  <div data-gesturebar></div>
+</div>
+<script>
+function render() {
+  const t = 19 + 40 / 60; // crosshair snapped to the 19:40 sample
+  document.getElementById("c1").innerHTML =
+    lineChart({ w: 354, h: 150, data: TEMP_DAY, yMin: 20, yMax: 23, yStep: 1, color: "var(--series-1)", crosshair: t });
+  document.getElementById("c2").innerHTML =
+    lineChart({ w: 354, h: 150, data: HUM_DAY, yMin: 40, yMax: 55, yStep: 5, color: "var(--series-2)", crosshair: t });
+
+  const s1 = stats(TEMP_DAY), s2 = stats(HUM_DAY);
+  document.getElementById("stats").innerHTML = `
+    <tr><th></th><th>Min</th><th>Max</th><th>Avg</th><th>Last</th></tr>
+    <tr><td><span class="keydot s1"></span> Temperature</td><td>${fmt(s1.min)}</td><td>${fmt(s1.max)}</td><td>${fmt(s1.avg)}</td><td>${fmt(s1.cur)} °C</td></tr>
+    <tr><td><span class="keydot s2"></span> Humidity</td><td>${fmt(s2.min, 0)}</td><td>${fmt(s2.max, 0)}</td><td>${fmt(s2.avg, 0)}</td><td>${fmt(s2.cur, 0)} %</td></tr>`;
+
+  // While scrubbing, each panel header shows the value at the crosshair (not hidden by the finger)
+  document.getElementById("r1").textContent = `${fmt(valueAt(TEMP_DAY, t))} °C`;
+  document.getElementById("r2").textContent = `${fmt(valueAt(HUM_DAY, t), 0)} %`;
+}
+</script>
+</body>
+</html>

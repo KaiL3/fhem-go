@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup: Device detail (dimmer)</title>
+<link rel="stylesheet" href="mockup.css">
+<script src="mockup.js"></script>
+<style>
+  .hero { display: flex; flex-direction: column; align-items: center; padding: 4px 16px 18px; }
+  .hero .big-ic { width: 88px; height: 88px; border-radius: 32px; background: var(--warm-container); color: var(--warm); display: flex; align-items: center; justify-content: center; }
+  .hero h1 { font-size: 26px; font-weight: 600; margin: 14px 0 2px; }
+  .reading { display: grid; grid-template-columns: 1fr auto 72px; gap: 8px; align-items: center; padding: 10px 14px; border-radius: 6px; background: var(--surface-lowest); }
+  body[data-theme="dark"] .reading { background: var(--surface-container); }
+  .reading .n { font-family: "Cascadia Mono", Consolas, monospace; font-size: 13.5px; }
+  .reading .v { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .reading .ts { font-size: 12px; color: var(--on-surface-variant); text-align: right; font-variant-numeric: tabular-nums; }
+  .collapsed { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; font-size: 16px; font-weight: 500; }
+  .collapsed .muted { font-size: 14px; font-weight: 400; margin-left: 6px; }
+</style>
+</head>
+<body>
+<div class="device">
+  <div data-statusbar></div>
+  <div class="topbar small">
+    <span class="icon-btn"><i data-icon="back"></i></span>
+    <span class="title"></span>
+    <span class="icon-btn"><i data-icon="star"></i></span>
+    <span class="icon-btn"><i data-icon="more"></i></span>
+  </div>
+  <div class="content">
+    <div class="hero">
+      <div class="big-ic"><i data-icon="bulb" data-size="44"></i></div>
+      <h1>Living room ceiling</h1>
+      <div class="muted">on · 80 % · Lights</div>
+    </div>
+
+    <div class="card" style="margin:0 16px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <span style="font-weight:600">Brightness</span>
+        <span class="muted mono" style="font-size:12px">set pct</span>
+      </div>
+      <div style="font-size:48px;font-weight:600;letter-spacing:-1px;margin:4px 0 6px">80 <span style="font-size:24px;font-weight:500" class="muted">%</span></div>
+      <div class="slider big warm" style="--v:0.8">
+        <span class="act"></span><span class="handle"></span><span class="inact"></span>
+      </div>
+      <div class="slider-scale"><span>0</span><span>100</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
+        <span class="icon-btn tonal"><i data-icon="remove"></i></span>
+        <span class="muted" style="font-size:13px;display:flex;align-items:center;gap:6px"><i data-icon="tune" data-size="18"></i>Send on release</span>
+        <span class="icon-btn tonal"><i data-icon="add"></i></span>
+      </div>
+    </div>
+
+    <div class="btn-group" style="margin:14px 16px 0">
+      <span class="btn selected">On</span><span class="btn">Off</span><span class="btn">Toggle</span>
+    </div>
+
+    <div class="collapsed" style="padding-top:18px"><span>Readings</span><i data-icon="collapse"></i></div>
+    <div class="list">
+      <div class="reading highlight"><span class="n">pct</span><span class="v">80</span><span class="ts">15:30:12</span></div>
+      <div class="reading"><span class="n">state</span><span class="v">on</span><span class="ts">15:30:12</span></div>
+      <div class="reading"><span class="n">brightness</span><span class="v">204</span><span class="ts">15:30:12</span></div>
+      <div class="reading"><span class="n">RSSI</span><span class="v">-67</span><span class="ts">15:12:40</span></div>
+    </div>
+    <div class="collapsed"><span>More commands<span class="muted">14</span></span><i data-icon="expand"></i></div>
+    <div class="collapsed" style="padding-top:2px"><span>Charts<span class="muted">1</span></span><i data-icon="expand"></i></div>
+  </div>
+  <div data-gesturebar></div>
+</div>
+</body>
+</html>

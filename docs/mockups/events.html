@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup: Event monitor</title>
+<link rel="stylesheet" href="mockup.css">
+<script src="mockup.js"></script>
+<style>
+  .searchbar { margin: 0 16px 10px; height: 52px; border-radius: 26px; background: var(--surface-high); display: flex; align-items: center; gap: 12px; padding: 0 16px; color: var(--on-surface-variant); font-size: 15px; }
+  .ev { display: grid; grid-template-columns: 62px 1fr; gap: 10px; padding: 8px 14px; border-radius: 6px; background: var(--surface-lowest); align-items: center; }
+  body[data-theme="dark"] .ev { background: var(--surface-container); }
+  .ev .time { font-size: 12.5px; color: var(--on-surface-variant); font-variant-numeric: tabular-nums; }
+  .ev .dev { font-size: 12.5px; font-weight: 600; color: var(--on-surface-variant); display: flex; align-items: center; gap: 6px; }
+  .ev .txt { font-family: "Cascadia Mono", Consolas, monospace; font-size: 13.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tag { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 8px; background: var(--tertiary-container); color: var(--on-tertiary-container); }
+</style>
+</head>
+<body>
+<div class="device">
+  <div data-statusbar></div>
+  <div class="topbar">
+    <div class="instance-chip">
+      <span class="avatar home">H</span>
+      <div>
+        <div class="instance-name">Events</div>
+        <div class="conn"><span class="dot"></span>Home · Live · 2000 max.</div>
+      </div>
+    </div>
+    <span class="icon-btn"><i data-icon="copy"></i></span>
+    <span class="icon-btn"><i data-icon="more"></i></span>
+  </div>
+  <div class="searchbar"><i data-icon="search"></i>Filter: device, reading or regex</div>
+  <div class="chips" style="padding-top:0">
+    <span class="chip">All devices <i data-icon="dropdown" data-size="18"></i></span>
+    <span class="chip selected"><i data-icon="check" data-size="18"></i>Readings</span>
+    <span class="chip selected"><i data-icon="check" data-size="18"></i>Structure</span>
+  </div>
+  <div class="content">
+    <div class="list" id="events"></div>
+    <div class="fab"><i data-icon="pause"></i>Pause</div>
+  </div>
+  <nav class="navbar" data-active="events"></nav>
+  <div data-gesturebar></div>
+</div>
+<script>
+const EVENTS = [
+  ["15:30:12", "Ceiling_LR", "pct: 80", true],
+  ["15:30:12", "Ceiling_LR", "state: on"],
+  ["15:30:09", "Thermo_LR", "measured-temp: 21.4"],
+  ["15:30:09", "Thermo_LR", "humidity: 48"],
+  ["15:29:58", "Window_KI", "state: open"],
+  ["15:29:41", "global", "DEFINED Sensor_Garden", false, true],
+  ["15:29:30", "Blind_South", "pct: 40"],
+  ["15:29:30", "Blind_South", "motor: stop"],
+  ["15:29:12", "Power_House", "power: 412 W"],
+  ["15:29:02", "Thermo_LR", "valveposition: 34"],
+  ["15:28:41", "FrontDoor", "lock: locked"],
+];
+function render() {
+  document.getElementById("events").innerHTML = EVENTS.map(([time, dev, txt, hl, struct]) => `
+    <div class="ev ${hl ? "highlight" : ""}">
+      <span class="time">${time}</span>
+      <div>
+        <div class="dev">${dev}${struct ? '<span class="tag">Structure</span>' : ""}</div>
+        <div class="txt">${txt}</div>
+      </div>
+    </div>`).join("");
+}
+</script>
+</body>
+</html>

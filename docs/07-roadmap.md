@@ -1,0 +1,118 @@
+# 7. Roadmap
+
+[← Overview](README.md)
+
+Sizes are relative (S/M/L) and serve to order the work, not as a schedule
+commitment.
+
+## Phase 0 – Foundations
+
+| Package | Contents | Size |
+|---------|----------|------|
+| Project setup | Gradle modules as in the [architecture](03-architecture.md#33-module-structure), version catalog, convention plugins, Detekt/ktlint, CI. **Skeleton created** ([project README](../README.md)), Gradle wrapper generated, first build with unit tests successful; open: Detekt/ktlint, CI | M |
+| Test data | Start FHEM from `fhem-mirror` with `fhem.cfg.demo`, save `jsonlist2` responses, event recordings and log data as fixtures | S |
+| `core:fhem` parsers | `JsonList2Parser`, `EventLineParser`, `WidgetSpecParser`, `CommandBuilder` with unit tests | M |
+| `FakeFhemServer` | MockWebServer-based FHEM simulator (HTTP, CSRF, WebSocket) for tests and demo mode | M |
+| Design system basics | Theme, colours, typography, `FhemSlider`, tile skeleton, screenshot tests | M |
+
+**Result:** a working skeleton; the core logic is tested against real FHEM
+data.
+
+## Phase 1 – MVP
+
+| Package | Requirements | Size |
+|---------|--------------|------|
+| Instance management + wizard | INS-01…05 | M |
+| Secure credentials, TLS with pinning | SEC-01…04 | M |
+| Session, endpoint, CSRF, event stream, synchronisation | EVT-01…04 | L |
+| Rooms, groups, devices, tile types, FHEMWEB presentation (`webCmd`, `devStateIcon` …) | DEV-01…04, DEV-12 | L |
+| Controls including sliders, optimistic display | DEV-05, DEV-07 | L |
+| Device detail | DEV-06 | M |
+| Charts: gplot parser, data retrieval, renderer, time ranges, crosshair/zoom | CHT-01…04 | L |
+| Publication on F-Droid: store texts under `fastlane/metadata/android/`, reproducible release build, signing key, request in `fdroiddata` | – | M |
+
+**Result:** the first published version – first as a beta via GitHub
+releases, then on F-Droid.
+
+## Phase 2 – Convenience
+
+| Package | Requirements | Size |
+|---------|--------------|------|
+| Favourite dashboards with edit mode | DSH-01…04 | L |
+| Event monitor | EVT-05 | S |
+| Global search | DEV-08 | S |
+| Overrides per device, including the precedence FHEM presentation or app automatic mapping | DEV-09 | S |
+| More FHEMWEB presentation: `showtime`, `devStateStyle`, `roomIcons`, `devStateIcon` in Perl form | DEV-13 | M |
+| Colour picker, time, multiple choice | DEV-10 | M |
+| Charts: device detail, live updates, SVG fallback | CHT-05…07 | M |
+| App lock | SEC-05 | S |
+| Tablet and foldable layouts | NFR-07 | M |
+
+## Phase 3 – System integration
+
+| Package | Requirements | Size |
+|---------|--------------|------|
+| Several endpoints per instance, automatic selection | INS-06 | M |
+| Launcher shortcuts per instance | INS-07 | S |
+| Home screen widgets (Glance) and Quick Settings tiles | MSC-02 | L |
+| Command console | MSC-01 | S |
+| Export/import of the configuration | INS-08 | S |
+| Client certificates and additional headers | SEC-06 | M |
+| Ad-hoc charts for readings | CHT-08 | M |
+
+## Phase 4 – Optional
+
+- Background notifications (foreground service with a permanent connection
+  **or** push via UnifiedPush/ntfy, triggered by FHEM) – MSC-03.
+- Own presentation for `uzsu`, `weekprofile`, `sortable`, `bitfield` –
+  DEV-11.
+- WebView tile for FTUI pages or `weblink`.
+- Wear OS (switches and scenes on the wrist).
+- Editing attributes in the device detail.
+
+## Risks
+
+| Risk | Impact | Countermeasure |
+|------|--------|----------------|
+| Variety of FHEM modules and widgets | Devices are presented unsuitably | Generic fallback, override per device, "Report device" function (exports the `jsonlist2` entry without credentials for bug reports) |
+| Complex `.gplot` files | Charts wrong or empty | Conservative parser, SVG fallback, test corpus from the 134 `.gplot` files shipped in `www/gplot` |
+| Large installations | Slow start, high memory use | Streaming parser, discarding `PossibleAttrs`, tests with 2000 synthetic devices |
+| Radio duty cycle (e.g. HomeMatic) | Overload caused by sliders | "Send on release" as default, throttling in live mode |
+| Reverse proxies without WebSocket | No live events | Long polling fallback; help page with proxy examples (nginx, Caddy, Traefik) |
+| Self-signed certificates | Users do not understand the dialog | Clear wizard, instructions for comparing the fingerprint |
+| Quirks of FHEMWEB | Lost events, blocked WebSocket | Avoided by design (ADR-1, rebuilding the stream), report to FHEM |
+| Keystore behaviour of individual manufacturers | Password cannot be decrypted | StrongBox → TEE fallback, catch exceptions, ask for the password again |
+| Trademark rights to the name "FHEM" | Renaming after publication | Clarify before the first release (see open questions) |
+
+## Open questions
+
+1. **Name and icon:** may or should "FHEM" be part of the app name? If
+   needed, coordinate with the FHEM community or FHEM e.V.
+2. ~~**Licence**~~ – decided: GPL-3.0-or-later, FOSS dependencies only
+   ([overview](README.md#key-decisions)).
+3. ~~**Distribution**~~ – decided: F-Droid as the main channel; Google Play
+   and GitHub releases optional.
+4. **Crash reports:** only local as planned, or additionally optional by
+   e-mail (e.g. ACRA, without a server)?
+5. **Report to FHEM:** should the two FHEMWEB findings (ping frames in the
+   receive buffer; the event stream's device list is only determined when the
+   connection is opened) be reported in the FHEM forum?
+6. ~~**Repository**~~ – decided: own Git repository, later public on GitHub
+   under the account *KaiL3*; package name `de.kail3.fhem.app`.
+7. **Minimum FHEM version:** is "current FHEM with `featurelevel` ≥ 5.8"
+   enough, or should older installations without a CSRF token be tested
+   explicitly?
+8. **Background notifications:** for the later extension – rather a permanent
+   connection (simple, costs battery) or push via UnifiedPush/ntfy (frugal,
+   needs configuration in FHEM)?
+
+## Next steps
+
+1. Clarify the assumptions in the
+   [overview](README.md#assumptions-please-confirm-or-correct) and the open
+   questions.
+2. Continue phase 0: the development environment according to
+   [08](08-development-setup.md) is set up and the skeleton builds; next, test
+   `core:fhem` against a demo FHEM from `fhem-mirror`.
+3. In parallel, build a clickable design prototype of the tiles and sliders
+   to agree on the look and feel early.

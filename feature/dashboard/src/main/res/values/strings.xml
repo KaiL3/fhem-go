@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="feature_dashboard_title">Favorites</string>
+  <string name="feature_dashboard_placeholder">Your favorite dashboards for this instance will appear here.</string>
+</resources>

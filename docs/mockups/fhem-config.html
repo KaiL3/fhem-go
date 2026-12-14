@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup: FHEM configuration in the app</title>
+<link rel="stylesheet" href="mockup.css">
+<script src="mockup.js"></script>
+<style>
+  .board { width: 1040px; background: var(--surface); border-radius: 32px; padding: 28px; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18); }
+  .board h1 { font-size: 24px; font-weight: 600; margin: 0 0 4px; }
+  .order { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 13px; flex-wrap: wrap; }
+  .order .chip { height: 30px; font-size: 13px; }
+  .order .gt { color: var(--on-surface-variant); font-weight: 700; }
+  .cells { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 18px; }
+  .cell { background: var(--surface-low); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; }
+  .cell .code { background: var(--surface-highest); }
+  .arrow { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--on-surface-variant); margin: 10px 2px 8px; }
+  .cell .list { margin: 0; }
+  .cell .note { font-size: 12.5px; color: var(--on-surface-variant); margin-top: auto; padding-top: 12px; line-height: 1.4; }
+  .ic.err { background: var(--error-container) !important; color: var(--error) !important; }
+  .ic.tap { outline: 3px solid var(--primary); outline-offset: 2px; }
+  .mini-sheet { background: var(--surface-high); border-radius: 18px; padding: 10px 14px 12px; margin-top: 6px; }
+  .mini-sheet .h { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .btn-group .btn { height: 40px; font-size: 13.5px; }
+  .ibtn { width: 40px; height: 40px; border-radius: 20px; background: var(--surface-high); display: inline-flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<div class="board">
+  <h1>FHEM configuration → presentation in the app</h1>
+  <div class="muted">What is configured in FHEM for FHEMWEB also applies in the app.</div>
+  <div class="order">
+    <span class="muted">Precedence:</span>
+    <span class="chip selected">1 · Customisation in the app</span><span class="gt">›</span>
+    <span class="chip selected">2 · Attribute on the device</span><span class="gt">›</span>
+    <span class="chip">3 · Module default</span><span class="gt">›</span>
+    <span class="chip">4 · Automatic mapping of the app</span>
+  </div>
+  <div class="cells">
+
+    <div class="cell">
+      <div class="caption"><span class="num">1</span>webCmd + eventMap: buttons</div>
+      <div class="code">attr GardenLight eventMap on:On off:Off
+attr GardenLight webCmd On:Off:on-for-timer 300</div>
+      <div class="arrow"><i data-icon="down" data-size="16"></i>in the app</div>
+      <div class="list">
+        <div class="row">
+          <span class="ic"><i data-icon="bulb"></i></span>
+          <div><div class="t">Garden light</div><div class="s">Off</div></div>
+          <span></span>
+          <div class="full btn-group">
+            <span class="btn">On</span><span class="btn selected">Off</span>
+            <span class="btn"><i data-icon="timer" data-size="18"></i>5 min</span>
+          </div>
+        </div>
+      </div>
+      <div class="note">Choice and order of the buttons come from <span class="mono">webCmd</span>; the command that matches
+        the current state is highlighted. <span class="mono">on-for-timer 300</span> is made readable as "5&nbsp;min".</div>
+    </div>
+
+    <div class="cell">
+      <div class="caption"><span class="num">2</span>webCmd with widget + cmdIcon</div>
+      <div class="code">attr Blind webCmd pct:up:stop:down
+attr Blind cmdIcon up:fts_shutter_up \
+  stop:fts_shutter_manual down:fts_shutter_down</div>
+      <div class="arrow"><i data-icon="down" data-size="16"></i>in the app</div>
+      <div class="list">
+        <div class="row">
+          <span class="ic"><i data-icon="blinds"></i></span>
+          <div><div class="t">Blind</div><div class="s">40 %</div></div>
+          <span class="trail" style="gap:6px">
+            <span class="ibtn"><i data-icon="up" data-size="20"></i></span>
+            <span class="ibtn"><i data-icon="stop" data-size="20"></i></span>
+            <span class="ibtn"><i data-icon="down" data-size="20"></i></span>
+          </span>
+          <div class="full slider" style="--v:0.4"><span class="act"></span><span class="handle"></span><span class="inact"></span></div>
+        </div>
+      </div>
+      <div class="note">If a <span class="mono">webCmd</span> command has a widget specification (here <span class="mono">pct:slider,0,1,100</span>),
+        the slider appears; <span class="mono">cmdIcon</span> icons are mapped to Material Symbols.</div>
+    </div>
+
+    <div class="cell">
+      <div class="caption"><span class="num">3</span>devStateIcon: icon and colour</div>
+      <div class="code">attr Window_K devStateIcon open:fts_window_1w_open@red \
+  tilted:fts_window_1w_tilt@orange closed:fts_window_1w</div>
+      <div class="arrow"><i data-icon="down" data-size="16"></i>in the app</div>
+      <div class="list">
+        <div class="row">
+          <span class="ic err"><i data-icon="window"></i></span>
+          <div><div class="t">Kitchen window</div><div class="s">since 14:58</div></div>
+          <span class="trail" style="color:var(--error)"><i data-icon="warning" data-size="18"></i>open</span>
+        </div>
+        <div class="row">
+          <span class="ic"><i data-icon="window"></i></span>
+          <div><div class="t">Bathroom window</div><div class="s">since 08:12</div></div>
+          <span class="trail">closed</span>
+        </div>
+      </div>
+      <div class="note">The rule that matches the state determines icon and colour. The colour keeps its meaning
+        (red = warning), but is translated into theme tones for light and dark and always combined with text.</div>
+    </div>
+
+    <div class="cell">
+      <div class="caption"><span class="num">4</span>devStateIcon with a command</div>
+      <div class="code">attr FloorLamp devStateIcon on:general_an:off off:general_aus:on
+attr ReadingLamp devStateIcon .*:light_light_dim_50:pct</div>
+      <div class="arrow"><i data-icon="down" data-size="16"></i>in the app</div>
+      <div class="list">
+        <div class="row">
+          <span class="ic warm tap"><i data-icon="bulb"></i></span>
+          <div><div class="t">Floor lamp</div><div class="s">on · tap on the icon: <span class="mono">set FloorLamp off</span></div></div>
+          <span></span>
+        </div>
+        <div class="row">
+          <span class="ic warm tap"><i data-icon="bulb"></i></span>
+          <div><div class="t">Reading lamp</div><div class="s">on · 65 %</div></div>
+          <span></span>
+          <div class="full mini-sheet">
+            <div class="h"><span>Tap on the icon opens</span><span class="mono">pct</span></div>
+            <div class="slider warm" style="--v:0.65"><span class="act"></span><span class="handle"></span><span class="inact"></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="note">A command without a widget is sent on tap. A command with a widget opens a bottom sheet
+        with the matching slider – like the dialog in FHEMWEB. <span class="mono">noFhemwebLink</span> makes the icon not tappable.</div>
+    </div>
+
+    <div class="cell">
+      <div class="caption"><span class="num">5</span>stateFormat and showtime</div>
+      <div class="code">attr MS_Hallway stateFormat motion
+attr MS_Hallway showtime 1</div>
+      <div class="arrow"><i data-icon="down" data-size="16"></i>in the app</div>
+      <div class="list">
+        <div class="row">
+          <span class="ic"><i data-icon="walk"></i></span>
+          <div><div class="t">Hallway motion</div><div class="s">last 15:27:12</div></div>
+          <span class="trail">3 min ago</span>
+        </div>
+      </div>
+      <div class="note"><span class="mono">STATE</span> comes ready-made from FHEM (including <span class="mono">stateFormat</span>).
+        With <span class="mono">showtime</span> the app shows the time of the last activity instead of the state, relative and absolute.</div>
+    </div>
+
+    <div class="cell">
+      <div class="caption"><span class="num">6</span>Nothing configured: automatic mapping</div>
+      <div class="code">define Ceiling dummy
+attr Ceiling setList on off pct:slider,0,1,100</div>
+      <div class="arrow"><i data-icon="down" data-size="16"></i>in the app</div>
+      <div class="list">
+        <div class="row">
+          <span class="ic warm"><i data-icon="bulb"></i></span>
+          <div><div class="t">Ceiling</div><div class="s">on · 80 %</div></div>
+          <span class="switch on"></span>
+          <div class="full slider warm" style="--v:0.8"><span class="act"></span><span class="handle"></span><span class="inact"></span></div>
+        </div>
+      </div>
+      <div class="note">Without <span class="mono">webCmd</span> and <span class="mono">devStateIcon</span>, the app detects a dimmer
+        (switch + slider) from the set commands. FHEMWEB shows only <span class="mono">on</span>/<span class="mono">off</span> here.</div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,430 @@
+# 3. Architecture
+
+[← Overview](README.md)
+
+## 3.1 Technology
+
+| Area | Choice | Reason |
+|------|--------|--------|
+| Language | Kotlin (K2), coroutines, Flow | Standard for Android, structured concurrency |
+| UI | Jetpack Compose, Material 3 including Expressive components, Material 3 Adaptive | Modern design, Dynamic Color, adaptive layouts (phone/tablet/foldable) |
+| Navigation | Navigation 3 (Compose) with type-safe routes | State of the back stack entries in our own hands, good for list-detail |
+| DI | Hilt | Established, well integrated with ViewModel/Navigation |
+| HTTP + WebSocket | OkHttp | One client for HTTP, WebSocket, gzip, certificate checks, client certificates, interceptors |
+| JSON | kotlinx.serialization (streaming decoder) | Fast, without reflection, `jsonlist2` with dynamic keys as `JsonObject` |
+| Database | Room | Cache per instance, dashboards, overrides |
+| Settings | DataStore (Proto or Preferences) | App settings, last active instance |
+| Images/icons | Coil 3 with SVG decoder | FHEM icons are SVG; uses the same OkHttp client (auth, TLS) |
+| Charts | Own Compose Canvas component (`:core:charts`) | See [decision](#313-architecture-decisions) |
+| Security | Android Keystore, androidx.biometric | See [Security](04-security.md) |
+| Later | Glance (home screen widgets), WorkManager, TileService | Phase 3 |
+| Tests | JUnit Jupiter (JVM modules), Turbine, MockWebServer, Robolectric, Compose UI Test, Roborazzi | Fast JVM tests, screenshot tests without an emulator |
+| Quality | Detekt, ktlint (Spotless), Android Lint, Baseline Profiles, Macrobenchmark | Consistent style, smooth rendering |
+
+Only libraries with a FOSS licence, no dependency on Google Play Services,
+Firebase or similar non-free libraries: the app is published on F-Droid. A
+convention plugin in `build-logic` fails the build as soon as such a library
+ends up on the runtime classpath – even indirectly.
+
+## 3.2 Principles
+
+1. **Offline first:** the UI always reads from the local state (memory + Room
+   cache). The network updates this state, the UI follows.
+2. **One active session:** at any time exactly one instance is connected.
+   Other instances exist only as a cache.
+3. **Unidirectional data flow:** the `ViewModel` provides a
+   `StateFlow<UiState>`, the UI reports intents (`onIntent`) back.
+4. **FHEM logic without Android:** parsers, command building and event
+   evaluation live in pure Kotlin/JVM modules and can be tested without an
+   emulator.
+5. **Redraw only the affected tile:** live events update single device flows,
+   not the whole list.
+
+## 3.3 Module structure
+
+```
+fhem-android/
+├── app/                    Application, navigation, DI wiring, theme selection
+├── build-logic/            Gradle convention plugins
+├── core/
+│   ├── model/              Domain model (pure Kotlin)
+│   ├── fhem/               FHEMWEB protocol: client, auth, CSRF, jsonlist2 parser,
+│   │                       event parser, widget parser, CommandBuilder,
+│   │                       gplot and log data parsers (pure Kotlin + OkHttp)
+│   ├── security/           CredentialVault, TrustStore (pins), biometrics
+│   ├── data/               Room, repositories, SessionManager, SyncEngine
+│   ├── designsystem/       Theme, colours, typography, basic components (FhemSlider …)
+│   ├── charts/             Chart renderer (Compose Canvas)
+│   └── testing/            Fakes, FakeFhemServer, test data
+└── feature/
+    ├── instances/          Create/edit instances, wizard, switcher
+    ├── rooms/              Room overview, room view
+    ├── device/             Device detail
+    ├── dashboard/          Favourite dashboards, edit mode
+    ├── charts/             Plot list, chart view
+    ├── events/             Event monitor
+    ├── search/             Global search
+    └── settings/           Settings, app lock, about
+```
+
+```mermaid
+flowchart TD
+  app --> feature
+  feature["feature:*"] --> designsystem["core:designsystem"]
+  feature --> charts["core:charts"]
+  feature --> data["core:data"]
+  data --> fhem["core:fhem"]
+  data --> security["core:security"]
+  data --> model["core:model"]
+  fhem --> model
+  charts --> model
+  designsystem --> model
+```
+
+Rules: `feature` modules do not know each other; navigation connects them in
+`app`. `core:fhem` and `core:model` have no Android dependency.
+
+## 3.4 Central components
+
+| Component | Module | Task |
+|-----------|--------|------|
+| `FhemHttpClient` | core:fhem | Builds an OkHttp client per endpoint (base URL, auth interceptor, TLS configuration, gzip); sends `jsonlist2`, `set`, `get`; manages the CSRF token including the single retry on `400` |
+| `FhemEventStream` | core:fhem | WebSocket with `inform` parameters, fallback to long polling; provides `Flow<FhemEvent>`; ping/keep-alive |
+| `EventLineParser` | core:fhem | Splits `["key","value","html"]` into `StateChanged`, `ReadingChanged`, `ReadingTimestamp`, `AttributeChanged`, `GlobalEvent`, `AsyncOutput` |
+| `JsonList2Parser` | core:fhem | Streaming parser for `jsonlist2` → `List<Device>`; discards `PossibleAttrs` |
+| `WidgetSpecParser` | core:fhem | `PossibleSets` + `widgetOverride` + `webCmd` → `List<SetCommand>` with `WidgetSpec` |
+| `DevicePresentationResolver` | core:fhem | Computes the presentation per device (name, icon, colour, state text, tap action, controls with labels and rows) following the precedence app override › attribute › module default › automatic. Pure function; tested with `jsonlist2` fixtures whose expected result comes from the HTML that FHEMWEB produces for the same configuration |
+| `StatusHtmlParser` | core:fhem | Reads icon, colour and command from the state HTML of the events (for `devStateIcon` in Perl form) |
+| `CommandBuilder` | core:fhem | Builds safe command strings (name check, `;` escaping) |
+| `GplotParser`, `LogDataParser` | core:fhem | Plot definition and log data, see [Charts](06-charts.md) |
+| `CredentialVault` | core:security | Encrypts/decrypts passwords with a Keystore key |
+| `TrustStore` | core:security | Certificate pins per endpoint, checked in the `X509TrustManager` |
+| `InstanceRepository` | core:data | CRUD for instances, order, last active instance |
+| `SessionManager` | core:data | Holds the active `FhemSession`, starts/stops it on instance switches and with the app lifecycle |
+| `FhemSession` | core:data | Runtime object of a connected instance: endpoint selection, connection state, `DeviceStore`, `SyncEngine`, `CommandDispatcher` |
+| `DeviceStore` | core:data | In-memory state of all devices; one `StateFlow` per device plus a structure flow for lists |
+| `SyncEngine` | core:data | Merges snapshot and events, reloads structural changes, writes the cache |
+| `CommandDispatcher` | core:data | Sends, coalesces and throttles commands, manages optimistic states |
+
+## 3.5 Instance management and switching
+
+```mermaid
+sequenceDiagram
+  participant UI as Instance switcher
+  participant SM as SessionManager
+  participant Old as FhemSession (old)
+  participant DB as Room cache
+  participant New as FhemSession (new)
+
+  UI->>SM: switchTo(instanceB)
+  SM->>Old: close() – close stream, clear command queue
+  SM->>DB: load devices of instanceB
+  DB-->>UI: cached state (badge "stale")
+  SM->>New: start()
+  New->>New: pick endpoint, get token, open stream, snapshot
+  New-->>UI: connection state "Live", current values
+```
+
+- `SessionManager` observes `activeInstanceId` (DataStore) and starts a
+  session for each instance in its own `CoroutineScope`. On a switch the old
+  scope is cancelled; this safely ends the stream, running requests and
+  timers.
+- Repositories deliver data via `activeSession.flatMapLatest { … }`; the UI
+  does not need to know about the switch.
+- Pending commands of the old instance are no longer sent; commands already
+  sent run to completion, their results are discarded.
+- Instance colour and name are permanently shown in the title bar, so that
+  mix-ups are ruled out.
+
+### Connection states of a session
+
+```mermaid
+stateDiagram-v2
+  [*] --> SelectingEndpoint
+  SelectingEndpoint --> Authenticating: endpoint reachable
+  SelectingEndpoint --> Offline: no network / nothing reachable
+  Authenticating --> ConnectingStream: 200 + CSRF token
+  Authenticating --> AuthFailed: 401
+  Authenticating --> CertificateUntrusted: unknown/changed certificate
+  ConnectingStream --> Syncing: stream open
+  Syncing --> Live: snapshot applied
+  Live --> Reconnecting: stream dropped / pong missing
+  Reconnecting --> SelectingEndpoint: backoff elapsed / network change
+  Offline --> SelectingEndpoint: network available
+  AuthFailed --> Authenticating: user enters credentials
+  CertificateUntrusted --> Authenticating: user confirms certificate
+  Live --> Paused: app in background (after 30 s)
+  Paused --> SelectingEndpoint: app in foreground
+```
+
+### Endpoint selection (several addresses per instance)
+
+- Order: the last successful endpoint first, then the others by priority.
+- "Happy Eyeballs": the first endpoint is checked (`GET /<webname>?XHR=1`,
+  timeout 3 s); if it does not answer within 300 ms, the next one starts in
+  parallel. The first success wins.
+- A `ConnectivityManager.NetworkCallback` triggers a new selection on network
+  changes (Wi-Fi ↔ mobile).
+
+## 3.6 Synchronisation
+
+Goal: after every (re)connection the state is complete, without losing
+changes between snapshot and stream.
+
+```mermaid
+sequenceDiagram
+  participant S as SyncEngine
+  participant ES as FhemEventStream
+  participant H as FhemHttpClient
+  participant St as DeviceStore
+
+  S->>ES: open (since = now)
+  ES-->>S: events → buffer
+  S->>H: jsonlist2
+  H-->>S: snapshot
+  S->>St: apply snapshot
+  S->>St: apply buffered events (only if newer than the snapshot timestamp)
+  S->>S: release buffer, events go directly from now on
+  ES-->>St: ongoing events
+```
+
+1. **Open the stream first**, buffer incoming events.
+2. Fetch the **snapshot** with `jsonlist2` and apply it.
+3. **Replay the buffer:** a reading event is only taken over if its timestamp
+   (`…-ts`) is not older than the one in the snapshot. `STATE` lines without
+   a timestamp are always taken over (they are at most equally old).
+4. **Ongoing operation:** events go directly into the `DeviceStore`.
+5. **Structural changes** (`global-*`, `…-a-<attr>`): reload the affected
+   devices with `jsonlist2 <name>`; for new or renamed devices also rebuild
+   the stream with an overlap (see
+   [FHEM interface](02-fhem-interface.md#262-message-format)).
+6. **Write the cache:** store changed devices in Room in batches every 2 s
+   and when pausing.
+
+### Lifecycle (foreground only)
+
+- `ProcessLifecycleOwner`: `ON_START` → start or resume the session.
+- `ON_STOP` → close the stream after a 30 s grace period (short app switches,
+  e.g. to the camera, do not cause a rebuild). There is no foreground service.
+- When returning: the complete sequence as above. Until then the UI shows the
+  cache with the note "As of 10:32".
+
+### Reconnecting
+
+- Exponential backoff with jitter: 1 s, 2 s, 4 s … at most 60 s.
+- Immediate attempt on network changes and when the app comes to the
+  foreground.
+- Keep-alive: WebSocket ping every 30 s; a missing pong → reconnect.
+- After a FHEM restart (`global-SHUTDOWN`, then disconnect), the CSRF token is
+  fetched again.
+
+## 3.7 Commands and optimistic display
+
+Every control goes through these states:
+
+```mermaid
+stateDiagram-v2
+  [*] --> Idle
+  Idle --> Interacting: user drags/taps
+  Interacting --> Pending: value sent
+  Interacting --> Interacting: throttled intermediate sends (live mode)
+  Pending --> Idle: matching event confirms the value
+  Pending --> Failed: HTTP error or error text from FHEM
+  Pending --> Idle: timeout (10 s) → show the actual value
+  Failed --> Idle: notice shown, value reset
+```
+
+- **During the interaction** the control ignores incoming events for the same
+  value, so that the slider does not jump under the finger.
+- **Confirmation:** event on the reading of the same name (set `pct` →
+  reading `pct`) or on `state`/`STATE`. Values are compared normalised
+  (numbers numerically, units cut off). If the reported value differs (e.g.
+  the device rounds), the reported value wins.
+- **Coalescing:** per device and command at most one value is queued; a new
+  value replaces one that has not been sent yet.
+- **Order:** commands to the same device are sent one after the other,
+  different devices in parallel (at most 4 at a time).
+- **Throttling:** in a slider's live mode at most one command per 300 ms
+  (configurable). The default is "send on release", because radio protocols
+  (e.g. HomeMatic with its duty cycle) would otherwise be overloaded.
+
+## 3.8 Data model
+
+### Domain model (`core:model`, excerpt)
+
+```kotlin
+data class Instance(
+    val id: InstanceId,
+    val name: String,
+    val color: Long,
+    val icon: String,
+    val endpoints: List<Endpoint>,
+    val username: String?,          // password lives in CredentialVault
+    val fhemWebName: String?,       // detected or chosen FHEMWEB device
+    val options: InstanceOptions,
+)
+
+data class Endpoint(
+    val url: String,                // e.g. https://fhem.local:8084/fhem
+    val priority: Int,
+    val certificatePins: List<String>,   // SHA-256 of SubjectPublicKeyInfo
+    val clientCertAlias: String?,
+    val extraHeaderKeys: List<String>,   // values stored encrypted
+)
+
+data class Device(
+    val name: String,
+    val type: String,
+    val alias: String?,
+    val rooms: List<String>,
+    val groups: List<String>,
+    val sortBy: String?,
+    val icon: String?,
+    val state: String,
+    val readings: Map<String, Reading>,
+    val attributes: Map<String, String>,
+    val internals: Map<String, String>,
+    val setCommands: List<SetCommand>,
+    val webCommands: List<WebCommand>,
+)
+
+data class Reading(val name: String, val value: String, val time: LocalDateTime)
+
+data class SetCommand(val name: String, val widget: WidgetSpec)
+
+sealed interface WidgetSpec {
+    data object NoArg : WidgetSpec
+    data object FreeText : WidgetSpec
+    data class Slider(val min: Double, val step: Double, val max: Double, val isFloat: Boolean) : WidgetSpec
+    data class Knob(val min: Double, val max: Double, val step: Double) : WidgetSpec
+    data class SelectNumbers(val min: Double, val step: Double, val max: Double,
+                             val decimals: Int, val logarithmic: Boolean) : WidgetSpec
+    data class Select(val options: List<String>) : WidgetSpec
+    data class Multiple(val options: List<String>, val strict: Boolean) : WidgetSpec
+    data class ColorPicker(val mode: ColorMode, val ranges: List<ValueRange>) : WidgetSpec
+    data object Time : WidgetSpec
+    data class TextField(val multiline: Boolean, val placeholder: String?) : WidgetSpec
+    data class IconChoice(val style: IconChoiceStyle, val options: List<IconOption>) : WidgetSpec
+    data class Unsupported(val raw: String) : WidgetSpec
+}
+```
+
+### Persistence (Room)
+
+Three separate database files, so that the backup rules apply cleanly
+(see [Security](04-security.md#45-backups-and-export)):
+
+| File | Table | Contents |
+|------|-------|----------|
+| `app.db` | `instance` | Instance without secrets; endpoints as a JSON column |
+| `app.db` | `dashboard` | `id`, `instanceId`, name, icon, order, start page yes/no |
+| `app.db` | `dashboard_item` | `dashboardId`, kind (device, reading, chart, command), reference, position, size, display options |
+| `app.db` | `device_override` | `instanceId`, `device`, tile type, label, hidden, send behaviour, confirmation required |
+| `cache.db` | `device_cache` | `instanceId`, `name`, serialised `Device` (JSON), `updatedAt` |
+| `cache.db` | `plot_definition_cache` | `instanceId`, `gplotFile`, contents, `fetchedAt` |
+| `secrets.db` | `credential` | Encrypted secrets (ciphertext, IV, key alias) per instance/endpoint – see [Security](04-security.md#42-storing-the-credentials) |
+
+The event monitor keeps events in memory only (ring buffer, 2000 entries).
+
+## 3.9 Deriving the room and group structure
+
+Like FHEMWEB, so that users find their familiar structure:
+
+1. Rooms = union of all `room` values (comma-separated). Devices without a
+   room → "Unsorted". Rooms from `hiddenroom` of the FHEMWEB instance are
+   hidden (including `hidden`).
+2. Order of the rooms according to `sortRooms` of the FHEMWEB instance,
+   otherwise alphabetical.
+3. Within a room, groups by `group` (respect `hiddengroup`), devices by
+   `sortby`, otherwise `alias`, otherwise name.
+4. SVG devices do not appear as tiles in the device list but in the room's
+   "Charts" section.
+5. Technical types without a control value (`FHEMWEB`, `allowed`, `telnet`,
+   `FileLog`, `DbLog`, `notify`, `at` …) are moved into a collapsed "System"
+   section by default (can be switched off in the settings).
+
+## 3.10 Error handling
+
+| Kind of error | Detection | Display / reaction |
+|---------------|-----------|--------------------|
+| No network / timeout | IOException, `NetworkCallback` | Banner "Offline – as of 10:32", automatic reconnection |
+| Unknown certificate | Own TrustManager | Dialog with fingerprint, confirmation required |
+| Changed certificate | Pin does not match | Warning dialog (possible attack), no automatic continuation |
+| Login rejected | `401` | The instance's login dialog |
+| CSRF | `400` | Fetch the token again, repeat once, then show the error |
+| Command not permitted | Error text from `allowed` | Notice with an explanation of `allowedCommands` |
+| Module error | Non-empty response to `set` | Snackbar with the text, reset the slider |
+| Parser error | Exception in the parser | Skip the entry, log it, show the rest |
+
+## 3.11 Performance
+
+- `jsonlist2` is parsed as a stream (`Dispatchers.Default`), without holding
+  the whole text as a string.
+- Events come in batches: the `SyncEngine` collects them until the next frame
+  (about 16 ms) and applies them together.
+- `DeviceStore` holds a separate `MutableStateFlow` per device; an event
+  updates exactly one flow. Lists depend only on the structure flow.
+- Compose: stable, immutable UI models (`@Immutable`,
+  `kotlinx.collections.immutable`), `key`s in lazy lists, value animations
+  with `animateFloatAsState`.
+- Chart data is reduced to about two points per pixel before drawing (LTTB),
+  see [Charts](06-charts.md#65-rendering).
+- Baseline profile for start-up and scrolling; macrobenchmarks in CI.
+
+## 3.12 Test strategy
+
+| Level | Contents | Tools |
+|-------|----------|-------|
+| Unit (JVM) | Parsers (`jsonlist2`, events, widgets, gplot, log data), CommandBuilder, structure derivation, sync logic | JUnit Jupiter, Turbine, test data from a real FHEM |
+| Protocol | `FhemHttpClient`/`FhemEventStream` against simulated servers including CSRF changes, 401, dropped streams | MockWebServer |
+| Integration | Real FHEM instance from `fhem-mirror` with `fhem.cfg.demo` (`perl fhem.pl fhem.cfg.demo`) on the CI runner | Gradle task starts/stops FHEM |
+| UI | Components and screens, accessibility (semantics) | Compose UI Test, Robolectric |
+| Screenshot | Tiles, sliders, charts in light/dark, font sizes | Roborazzi |
+| Performance | Start-up, scrolling, event flood (100 events/s) | Macrobenchmark |
+
+In addition there is a **demo mode** with a built-in `FakeFhemServer`: it is
+used for screenshots (store listings), for tests and to try the app without
+an own FHEM.
+
+## 3.13 Architecture decisions
+
+**ADR-1: Commands via HTTP, events via WebSocket.**
+FHEMWEB executes WebSocket messages as commands, but does not match answers
+to requests and processes no further client messages after a ping
+([details](02-fhem-interface.md#263-websocket-quirks)). HTTP POST gives
+unambiguous answers and status codes.
+
+**ADR-2: Own chart renderer instead of a library.**
+Needed are gnuplot-like presentations (`steps`, `fsteps`, `histeps`, areas,
+stacked panels for two y axes with a synchronised crosshair), large amounts of
+data with reduction, scrubbing and zoom with FHEM time ranges. Libraries such
+as Vico cover this only partly and would have to be adapted. A Canvas renderer
+stays manageable and fits the design system exactly. Vico remains a fallback
+option in case the effort is underestimated.
+
+**ADR-3: No deprecated security-crypto library.**
+`androidx.security:security-crypto` (EncryptedSharedPreferences) is
+deprecated. The app uses the Android Keystore directly with AES-GCM
+([details](04-security.md#42-storing-the-credentials)).
+
+**ADR-4: No background service in version 1.**
+Live events only in the foreground (decision of the product owner). The
+architecture separates `FhemSession` from the UI lifecycle, so that a later
+foreground service can use the same session.
+
+**ADR-5: Structure from FHEM, dashboards in the app.**
+Rooms and widgets are not maintained in the app but derived from FHEM
+attributes. Only favourite dashboards and presentation overrides are stored
+locally by the app, per instance.
+
+## 3.14 Build and CI
+
+- Gradle Kotlin DSL, version catalog (`gradle/libs.versions.toml`),
+  convention plugins in `build-logic`.
+- GitHub Actions: build, unit and screenshot tests, Lint/Detekt, integration
+  test against FHEM from `fhem-mirror` (Linux runner with Perl).
+- R8 in release builds, reproducible builds (a prerequisite for F-Droid).
+- F-Droid: no dependency metadata in the APK (`dependenciesInfo`), checksum of
+  the Gradle distribution in the wrapper, store texts later under
+  `fastlane/metadata/android/`.
+- Automated dependency updates (Renovate or Dependabot).

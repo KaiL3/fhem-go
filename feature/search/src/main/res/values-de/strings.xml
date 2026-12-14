@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="feature_search_title">Suche</string>
+  <string name="feature_search_placeholder">Geräte, Räume und Gruppen durchsuchen.</string>
+</resources>

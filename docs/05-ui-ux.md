@@ -1,0 +1,371 @@
+# 5. UI/UX design
+
+[← Overview](README.md)
+
+## 5.1 Design language
+
+The basis is **Material 3 Expressive**: bold shapes, springy motion, large
+value typography and clear state colours. The app should feel like the
+control centre of the home, not like a web page in a frame.
+
+| Element | Definition |
+|---------|------------|
+| Colours | **Dynamic Color** (Material You, Android 12+) from the wallpaper. Alternatively, per instance, the **instance colour as seed** – then you know immediately which house you are in. If Dynamic Color is switched off, a fixed palette applies. |
+| Light/dark | Follows the system; additionally "pure black" for OLED. |
+| Shapes | Cards and tiles with large radii (24–28 dp). When pressed, the shape changes slightly (shape morphing); active tiles become rounder. |
+| Typography | Roboto Flex, bundled with the app (no fonts from the network). Measured values large and weighted (`displaySmall`/`headlineMedium`), labels restrained. |
+| Icons | **Material Symbols Rounded** as a variable font: the fill animates from 0 to 1 when switching on (the light bulb "lights up"). FHEM's own icons as fallback, tinted in the theme colour. |
+| Motion | Spring animations of the M3 motion scheme "expressive"; shared element transition from the tile to the device detail; numbers visibly count up/down on changes. |
+| Haptics | Light tick per slider step, stronger feedback at min/max and when switching. |
+| Layout | Edge-to-edge, predictive back, adaptive layouts for smartphone, foldable and tablet. |
+
+### State colours
+
+| State | Presentation |
+|-------|--------------|
+| Off / idle | `surfaceContainer`, icon in `onSurfaceVariant` |
+| On / active | `primaryContainer`, filled icon in `onPrimaryContainer` |
+| Pending (command on its way) | Active colour with a gently pulsing border |
+| Warning (window open, battery low) | `tertiaryContainer` or `errorContainer` |
+| Stale (offline, cache) | Muted (reduced opacity), small clock icon with timestamp |
+
+## 5.2 Navigation
+
+```
+Smartphone (compact)           Tablet / foldable (expanded)
+┌──────────────────────┐       ┌────┬─────────────┬──────────────────┐
+│ Title bar            │       │ ⌂  │ Rooms        │ Device detail    │
+│ (instance switcher)  │       │ ▦  │  Living room │                  │
+│                      │       │ ∿  │  Kitchen ◀── │  (list-detail)   │
+│ Content              │       │ ⚡ │  Bathroom    │                  │
+│                      │       │    │              │                  │
+├──────────────────────┤       │    │              │                  │
+│ ⌂    ▦    ∿    ⚡    │       └────┴─────────────┴──────────────────┘
+└──────────────────────┘        Navigation rail + two panes
+```
+
+Four main destinations (`NavigationSuiteScaffold` picks bar, rail or drawer
+automatically):
+
+| Destination | Contents |
+|-------------|----------|
+| **Home** | Favourite dashboards of the instance; without a dashboard, the room overview |
+| **Rooms** | Rooms → groups → devices, as in FHEM |
+| **Charts** | All plots of the instance, grouped by room |
+| **Events** | Event monitor |
+
+Always reachable: **search** (title bar), **instance switcher** (title bar),
+**settings** (title bar menu).
+
+## 5.3 Screens
+
+The images are **mockups** (HTML/CSS in Material 3 style, not a real app).
+Source and regeneration: [mockups/](mockups/README.md).
+
+### 5.3.1 Setup wizard (new instance)
+
+1. **Address:** URL field with the suggestion `https://`; port and `/fhem`
+   are added if missing. Option "Add another address" (LAN/external).
+2. **Check:** step-by-step display with check marks: reachable → TLS →
+   FHEMWEB detected → login → CSRF token → live connection. On an error, the
+   cause is shown right at the step, with a concrete hint for solving it.
+3. **Certificate** (if self-signed): confirm the fingerprint
+   ([Security](04-security.md#43-transport-security)).
+4. **Login:** user name/password (autofill), only if FHEM returns `401`.
+5. **Appearance:** name, colour, icon of the instance (suggested from the
+   host name).
+6. **Done:** optionally a pointer to the recommended FHEM configuration
+   (copyable text), then straight into the room overview.
+
+<p>
+  <img src="images/setup-wizard.png" width="260" alt="Setup: checking the connection">
+  <img src="images/certificate-dialog.png" width="260" alt="Dialog: unknown certificate">
+</p>
+
+*Left: the "Check" step with a check mark per sub-step and copyable FHEM
+configuration. Right: certificate dialog for a self-signed certificate.*
+
+### 5.3.2 Instance switcher
+
+A tap on the instance chip in the title bar opens a bottom sheet:
+
+<p>
+  <img src="images/instance-switcher.png" width="260" alt="Bottom sheet for switching instances">
+</p>
+
+- Avatar in the instance colour, status dot (live / last connected … ago).
+- Switch with one tap; the target instance's cache is visible immediately.
+- Additionally: launcher shortcuts per instance (phase 3).
+
+### 5.3.3 Home / dashboard
+
+<p>
+  <img src="images/dashboard-light.png" width="260" alt="Dashboard, light">
+  <img src="images/dashboard-dark.png" width="260" alt="Dashboard, dark">
+</p>
+
+*Favourite dashboard in light and dark: light tile as a slider (fill level =
+brightness), thermostat, shutter with fill level and ▲ ■ ▼, window with
+warning colour, chart tile.*
+
+- Dashboards as chips/tabs; grid of tiles in 1×1, 2×1, 2×2 (adaptively more
+  columns on tablets).
+- **Edit mode** via the menu: tiles wiggle slightly and can be dragged,
+  resized and removed; "＋" opens a picker (device, reading, chart, command).
+- Long press on a tile: quick actions (details, add to dashboard, hide).
+
+### 5.3.4 Rooms and room view
+
+<p>
+  <img src="images/room.png" width="260" alt="Room view: living room">
+</p>
+
+- Room overview as cards with a summary (temperature, number of active
+  lights, open windows), as far as it can be derived from readings.
+- Room view: at the top the room summary as chips; FHEM `group`s as sections,
+  devices as rows (dense) or tiles (switchable). The room's charts at the end.
+
+### 5.3.5 Device detail
+
+<p>
+  <img src="images/device-detail.png" width="260" alt="Device detail: light">
+  <img src="images/thermostat.png" width="260" alt="Device detail: thermostat">
+</p>
+
+*Left, a dimmer: main slider with − / +, send behaviour, commands as a button
+group, live readings (the row that just changed lights up). Right, a
+thermostat with a circular slider: handle = target value, outer mark = actual
+value.*
+
+- Header with icon, alias, state; shared element transition from the tile.
+- Main control (first `webCmd` or detected tile type) large at the top.
+- "More commands": all `PossibleSets` with the matching widget,
+  alphabetically, with search when there are many entries. "Gets" likewise,
+  with result display.
+- Live readings; changed values light up briefly.
+- Below, collapsible: charts (plots that contain the device), attributes,
+  internals.
+- Menu: customise in the app (tile type, label, send behaviour,
+  confirmation), add to dashboard, open in FHEMWEB.
+
+### 5.3.6 Chart
+
+<p>
+  <img src="images/chart.png" width="260" alt="Chart, light">
+  <img src="images/chart-dark.png" width="260" alt="Chart, dark">
+</p>
+
+- **One panel per y axis** of the `.gplot` definition (here temperature and
+  humidity), all with the same time axis. There are deliberately no two
+  scales in one chart: they invite wrong comparisons ("the curves cross")
+  although the scales have nothing to do with each other.
+- The **crosshair** moves in sync in all panels. The values at the crosshair
+  are shown on the right of each panel's header, the time as a marker on the
+  time axis. This way the finger hides nothing.
+- Legend as chips (tappable); below, min, max, average and last value as a
+  table.
+
+Details in [Charts](06-charts.md). In landscape, full screen with all tools.
+
+### 5.3.7 Event monitor
+
+- Running list, newest at the top; per row time, device (coloured chip),
+  reading, value. A tap on a row opens the device.
+- Filter bar: device(s), free text or regex, structural events only.
+- Pause (FAB), clear list, copy/share selection.
+- Ring buffer with 2000 entries, in memory only.
+
+<p>
+  <img src="images/event-monitor.png" width="260" alt="Event monitor">
+</p>
+
+### 5.3.8 Settings
+
+- **Appearance:** colour source (system/instance colour), light/dark/system,
+  pure black, tile or list view, show/hide the "System" section.
+- **Control:** default send behaviour for sliders (on release / live),
+  haptics on/off.
+- **Security:** app lock, lock timeout, prevent screenshots, trust user CAs.
+- **Instances:** manage, order, endpoints, certificates, console on/off.
+- **About:** version, licences, help for the FHEM configuration.
+
+## 5.4 Tile types
+
+The app chooses the tile type automatically; users can override it per
+device. The tile type determines the **look** (icon, fill level, colour). If
+`webCmd` or `devStateIcon` are set in FHEM, they determine the controls and
+the state icon ([5.6](#56-mapping-fhem-widgets)).
+
+| Tile type | Detection (in this order) | Control |
+|-----------|---------------------------|---------|
+| **Dimmer** | `genericDeviceType=light` or sets `on`/`off` **and** a slider set `pct`/`dim`/`brightness`/`level` | Tap = toggle; drag horizontally across the tile = dim (fill level shows brightness) |
+| **Colour light** | Like dimmer plus a `colorpicker` set | Like dimmer; the colour dot opens the colour picker |
+| **Switch** | `genericDeviceType=switch` or sets `on` and `off` | Tap = toggle |
+| **Shutter / blind** | `genericDeviceType=blind` or sets `up`/`down`/`stop` or `open`/`close` and/or slider `pct`/`position` | ▲ ■ ▼ plus vertical fill level; drag = position |
+| **Thermostat** | `genericDeviceType=thermostat` or set `desired-temp`/`desiredTemperature` | Actual value large, target value with − / +; detail with circular slider |
+| **Contact** | Reading `state` with `open`/`closed`/`tilted` without sets | State with warning colour when open |
+| **Sensor** | No control sets, numeric readings | Main value large with unit, further values small |
+| **Scene / push button** | `noArg` commands, dashboard command tiles | Tap = send the command (optionally with confirmation) |
+| **Generic** | Everything else | `STATE` plus `webCmd` buttons or the first widget |
+
+`genericDeviceType` is not a core attribute, but it is maintained by voice
+assistant modules (e.g. `gassistant`, `RHASSPY`) and is then a very good
+signal.
+
+## 5.5 Sliders
+
+Sliders are the most important control after the switch. The design system
+implements them as a component family of their own (`FhemSlider`).
+
+### Variants
+
+<p>
+  <img src="images/sliders.png" width="760" alt="Sliders: variants and states">
+</p>
+
+1. **Row slider** in lists (room view).
+2. **While dragging:** the handle becomes narrow, a value bubble shows the
+   target value.
+3. **Pending:** the handle pulses until the event confirms it; a thin mark
+   shows the last confirmed value.
+4. **With steps** (`selectnumbers`, `step`): tick marks, snapping.
+5. **Tile as slider** (dashboard): fill level = value.
+6. **Vertical** for shutters, with ▲ ■ ▼ next to it.
+7. **Circular slider** for thermostats and `knob`.
+8. **Gradient slider** for `colorpicker` CT/HUE.
+9. **Value lists** such as `desired-temp`: the numeric part as a slider,
+   `off`/`on` as chips.
+
+### Behaviour
+
+| Aspect | Definition |
+|--------|------------|
+| Value range | `min`, `step`, `max` from the widget specification; decimals derived from `step` (as in `fhemweb.js`), floating point with `,1` |
+| Current value | Reading with the same name as the set (`pct` → `pct`), otherwise the numeric part of `STATE`; non-numeric characters are removed as in FHEMWEB; outside the range → clamp to the limit |
+| Steps | Snap to `step`; tick marks visible if there are at most 20 steps |
+| Value display | While dragging, a value bubble above the thumb, with unit if known (°C, %, K) |
+| Haptics | Light tick per step, stronger at min/max |
+| Sending | Default **on release**. Optionally **live**: at most every 300 ms, the last value is guaranteed to be sent on release. Configurable globally and per device |
+| Pending | After release, the thumb stays at the target value and pulses subtly; a faint marker shows the last confirmed value |
+| Confirmation | Matching event → the thumb "snaps in" with a spring animation. If the device reports a different value, the thumb glides there |
+| Conflicts | While the finger is on the slider, incoming values are not shown |
+| Fine adjustment | − / + buttons and number field in the detail; long press on − / + repeats |
+| Scrolling | Horizontal sliders in vertical lists only react after a clearly horizontal movement (touch slop, angle < 30°), so that scrolling does not change values by accident |
+| Logarithmic | `selectnumbers,…,log` is shown on a logarithmic scale |
+| Special values | Value lists such as `desired-temp:off,on,5.0,5.5,…,30.0` (thermostats): the numeric, evenly spaced part becomes the slider, `off`/`on` become chips next to it |
+| Accessibility | Semantics with value range and `setProgress`; TalkBack swipe gestures change by one step; announcement e.g. "Living room ceiling, brightness 80 percent" |
+
+## 5.6 Mapping FHEM widgets
+
+| FHEM specification | Native control |
+|--------------------|----------------|
+| `on` + `off` (without spec) | Switch or switch tile |
+| `noArg` | Button (tonal button); in groups as a button group |
+| without spec | Button; an optional argument can be entered via "…" |
+| `slider,min,step,max[,1]` | `FhemSlider` (variants see above) |
+| `knob,…` | Circular slider |
+| `selectnumbers,…,lin\|log` | `FhemSlider`, logarithmic if needed |
+| Value list / `select` with ≤ 4 entries | Segmented buttons |
+| Value list / `select` with > 4 entries | Dropdown menu (exposed dropdown); evenly spaced number lists → slider |
+| `multiple`, `multiple-strict` | Bottom sheet with filter chips |
+| `time` | Material 3 time picker (dialog) |
+| `textField`, `textFieldNL` | Text field with a send button |
+| `textField-long` | Bottom sheet with a multi-line text field |
+| `colorpicker,RGB/HSV/HSVp` | Bottom sheet with colour wheel, brightness slider and favourite colours |
+| `colorpicker,CT/BRI/HUE` | Gradient slider |
+| `iconRadio`, `iconButtons` | Segmented buttons with icons |
+| `iconSwitch`, `iconLabel` | Icon toggle or icon display |
+| `bitfield`, `sortable…`, `uzsu…`, `weekprofile`, `widgetList` | Version 1: text field with the raw value; own components later |
+| unknown | Text field with the raw value and a notice |
+
+### Precedence: FHEM configuration before automatic mapping
+
+Whoever has already set up FHEMWEB should recognise their devices in the app.
+Therefore the following applies to every device:
+
+1. **Customisation in the app** (DEV-09) – set deliberately by the user,
+   applies only in the app. Later this will include, per device, the choice
+   whether the FHEM presentation (levels 2 and 3) or the app's automatic
+   mapping (level 4) applies. Until then, the order below applies to all
+   devices.
+2. **Attribute on the device** – `webCmd`, `webCmdLabel`, `cmdIcon`,
+   `devStateIcon`, `devStateStyle`, `showtime`, `widgetOverride`,
+   `eventMap`, `alias_<room>`.
+3. **Module default** – internals of the same name (e.g. `FHT`, `MAX` and
+   `ZWave` thermostats set the internal `webCmd` to their target value
+   command) and the FHEMWEB defaults (`on:off`, `desired-temp`). Some modules
+   such as `HUEDevice` create attributes right away when the device is
+   defined; those count as level 2.
+4. **The app's automatic mapping** – tile type detection from
+   `genericDeviceType` and `PossibleSets` ([5.4](#54-tile-types)). It only
+   fills gaps.
+
+<p>
+  <img src="images/fhem-config.png" width="760" alt="FHEM configuration and how it appears in the app">
+</p>
+
+The rules in detail are in
+[FHEM interface 2.8](02-fhem-interface.md#28-widget-specification). For the
+device row (room view) this means:
+
+| Part of the row | Source, in this order |
+|-----------------|-----------------------|
+| Icon on the left | Match in `devStateIcon` (icon and colour, per state) › `icon` › icon of the tile type |
+| Tap on the icon | Command of the `devStateIcon` rule (with a widget → bottom sheet, `noFhemwebLink` → no action) › toggle on `on`/`off` |
+| Name | `alias_<room>` › `alias` › device name |
+| State | `showtime` → "3 min ago" › `STATE` (can be multi-line); colour from `devStateIcon`/`devStateStyle`; hidden with `hideState` |
+| Controls | `webCmd` with `webCmdLabel` and `cmdIcon` › module `webCmd` › FHEMWEB default › automatic tile type |
+| Tap on the row | Device detail |
+
+Further rules:
+
+- **Buttons from `webCmd`** appear as a button group in the order given in
+  FHEM. The command matching the current state is highlighted. Entries with a
+  widget specification become the matching control (slider, selection).
+  `webCmdLabel` with line breaks results in several labelled rows.
+- **Readable timer commands:** commands of the FHEM SetExtensions get
+  understandable labels: `on-for-timer 300` → "⏱ 5 min", `on-till 22:00` →
+  "until 22:00". The original command is sent unchanged.
+- **Colours from `devStateIcon`** (`@red`, `@orange`, hex) keep their meaning
+  but are mapped to theme tones: the hue stays, the lightness is adjusted for
+  light and dark so that the contrast is right. Colour never stands alone; the
+  state is always also shown as text.
+- **Tiles on the dashboard** use the same sources but show at most one widget
+  and three buttons; the rest is in the device detail.
+- **Device detail:** the row is shown large at the top, below it all commands
+  from `PossibleSets` ("More commands") – including those not in `webCmd`.
+
+## 5.7 Connection status
+
+- Below the instance name in the title bar: **Live**, **Connecting …**,
+  **Offline – as of 10:32** or **Login required**.
+- When offline/stale, additionally a subtle banner with "Try again".
+- Commands are disabled while offline (no queue across restarts – a delayed
+  "open garage door" is more dangerous than a lost one).
+
+## 5.8 Accessibility
+
+- All controls with meaningful content descriptions and state ("Floor lamp,
+  off, switch").
+- At least 48 dp touch area, also for − / + and chips.
+- Font size up to 200 %: tiles grow in height, values are not cut off.
+- Contrast according to WCAG AA, also in Dynamic Color palettes (checked in
+  screenshot tests).
+- States never through colour alone: additionally icon fill and text.
+- Reduced motion when "Remove animations" is active in the system.
+
+## 5.9 Tablets and foldables
+
+- From medium width: navigation rail, room view in two panes (list + device
+  detail, `ListDetailPaneScaffold`).
+- Dashboards with more columns; tile sizes stay the same in grid units.
+- Charts in landscape as full screen; on tablets next to the device list.
+- Foldables: tabletop posture shows the chart at the top and the controls at
+  the bottom.
+
+<p>
+  <img src="images/tablet.png" width="760" alt="Tablet: list and device detail side by side">
+</p>
+
+*Tablet in landscape: navigation rail, room list and device detail with chart
+side by side.*

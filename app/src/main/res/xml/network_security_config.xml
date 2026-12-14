@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  FHEM addresses are only known at runtime, so cleartext cannot be limited to
+  fixed domains here. The app enforces its own rule instead: HTTP only to
+  private addresses, public addresses only after explicit consent
+  (docs/04-security.md, section 4.3). User CAs are not trusted by default.
+-->
+<network-security-config>
+  <base-config cleartextTrafficPermitted="true">
+    <trust-anchors>
+      <certificates src="system" />
+    </trust-anchors>
+  </base-config>
+</network-security-config>

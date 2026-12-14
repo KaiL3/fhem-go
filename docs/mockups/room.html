@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup: Room view</title>
+<link rel="stylesheet" href="mockup.css">
+<script src="mockup.js"></script>
+</head>
+<body>
+<div class="device">
+  <div data-statusbar></div>
+  <div class="topbar small">
+    <span class="icon-btn"><i data-icon="back"></i></span>
+    <span class="title">Living room</span>
+    <span class="icon-btn"><i data-icon="search"></i></span>
+    <span class="icon-btn"><i data-icon="more"></i></span>
+  </div>
+  <div class="chips">
+    <span class="chip"><i data-icon="thermo" data-size="18"></i>21.4 °C</span>
+    <span class="chip"><i data-icon="drop" data-size="18"></i>48 %</span>
+    <span class="chip"><i data-icon="bulb" data-size="18"></i>2 lights on</span>
+  </div>
+  <div class="content">
+    <div class="section-label">Lights</div>
+    <div class="list">
+      <div class="row">
+        <span class="ic warm"><i data-icon="bulb"></i></span>
+        <div><div class="t">Ceiling</div><div class="s">on · 80 %</div></div>
+        <span class="switch on"></span>
+        <div class="full slider warm" style="--v:0.8">
+          <span class="act"></span><span class="handle"></span><span class="inact"></span>
+        </div>
+      </div>
+      <div class="row">
+        <span class="ic warm"><i data-icon="bulb"></i></span>
+        <div><div class="t">Reading lamp</div><div class="s">on · 35 %</div></div>
+        <span class="switch on"></span>
+        <div class="full slider warm" style="--v:0.35">
+          <span class="act"></span><span class="handle"></span><span class="inact"></span>
+        </div>
+      </div>
+      <div class="row">
+        <span class="ic"><i data-icon="bulb"></i></span>
+        <div><div class="t">Floor lamp</div><div class="s">off</div></div>
+        <span class="switch"></span>
+      </div>
+    </div>
+
+    <div class="section-label">Climate</div>
+    <div class="list">
+      <div class="row">
+        <span class="ic active"><i data-icon="thermo"></i></span>
+        <div><div class="t">Heating</div><div class="s">Actual 21.4 ° · valve 34 %</div></div>
+        <div class="trail">
+          <span class="round-btn small"><i data-icon="remove" data-size="20"></i></span>
+          <span style="min-width:52px;text-align:center;font-size:17px">21.0°</span>
+          <span class="round-btn small"><i data-icon="add" data-size="20"></i></span>
+        </div>
+      </div>
+      <div class="row">
+        <span class="ic"><i data-icon="blinds"></i></span>
+        <div><div class="t">South blind</div><div class="s">40 % open</div></div>
+        <div class="trail">
+          <span class="round-btn small"><i data-icon="up" data-size="20"></i></span>
+          <span class="round-btn small"><i data-icon="stop" data-size="18"></i></span>
+          <span class="round-btn small"><i data-icon="down" data-size="20"></i></span>
+        </div>
+      </div>
+      <div class="row">
+        <span class="ic"><i data-icon="window"></i></span>
+        <div><div class="t">Left window</div><div class="s">since 08:12</div></div>
+        <div class="trail">closed</div>
+      </div>
+    </div>
+
+    <div class="section-label">Charts</div>
+    <div class="list">
+      <div class="row">
+        <span class="ic"><i data-icon="chart"></i></span>
+        <div><div class="t">Living room climate</div><div class="s">Temperature · 24 h</div></div>
+        <div class="trail" id="spark"></div>
+      </div>
+    </div>
+  </div>
+  <nav class="navbar" data-active="rooms"></nav>
+  <div data-gesturebar></div>
+</div>
+<script>
+function render() {
+  document.getElementById("spark").innerHTML =
+    sparkline({ w: 96, h: 34, data: TEMP_DAY, color: "var(--series-1)" });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup: Home / dashboard</title>
+<link rel="stylesheet" href="mockup.css">
+<script src="mockup.js"></script>
+</head>
+<body>
+<div class="device">
+  <div data-statusbar></div>
+  <div class="topbar">
+    <div class="instance-chip">
+      <span class="avatar home">H</span>
+      <div>
+        <div class="instance-name">Home <i data-icon="dropdown"></i></div>
+        <div class="conn"><span class="dot"></span>Live</div>
+      </div>
+    </div>
+    <span class="icon-btn"><i data-icon="search"></i></span>
+    <span class="icon-btn"><i data-icon="more"></i></span>
+  </div>
+  <div class="chips">
+    <span class="chip selected"><i data-icon="check" data-size="18"></i>Favourites</span>
+    <span class="chip">Evening</span>
+    <span class="chip">Away</span>
+    <span class="chip"><i data-icon="add" data-size="18"></i></span>
+  </div>
+  <div class="content">
+    <div class="grid">
+      <!-- Dimmer: the whole tile is a slider, fill shows brightness -->
+      <div class="tile fill warm span2" style="--level:80%">
+        <div class="head">
+          <span class="ic"><i data-icon="bulb"></i></span>
+          <div><div class="name">Ceiling</div><div class="meta">Living room · Lights</div></div>
+        </div>
+        <div class="value">80 <small>%</small></div>
+      </div>
+
+      <div class="tile">
+        <div class="head">
+          <span class="ic"><i data-icon="thermo"></i></span>
+          <div><div class="name">Heating</div><div class="meta">Living room</div></div>
+        </div>
+        <div style="display:flex;align-items:baseline;justify-content:space-between">
+          <div class="value">21.4°</div><div class="meta">Target 21.0°</div>
+        </div>
+      </div>
+
+      <div class="tile row2">
+        <div class="head">
+          <span class="ic"><i data-icon="blinds"></i></span>
+          <div><div class="name">South blind</div><div class="meta">Living room</div></div>
+        </div>
+        <div class="blind" style="--closed:60%"><span class="slats"></span><span class="pos">40 % open</span></div>
+        <div class="round-btns">
+          <span class="round-btn"><i data-icon="up"></i></span>
+          <span class="round-btn"><i data-icon="stop" data-size="20"></i></span>
+          <span class="round-btn"><i data-icon="down"></i></span>
+        </div>
+      </div>
+
+      <div class="tile alert">
+        <div class="head">
+          <span class="ic"><i data-icon="window"></i></span>
+          <div><div class="name">Window</div><div class="meta">Kitchen</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;font-weight:600;font-size:17px">
+          <i data-icon="warning" data-size="18"></i>open · 12 min
+        </div>
+      </div>
+
+      <div class="tile active">
+        <div class="head">
+          <span class="ic"><i data-icon="tv"></i></span>
+          <div><div class="name">TV</div><div class="meta">Living room</div></div>
+        </div>
+        <div class="value" style="font-size:20px">on</div>
+      </div>
+
+      <div class="tile">
+        <div class="head">
+          <span class="ic"><i data-icon="lock"></i></span>
+          <div><div class="name">Front door</div><div class="meta">Hallway</div></div>
+        </div>
+        <div class="value" style="font-size:20px">locked</div>
+      </div>
+
+      <div class="tile span2" style="background:var(--chart-surface)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div><div class="name">Living room temperature</div><div class="meta">Last 24 hours</div></div>
+          <div class="value" style="font-size:22px">21.0 <small>°C</small></div>
+        </div>
+        <div id="spark"></div>
+      </div>
+    </div>
+  </div>
+  <nav class="navbar" data-active="start"></nav>
+  <div data-gesturebar></div>
+
+  <div id="overlay"></div>
+</div>
+
+<script>
+function render() {
+  document.getElementById("spark").innerHTML =
+    sparkline({ w: 348, h: 44, data: TEMP_DAY, color: "var(--series-1)" });
+
+  // Optional overlay: instance switcher bottom sheet
+  if (new URLSearchParams(location.search).get("sheet") === "instances") {
+    document.getElementById("overlay").innerHTML = `
+      <div class="scrim"></div>
+      <div class="sheet" style="padding-bottom:22px">
+        <div class="handlebar"></div>
+        <div style="padding:0 24px 12px;font-size:22px;font-weight:500">Switch instance</div>
+        <div class="list" style="margin:0 16px">
+          <div class="row" style="background:var(--secondary-container)">
+            <span class="avatar home">H</span>
+            <div><div class="t">Home</div><div class="s">fhem.local:8084</div></div>
+            <div class="trail"><span class="conn" style="margin:0"><span class="dot"></span>Live</span>${icon("check")}</div>
+          </div>
+          <div class="row">
+            <span class="avatar cottage">C</span>
+            <div><div class="t">Cottage</div><div class="s">cottage.example.org</div></div>
+            <div class="trail"><span class="conn" style="margin:0"><span class="dot off"></span>2 h ago</span></div>
+          </div>
+          <div class="row">
+            <span class="avatar parents">P</span>
+            <div><div class="t">Parents</div><div class="s">10.8.0.5:8083 · via VPN</div></div>
+            <div class="trail"><span class="conn" style="margin:0"><span class="dot off"></span>3 days ago</span></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;padding:16px 16px 4px">
+          <div style="display:flex;align-items:center;gap:16px;padding:12px 12px;font-size:16px;font-weight:500">${icon("add")}Add instance</div>
+          <div style="display:flex;align-items:center;gap:16px;padding:12px 12px;font-size:16px;font-weight:500">${icon("settings")}Manage instances</div>
+        </div>
+        <div class="gesturebar"></div>
+      </div>`;
+  }
+}
+</script>
+</body>
+</html>

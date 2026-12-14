@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup: Thermostat with circular slider</title>
+<link rel="stylesheet" href="mockup.css">
+<script src="mockup.js"></script>
+</head>
+<body>
+<div class="device">
+  <div data-statusbar></div>
+  <div class="topbar small">
+    <span class="icon-btn"><i data-icon="back"></i></span>
+    <span class="title">Living room heating</span>
+    <span class="icon-btn"><i data-icon="star"></i></span>
+    <span class="icon-btn"><i data-icon="more"></i></span>
+  </div>
+  <div class="content">
+    <div class="muted" style="text-align:center;margin-top:-4px">Automatic · valve 34 % · battery ok</div>
+    <div style="position:relative;display:flex;justify-content:center;margin-top:8px" id="dial"></div>
+    <div style="display:flex;justify-content:center;gap:36px;margin-top:-74px;position:relative">
+      <span class="icon-btn tonal" style="width:56px;height:56px"><i data-icon="remove"></i></span>
+      <span class="icon-btn tonal" style="width:56px;height:56px"><i data-icon="add"></i></span>
+    </div>
+    <div class="segmented" style="margin:26px 16px 0">
+      <span>Off</span><span class="selected">Auto</span><span>Manual</span><span>Boost</span>
+    </div>
+    <div class="chart-card" style="margin:16px 16px 0">
+      <div class="chart-title" style="justify-content:space-between">
+        <span>Actual temperature today</span>
+        <span class="muted" style="font-weight:500">Min 20.4 · Max 22.8 °C</span>
+      </div>
+      <div id="spark"></div>
+    </div>
+    <div class="list" style="margin:12px 16px 0">
+      <div class="row" style="padding:10px 14px;grid-template-columns:1fr auto auto"><span class="mono" style="font-size:13.5px">measured-temp</span><b>21.4</b><span class="muted" style="font-size:12px">15:30:09</span></div>
+      <div class="row" style="padding:10px 14px;grid-template-columns:1fr auto auto"><span class="mono" style="font-size:13.5px">desired-temp</span><b>21.0</b><span class="muted" style="font-size:12px">06:00:00</span></div>
+      <div class="row" style="padding:10px 14px;grid-template-columns:1fr auto auto"><span class="mono" style="font-size:13.5px">valveposition</span><b>34</b><span class="muted" style="font-size:12px">15:28:55</span></div>
+    </div>
+  </div>
+  <div data-gesturebar></div>
+</div>
+<script>
+function render() {
+  document.getElementById("dial").innerHTML =
+    dial({ size: 320, min: 5, max: 30, value: 21.0, current: 21.4, sub: "Actual 21.4 °C · 48 %" });
+  document.getElementById("spark").innerHTML =
+    sparkline({ w: 350, h: 70, data: TEMP_DAY, color: "var(--series-1)" });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="feature_instances_empty_title">No FHEM instance yet</string>
+  <string name="feature_instances_empty_description">The setup wizard for adding an instance follows in phase 1.</string>
+</resources>
