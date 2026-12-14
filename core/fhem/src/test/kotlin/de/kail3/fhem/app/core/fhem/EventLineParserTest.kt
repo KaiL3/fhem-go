@@ -1,8 +1,10 @@
 package de.kail3.fhem.app.core.fhem
 
 import de.kail3.fhem.app.core.testing.EventFixtures
+import de.kail3.fhem.app.core.testing.Fixtures
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class EventLineParserTest {
@@ -19,7 +21,7 @@ class EventLineParserTest {
                 FhemEvent.ReadingChanged("Thermo_LR", "measured-temp", "21.4"),
                 FhemEvent.ReadingTimestamp("Thermo_LR", "measured-temp", "2026-12-14 15:30:15"),
                 FhemEvent.AttributeChanged("Light_LR", "room", "LivingRoom,Lights"),
-                FhemEvent.GlobalEvent("DEFINED", "Sensor_neu"),
+                FhemEvent.GlobalEvent("DEFINED", "Sensor_new"),
                 FhemEvent.BrowserScript("WEBapp"),
             ),
             events,
@@ -37,5 +39,61 @@ class EventLineParserTest {
         assertNull(EventLineParser.parseLine("{\"a\":1}"))
         assertNull(EventLineParser.parseLine("[\"Light-\",\"x\",\"x\"]"))
         assertEquals(1, EventLineParser.parseMessage("garbage\n[\"Light\",\"off\",\"\"]\n").size)
+    }
+
+    @Test
+    fun `parses every line of the recorded stream`() {
+        val message = Fixtures.read(Fixtures.EVENTS_SAMPLE)
+        val lines = message.lines().filter { it.isNotBlank() }
+
+        val events = EventLineParser.parseMessage(message)
+
+        assertEquals(lines.size, events.size)
+    }
+
+    @Test
+    fun `splits dotted device names and dashed readings at the first dash`() {
+        val events = EventLineParser.parseMessage(Fixtures.read(Fixtures.EVENTS_SAMPLE))
+
+        assertTrue(FhemEvent.ReadingChanged("GF.LivingRoom.Heating.Clima", "desired-temp", "17.0") in events)
+        assertTrue(
+            FhemEvent.ReadingTimestamp("GF.LivingRoom.Heating.Clima", "desired-temp", "2026-12-14 23:02:20") in events,
+        )
+    }
+
+    @Test
+    fun `keeps readings that end in _ts apart from their timestamps`() {
+        val events = EventLineParser.parseMessage(Fixtures.read(Fixtures.EVENTS_SAMPLE))
+
+        assertTrue(FhemEvent.ReadingChanged("MQTT2_Fridge", "pm1_0_aenergy_minute_ts", "1797285720") in events)
+        assertTrue(
+            FhemEvent.ReadingTimestamp("MQTT2_Fridge", "pm1_0_aenergy_minute_ts", "2026-12-14 23:02:00") in events,
+        )
+    }
+
+    @Test
+    fun `decodes FHEMWEB's unicode escapes in state and html`() {
+        val events = EventLineParser.parseMessage(Fixtures.read(Fixtures.EVENTS_SAMPLE))
+
+        val charger = events.filterIsInstance<FhemEvent.StateChanged>().first { it.device == "myGoE" }
+        assertEquals("not_allowed\n0.00 kW", charger.state)
+        assertTrue(charger.html.startsWith("<div id=\"myGoE\""))
+
+        val lamp = events.filterIsInstance<FhemEvent.StateChanged>().first { it.device == "HUEDevice7" }
+        assertTrue("<svg class=\" dim18%\" data-txt=\"dim18%\"" in lamp.html)
+        assertTrue("cmd.HUEDevice7=set HUEDevice7 toggle&room=GF%2ELivingRoom" in lamp.html)
+    }
+
+    @Test
+    fun `initial states contain one state line per device`() {
+        val events = EventLineParser.parseMessage(Fixtures.read(Fixtures.EVENTS_INITIAL_STATES))
+
+        val states = events.filterIsInstance<FhemEvent.StateChanged>()
+        assertEquals(events.size, states.size)
+        assertEquals(states.size, states.map { it.device }.toSet().size)
+        val shutter = states.single { it.device == "GF.Shutter.Office" }
+        assertEquals("closed", shutter.state)
+        assertTrue("<svg class=\" fts_shutter_100\" data-txt=\"closed\"" in shutter.html)
+        assertTrue("set GF.Shutter.Office open" in shutter.html)
     }
 }

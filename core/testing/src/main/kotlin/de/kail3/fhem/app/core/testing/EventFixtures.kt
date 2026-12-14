@@ -1,10 +1,11 @@
 package de.kail3.fhem.app.core.testing
 
 /**
- * Event stream samples in FHEMWEB's JSON line format.
+ * Hand-written event stream samples in FHEMWEB's JSON line format.
  *
- * Phase 0 replaces these hand-written lines with recordings from a real FHEM
- * started from fhem-mirror with fhem.cfg.demo.
+ * They cover the line types the recordings in [Fixtures] do not contain
+ * (attribute changes, `global` events, browser scripts). Recorded traffic is
+ * in [Fixtures.EVENTS_SAMPLE] and [Fixtures.EVENTS_INITIAL_STATES].
  */
 object EventFixtures {
 
@@ -16,7 +17,7 @@ object EventFixtures {
         """["Thermo_LR-measured-temp","21.4","21.4"]""",
         """["Thermo_LR-measured-temp-ts","2026-12-14 15:30:15","2026-12-14 15:30:15"]""",
         """["Light_LR-a-room","LivingRoom,Lights","LivingRoom,Lights"]""",
-        """["global-DEFINED","Sensor_neu","Sensor_neu"]""",
+        """["global-DEFINED","Sensor_new","Sensor_new"]""",
         """["#FHEMWEB:WEBapp","${'$'}('#saveCheck').css('visibility','visible')",""]""",
     ).joinToString("\n")
 }

@@ -1,0 +1,1754 @@
+{
+  "Arg": "",
+  "Results": [
+    {
+      "Name": "HUEDevice7",
+      "PossibleSets": "off:noArg on:noArg toggle:noArg statusRequest:noArg pct:colorpicker,BRI,0,1,100 bri:colorpicker,BRI,0,1,254 dimUp:noArg dimDown:noArg alert:none,select,lselect,breathe,okay,channelchange,finish,stop rename attrTemplate:?,Generic_Multibutton_Remote,Eurotronic_SPZB0001_Spirit_ZigBee,Xiaomi_Aqara_MCCGQ11LM_Window_Door_Sensor,Xiaomi_Aqara_WSDCGQ11LM_Temperature_Sensor,Xiaomi_Aqara_WSDCGQ11LM_Pressure_Sensor,Xiaomi_Aqara_WSDCGQ11LM_Humidity_Sensor,Generic_Motion_Sensor,Xiaomi_Aqara_RTCGQ11LM_Motion_Sensor,Xiaomi_Aqara_RTCGQ11LM_Lightlevel_Sensor,Xiaomi_Aqara_DJT11LM_Vibration_Sensor,Xiaomi_Aqara_WXKG02LM_Double_Switch,Melinera_LED_fairy_lights_ZigBee intervals on-for-timer on-till-overnight off-till off-for-timer off-till-overnight on-till blink",
+      "PossibleAttrs": "alias comment:textField-long eventMap:textField-long group room suppressReading userattr userReadings:textField-long verbose:0,1,2,3,4,5  IODev delayedUpdate:1 ignoreReachable:1,0 realtimePicker:1,0 color-icons:1,2 transitiontime model:440400982841,CLA60#RGBW#OSRAM,Classic#A60,Classic#A60#RGBW,Classic#A60#TW,Classic#B40#TW,DM01,FLS-H3,FLS-PP3,FOHSWITCH,Flex#RGBW,Gardenspot#RGB,LCT001,LCT002,LCT003,LCT007,LCT010,LCT011,LCT012,LCT014,LCT024,LCX002,LCX004,LCX016,LLC001,LLC005,LLC006,LLC007,LLC010,LLC011,LLC012,LLC013,LLC014,LLC020,LLM001,LLM010,LLM011,LLM012,LOM001,LOM002,LST001,LST002,LTO001,LTO002,LTO004,LTW001,LTW004,LTW012,LTW013,LTW014,LWB001,LWB003,LWB004,LWB006,LWB007,LWB010,LWB014,LWL001,LWO003,LWV001,PAR16#50#TW,Plug#-#LIGHTIFY,Plug#01,RM01,RWL020,RWL021,Surface#Light#TW,ZGPSWITCH setList:textField-long configList:textField-long subType:extcolordimmer,colordimmer,ctdimmer,dimmer,switch,blind readingList event-aggregator event-min-interval event-on-change-reading event-on-update-reading oldreadings stateFormat:textField-long timestamp-on-change-reading DbLogExclude DbLogExclude:textField-long DbLogInclude DbLogInclude:textField-long DbLogValueFn:textField-long cmdIcon devStateIcon devStateIcon:textField-long devStateStyle icon sortby webCmd webCmdLabel:textField-long widgetOverride",
+      "Internals": {
+        "DEF": "7  IODev=deCONZ",
+        "FUUID": "00000001-f33f-21c5-0000-0000000000000001",
+        "FVERSION": "31_HUEDevice.pm:0.290140/2024-07-06",
+        "ID": "7",
+        "INTERVAL": "null",
+        "IODev": "deCONZ",
+        "NAME": "HUEDevice7",
+        "NR": "138",
+        "STATE": "dim18%",
+        "TYPE": "HUEDevice",
+        "eventCount": "284",
+        "has_events": "1",
+        "lastannounced": "2026-12-04T06:51:10Z",
+        "manufacturername": "Philips",
+        "modelid": "LWA001",
+        "name": "Free lamp",
+        "swversion": "1.53.3_r27175",
+        "type": "Dimmable light",
+        "uniqueid": "02:00:00:00:00:00:00:01-0b"
+      },
+      "Readings": {
+        "IODev": {
+          "Value": "deCONZ",
+          "Time": "2026-12-14 18:17:04"
+        },
+        "alert": {
+          "Value": "none",
+          "Time": "2026-12-14 18:17:06"
+        },
+        "bri": {
+          "Value": "45",
+          "Time": "2026-12-14 18:17:06"
+        },
+        "lastseen": {
+          "Value": "2026-12-14T22:00Z",
+          "Time": "2026-12-14 23:00:06"
+        },
+        "onoff": {
+          "Value": "1",
+          "Time": "2026-12-14 18:17:06"
+        },
+        "pct": {
+          "Value": "18",
+          "Time": "2026-12-14 18:17:06"
+        },
+        "reachable": {
+          "Value": "1",
+          "Time": "2026-12-14 18:17:06"
+        },
+        "state": {
+          "Value": "dim18%",
+          "Time": "2026-12-14 17:56:06"
+        }
+      },
+      "Attributes": {
+        "IODev": "deCONZ",
+        "alias": "Star",
+        "color-icons": "2",
+        "devStateIcon": "{(HUEDevice_devStateIcon($name),\"toggle\")}",
+        "group": "GF.LivingRoom",
+        "model": "LWA001",
+        "room": "GF.LivingRoom",
+        "subType": "dimmer",
+        "webCmd": "pct:toggle:on:off"
+      }
+    },
+    {
+      "Name": "HUEDevice6",
+      "PossibleSets": "off:noArg on:noArg toggle:noArg statusRequest:noArg pct:colorpicker,BRI,0,1,100 bri:colorpicker,BRI,0,1,254 rgb:colorpicker,RGB color:colorpicker,CT,2000,1,6500 ct:colorpicker,CT,154,1,500 hue:colorpicker,HUE,0,1,65535 sat:slider,0,1,254 xy dimUp:noArg dimDown:noArg ctUp:noArg ctDown:noArg hueUp:noArg hueDown:noArg satUp:noArg satDown:noArg alert:none,select,lselect,breathe,okay,channelchange,finish,stop effect:none,colorloop rename attrTemplate:?,Generic_Multibutton_Remote,Eurotronic_SPZB0001_Spirit_ZigBee,Xiaomi_Aqara_MCCGQ11LM_Window_Door_Sensor,Xiaomi_Aqara_WSDCGQ11LM_Temperature_Sensor,Xiaomi_Aqara_WSDCGQ11LM_Pressure_Sensor,Xiaomi_Aqara_WSDCGQ11LM_Humidity_Sensor,Generic_Motion_Sensor,Xiaomi_Aqara_RTCGQ11LM_Motion_Sensor,Xiaomi_Aqara_RTCGQ11LM_Lightlevel_Sensor,Xiaomi_Aqara_DJT11LM_Vibration_Sensor,Xiaomi_Aqara_WXKG02LM_Double_Switch,Melinera_LED_fairy_lights_ZigBee on-till-overnight on-for-timer off-till intervals on-till blink off-till-overnight off-for-timer",
+      "PossibleAttrs": "alias comment:textField-long eventMap:textField-long group room suppressReading userattr userReadings:textField-long verbose:0,1,2,3,4,5  IODev delayedUpdate:1 ignoreReachable:1,0 realtimePicker:1,0 color-icons:1,2 transitiontime model:440400982841,CLA60#RGBW#OSRAM,Classic#A60,Classic#A60#RGBW,Classic#A60#TW,Classic#B40#TW,DM01,FLS-H3,FLS-PP3,FOHSWITCH,Flex#RGBW,Gardenspot#RGB,LCT001,LCT002,LCT003,LCT007,LCT010,LCT011,LCT012,LCT014,LCT024,LCX002,LCX004,LCX016,LLC001,LLC005,LLC006,LLC007,LLC010,LLC011,LLC012,LLC013,LLC014,LLC020,LLM001,LLM010,LLM011,LLM012,LOM001,LOM002,LST001,LST002,LTO001,LTO002,LTO004,LTW001,LTW004,LTW012,LTW013,LTW014,LWB001,LWB003,LWB004,LWB006,LWB007,LWB010,LWB014,LWL001,LWO003,LWV001,PAR16#50#TW,Plug#-#LIGHTIFY,Plug#01,RM01,RWL020,RWL021,Surface#Light#TW,ZGPSWITCH setList:textField-long configList:textField-long subType:extcolordimmer,colordimmer,ctdimmer,dimmer,switch,blind readingList event-aggregator event-min-interval event-on-change-reading event-on-update-reading oldreadings stateFormat:textField-long timestamp-on-change-reading DbLogExclude DbLogExclude:textField-long DbLogInclude DbLogInclude:textField-long DbLogValueFn:textField-long cmdIcon devStateIcon devStateIcon:textField-long devStateStyle icon sortby webCmd webCmdLabel:textField-long widgetOverride",
+      "Internals": {
+        "DEF": "6  IODev=deCONZ",
+        "FUUID": "00000002-f33f-21c5-0000-0000000000000002",
+        "FVERSION": "31_HUEDevice.pm:0.290140/2024-07-06",
+        "ID": "6",
+        "INTERVAL": "null",
+        "IODev": "deCONZ",
+        "NAME": "HUEDevice6",
+        "NR": "136",
+        "STATE": "off",
+        "TYPE": "HUEDevice",
+        "eventCount": "285",
+        "has_events": "1",
+        "lastannounced": "2026-07-17T15:19:14Z",
+        "manufacturername": "Philips",
+        "modelid": "4080148P9",
+        "name": "Floor lamp",
+        "swversion": "1.56.7_r29434",
+        "type": "Extended color light",
+        "uniqueid": "02:00:00:00:00:00:00:02-0b"
+      },
+      "Readings": {
+        "IODev": {
+          "Value": "deCONZ",
+          "Time": "2026-12-14 18:17:04"
+        },
+        "alert": {
+          "Value": "none",
+          "Time": "2026-12-14 18:17:06"
+        },
+        "bri": {
+          "Value": "254",
+          "Time": "2026-12-14 18:17:06"
+        },
+        "colormode": {
+          "Value": "ct",
+          "Time": "2026-12-14 18:17:06"
+        },
+        "ct": {
+          "Value": "366 (2732K)",
+          "Time": "2026-12-14 18:17:06"
+        },
+        "effect": {
+          "Value": "none",
+          "Time": "2026-12-14 18:17:06"
+        },
+        "hue": {
+          "Value": "8256",
+          "Time": "2026-12-14 18:17:06"
+        },
+        "lastseen": {
+          "Value": "2026-12-14T21:59Z",
+          "Time": "2026-12-14 23:00:06"
+        },
+        "onoff": {
+          "Value": "0",
+          "Time": "2026-12-14 18:17:06"
+        },
+        "pct": {
+          "Value": "0",
+          "Time": "2026-12-14 18:17:06"
+        },
+        "reachable": {
+          "Value": "1",
+          "Time": "2026-12-14 18:17:06"
+        },
+        "rgb": {
+          "Value": "ffc799",
+          "Time": "2026-12-14 18:17:06"
+        },
+        "sat": {
+          "Value": "140",
+          "Time": "2026-12-14 18:17:06"
+        },
+        "state": {
+          "Value": "off",
+          "Time": "2026-12-14 14:46:29"
+        },
+        "xy": {
+          "Value": "0.9961,0.9961",
+          "Time": "2026-12-14 18:17:06"
+        }
+      },
+      "Attributes": {
+        "IODev": "deCONZ",
+        "alias": "Floor lamp",
+        "color-icons": "2",
+        "devStateIcon": "{(HUEDevice_devStateIcon($name),\"toggle\")}",
+        "group": "UF.LivingRoom",
+        "model": "4080148P9",
+        "room": "UF.LivingRoom",
+        "subType": "extcolordimmer",
+        "webCmd": "rgb:rgb ff0000:rgb DEFF26:rgb 0000ff:ct 490:ct 380:ct 270:ct 160:toggle:on:off"
+      }
+    },
+    {
+      "Name": "HUEDevice4",
+      "PossibleSets": "off:noArg on:noArg toggle:noArg statusRequest:noArg alert:none,select,lselect,breathe,okay,channelchange,finish,stop rename attrTemplate:?,Generic_Multibutton_Remote,Eurotronic_SPZB0001_Spirit_ZigBee,Xiaomi_Aqara_MCCGQ11LM_Window_Door_Sensor,Xiaomi_Aqara_WSDCGQ11LM_Temperature_Sensor,Xiaomi_Aqara_WSDCGQ11LM_Pressure_Sensor,Xiaomi_Aqara_WSDCGQ11LM_Humidity_Sensor,Generic_Motion_Sensor,Xiaomi_Aqara_RTCGQ11LM_Motion_Sensor,Xiaomi_Aqara_RTCGQ11LM_Lightlevel_Sensor,Xiaomi_Aqara_DJT11LM_Vibration_Sensor,Xiaomi_Aqara_WXKG02LM_Double_Switch,Melinera_LED_fairy_lights_ZigBee off-till-overnight off-for-timer on-till blink intervals on-for-timer on-till-overnight off-till",
+      "PossibleAttrs": "alias comment:textField-long eventMap:textField-long group room suppressReading userattr userReadings:textField-long verbose:0,1,2,3,4,5  IODev delayedUpdate:1 ignoreReachable:1,0 realtimePicker:1,0 color-icons:1,2 transitiontime model:440400982841,CLA60#RGBW#OSRAM,Classic#A60,Classic#A60#RGBW,Classic#A60#TW,Classic#B40#TW,DM01,FLS-H3,FLS-PP3,FOHSWITCH,Flex#RGBW,Gardenspot#RGB,LCT001,LCT002,LCT003,LCT007,LCT010,LCT011,LCT012,LCT014,LCT024,LCX002,LCX004,LCX016,LLC001,LLC005,LLC006,LLC007,LLC010,LLC011,LLC012,LLC013,LLC014,LLC020,LLM001,LLM010,LLM011,LLM012,LOM001,LOM002,LST001,LST002,LTO001,LTO002,LTO004,LTW001,LTW004,LTW012,LTW013,LTW014,LWB001,LWB003,LWB004,LWB006,LWB007,LWB010,LWB014,LWL001,LWO003,LWV001,PAR16#50#TW,Plug#-#LIGHTIFY,Plug#01,RM01,RWL020,RWL021,Surface#Light#TW,ZGPSWITCH setList:textField-long configList:textField-long subType:extcolordimmer,colordimmer,ctdimmer,dimmer,switch,blind readingList event-aggregator event-min-interval event-on-change-reading event-on-update-reading oldreadings stateFormat:textField-long timestamp-on-change-reading DbLogExclude DbLogExclude:textField-long DbLogInclude DbLogInclude:textField-long DbLogValueFn:textField-long cmdIcon devStateIcon devStateIcon:textField-long devStateStyle icon sortby webCmd webCmdLabel:textField-long widgetOverride",
+      "Internals": {
+        "DEF": "4  IODev=deCONZ",
+        "FUUID": "00000003-f33f-21c5-0000-0000000000000003",
+        "FVERSION": "31_HUEDevice.pm:0.290140/2024-07-06",
+        "ID": "4",
+        "INTERVAL": "null",
+        "IODev": "deCONZ",
+        "NAME": "HUEDevice4",
+        "NR": "125",
+        "STATE": "unreachable",
+        "TYPE": "HUEDevice",
+        "eventCount": "284",
+        "lastannounced": "2020-12-02T15:51:26Z",
+        "manufacturername": "OSRAM",
+        "modelid": "Plug 01",
+        "name": "Plug 1",
+        "swversion": "",
+        "type": "On/Off plug-in unit",
+        "uniqueid": "02:00:00:00:00:00:00:03-03"
+      },
+      "Readings": {
+        "IODev": {
+          "Value": "deCONZ",
+          "Time": "2026-12-14 18:17:04"
+        },
+        "alert": {
+          "Value": "none",
+          "Time": "2026-12-14 18:17:06"
+        },
+        "lastseen": {
+          "Value": "2024-11-23T17:14Z",
+          "Time": "2026-12-14 23:00:06"
+        },
+        "onoff": {
+          "Value": "0",
+          "Time": "2026-12-14 18:17:06"
+        },
+        "pct": {
+          "Value": "0",
+          "Time": "2026-12-14 18:17:06"
+        },
+        "reachable": {
+          "Value": "0",
+          "Time": "2026-12-14 18:17:06"
+        },
+        "state": {
+          "Value": "unreachable",
+          "Time": "2025-10-26 17:34:19"
+        }
+      },
+      "Attributes": {
+        "IODev": "deCONZ",
+        "alias": "Plug 3",
+        "color-icons": "2",
+        "devStateIcon": "{(HUEDevice_devStateIcon($name),\"toggle\")}",
+        "group": "HUEDevice",
+        "model": "Plug 01",
+        "room": "HUEDevice",
+        "subType": "switch",
+        "webCmd": "toggle:on:off"
+      }
+    },
+    {
+      "Name": "GF.Shutter.Office",
+      "PossibleSets": " up:noArg reset:open,closed pct:0,10,20,30,40,50,60,70,80,90,100 unblocked:noArg extern:open,closed,stop closed:noArg blocked:noArg stop:noArg half:noArg open:noArg drive:textField down:noArg",
+      "PossibleAttrs": "alias comment:textField-long eventMap:textField-long group room suppressReading userattr userReadings:textField-long verbose:0,1,2,3,4,5   rl_secondsDown rl_secondsUp rl_excessTop rl_excessBottom rl_switchTime rl_resetTime rl_reactionTime rl_blockMode:blocked,force-open,force-closed,only-up,only-down,half-up,half-down,none rl_commandUp rl_commandUp2 rl_commandUp3 rl_commandDown rl_commandDown2 rl_commandDown3 rl_commandStop rl_commandStopDown rl_commandStopUp automatic-enabled:on,off automatic-delay rl_autoStop:1,0 rl_type:normal,HomeKit disable:0,1 rl_forceDrive:0,1 rl_noSetPosBlocked:0,1 event-aggregator event-min-interval event-on-change-reading event-on-update-reading oldreadings stateFormat:textField-long timestamp-on-change-reading DbLogExclude DbLogExclude:textField-long DbLogInclude DbLogInclude:textField-long DbLogValueFn:textField-long cmdIcon devStateIcon devStateIcon:textField-long devStateStyle icon sortby webCmd webCmdLabel:textField-long widgetOverride",
+      "Internals": {
+        "FUUID": "00000004-f33f-21c5-0000-0000000000000004",
+        "NAME": "GF.Shutter.Office",
+        "NR": "96",
+        "STATE": "closed",
+        "TYPE": "ROLLO"
+      },
+      "Readings": {
+        "command": {
+          "Value": "closed",
+          "Time": "2026-12-14 17:00:00"
+        },
+        "desired_pct": {
+          "Value": "100",
+          "Time": "2026-12-14 17:00:00"
+        },
+        "drive-type": {
+          "Value": "na",
+          "Time": "2026-12-14 17:00:00"
+        },
+        "last_drive": {
+          "Value": "drive-down",
+          "Time": "2026-12-14 17:00:00"
+        },
+        "pct": {
+          "Value": "100",
+          "Time": "2026-12-14 17:00:16"
+        },
+        "state": {
+          "Value": "closed",
+          "Time": "2026-12-14 17:00:16"
+        }
+      },
+      "Attributes": {
+        "cmdIcon": "open:fts_shutter_up closed:fts_shutter_down stop:fts_shutter_manual half:fts_shutter_50",
+        "devStateIcon": "open:fts_shutter_10:closed closed:fts_shutter_100:open half:fts_shutter_50:closed drive-up:fts_shutter_up@red:stop drive-down:fts_shutter_down@red:stop pct-100:fts_shutter_100:open pct-90:fts_shutter_80:closed pct-80:fts_shutter_80:closed pct-70:fts_shutter_70:closed pct-60:fts_shutter_60:closed pct-50:fts_shutter_50:closed pct-40:fts_shutter_40:open pct-30:fts_shutter_30:open pct-20:fts_shutter_20:open pct-10:fts_shutter_10:open pct-0:fts_shutter_10:closed",
+        "group": "GF.Shutters",
+        "rl_autoStop": "1",
+        "rl_commandDown": "set Jarolift_GF down 1",
+        "rl_commandStop": "set Jarolift_GF stop 1",
+        "rl_commandUp": "set Jarolift_GF up 1",
+        "rl_excessBottom": "1",
+        "rl_excessTop": "0",
+        "rl_secondsDown": "15",
+        "rl_secondsUp": "15",
+        "rl_switchTime": "1",
+        "rl_type": "normal",
+        "room": "GF.Shutters",
+        "webCmd": "open:stop:closed"
+      }
+    },
+    {
+      "Name": "HM_1A0004_Clima",
+      "PossibleSets": "controlParty regBulk getConfig:noArg tempListTmpl tempListTue tempListSat tempListMon getRegRaw controlMode:auto,manual,boost,day,night desired-temp:on,off,5.0,5.5,6.0,6.5,7.0,7.5,8.0,8.5,9.0,9.5,10.0,10.5,11.0,11.5,12.0,12.5,13.0,13.5,14.0,14.5,15.0,15.5,16.0,16.5,17.0,17.5,18.0,18.5,19.0,19.5,20.0,20.5,21.0,21.5,22.0,22.5,23.0,23.5,24.0,24.5,25.0,25.5,26.0,26.5,27.0,27.5,28.0,28.5,29.0,29.5,30.0 tempTmplSet inhibit:off,noArg,on tempListFri regSet tempListThu controlManu:on,off,5.0,5.5,6.0,6.5,7.0,7.5,8.0,8.5,9.0,9.5,10.0,10.5,11.0,11.5,12.0,12.5,13.0,13.5,14.0,14.5,15.0,15.5,16.0,16.5,17.0,17.5,18.0,18.5,19.0,19.5,20.0,20.5,21.0,21.5,22.0,22.5,23.0,23.5,24.0,24.5,25.0,25.5,26.0,26.5,27.0,27.5,28.0,28.5,29.0,29.5,30.0 tempListSun sign:off,noArg,on peerBulk clear:msgErrors,noArg,msgEvents,rssi,attack,trigger,register,oldRegs,readings,all burstXmit:noArg sysTime:noArg tempListWed ",
+      "PossibleAttrs": "alias comment:textField-long eventMap:textField-long group room suppressReading userattr userReadings:textField-long verbose:0,1,2,3,4,5  aesCommReq:1,0 do_not_notify:1,0 event-aggregator event-min-interval event-on-change-reading event-on-update-reading expert:multiple,defReg,allReg,rawReg,templ,none levelMap levelRange model oldreadings param peerIDs readOnly:0,1 showtime:1,0 stateFormat:textField-long tempListTmpl timestamp-on-change-reading DbLogExclude DbLogExclude:textField-long DbLogInclude DbLogInclude:textField-long DbLogValueFn:textField-long cmdIcon devStateIcon devStateIcon:textField-long devStateStyle icon sortby webCmd webCmdLabel:textField-long widgetOverride",
+      "Internals": {
+        "DEF": "1A000404",
+        "FUUID": "00000005-f33f-21c5-0000-0000000000000005",
+        "NAME": "HM_1A0004_Clima",
+        "NR": "65",
+        "NTFY_ORDER": "48-HM_1A0004_Clima",
+        "STATE": "T: 20.9 desired: 17.0 valve: 0",
+        "TYPE": "CUL_HM",
+        "chanNo": "04",
+        "device": "HM_1A0004",
+        "disableNotifyFn": "1",
+        "eventCount": "111"
+      },
+      "Readings": {
+        "R-boostPos": {
+          "Value": "80 %",
+          "Time": "2025-10-26 17:35:03"
+        },
+        "R-btnNoBckLight": {
+          "Value": "off",
+          "Time": "2025-10-26 17:35:03"
+        },
+        "R-dayTemp": {
+          "Value": "21 C",
+          "Time": "2025-10-26 17:35:03"
+        },
+        "R-daylightSaveTime": {
+          "Value": "on",
+          "Time": "2025-10-26 17:35:03"
+        },
+        "R-modePrioManu": {
+          "Value": "all",
+          "Time": "2025-10-26 17:35:03"
+        },
+        "R-modePrioParty": {
+          "Value": "all",
+          "Time": "2025-10-26 17:35:03"
+        },
+        "R-nightTemp": {
+          "Value": "17 C",
+          "Time": "2025-10-26 17:35:03"
+        },
+        "R-noMinMax4Manu": {
+          "Value": "off",
+          "Time": "2025-10-26 17:35:03"
+        },
+        "R-regAdaptive": {
+          "Value": "on",
+          "Time": "2025-10-26 17:35:03"
+        },
+        "R-showInfo": {
+          "Value": "time",
+          "Time": "2025-10-26 17:35:03"
+        },
+        "R-sign": {
+          "Value": "off",
+          "Time": "2025-10-26 17:34:59"
+        },
+        "R-tempOffset": {
+          "Value": "0.0K",
+          "Time": "2025-10-26 17:35:03"
+        },
+        "R-valveOffsetRt": {
+          "Value": "0 %",
+          "Time": "2025-10-26 17:35:03"
+        },
+        "R-winOpnBoost": {
+          "Value": "off",
+          "Time": "2025-10-26 17:35:03"
+        },
+        "R_0_tempListSat": {
+          "Value": "06:00 17.0 22:00 21.0 24:00 17.0",
+          "Time": "2026-05-18 17:52:25"
+        },
+        "R_1_tempListSun": {
+          "Value": "06:00 17.0 22:00 21.0 24:00 17.0",
+          "Time": "2026-05-18 17:52:25"
+        },
+        "R_2_tempListMon": {
+          "Value": "06:00 17.0 09:00 21.0 17:00 17.0 22:00 21.0 24:00 17.0",
+          "Time": "2026-05-18 17:52:25"
+        },
+        "R_3_tempListTue": {
+          "Value": "06:00 17.0 09:00 21.0 17:00 17.0 22:00 21.0 24:00 17.0",
+          "Time": "2026-05-18 17:52:25"
+        },
+        "R_4_tempListWed": {
+          "Value": "06:00 17.0 09:00 21.0 17:00 17.0 22:00 21.0 24:00 17.0",
+          "Time": "2026-05-18 17:52:25"
+        },
+        "R_5_tempListThu": {
+          "Value": "06:00 17.0 09:00 21.0 17:00 17.0 22:00 21.0 24:00 17.0",
+          "Time": "2026-05-18 17:52:25"
+        },
+        "R_6_tempListFri": {
+          "Value": "06:00 17.0 09:00 21.0 17:00 17.0 22:00 21.0 24:00 17.0",
+          "Time": "2026-05-18 17:52:25"
+        },
+        "R_tempList_State": {
+          "Value": "verified",
+          "Time": "2026-05-18 17:52:25"
+        },
+        "RegL_01.": {
+          "Value": "00:00 08:00",
+          "Time": "2026-05-18 17:52:21"
+        },
+        "RegL_07.": {
+          "Value": "00:00 01:2A 02:22 03:09 04:3D 05:18 06:03 07:00 08:16 09:07 0A:30 0B:00 0C:64 0D:0F 0E:05 0F:00 10:00 11:00 12:09 13:8E 14:44 15:48 16:55 17:08 18:45 19:20 1A:45 1B:20 1C:45 1D:20 1E:45 1F:20 20:45 21:20 22:45 23:20 24:45 25:20 26:45 27:20 28:45 29:20 2A:45 2B:20 2C:45 2D:20 2E:44 2F:48 30:55 31:08 32:45 33:20 34:45 35:20 36:45 37:20 38:45 39:20 3A:45 3B:20 3C:45 3D:20 3E:45 3F:20 40:45 41:20 42:45 43:20 44:45 45:20 46:45 47:20 48:44 49:48 4A:54 4B:6C 4C:44 4D:CC 4E:55 4F:08 50:45 51:20 52:45 53:20 54:45 55:20 56:45 57:20 58:45 59:20 5A:45 5B:20 5C:45 5D:20 5E:45 5F:20 60:45 61:20 62:44 63:48 64:54 65:6C 66:44 67:CC 68:55 69:08 6A:45 6B:20 6C:45 6D:20 6E:45 6F:20 70:45 71:20 72:45 73:20 74:45 75:20 76:45 77:20 78:45 79:20 7A:45 7B:20 7C:44 7D:48 7E:54 7F:6C 80:44 81:CC 82:55 83:08 84:45 85:20 86:45 87:20 88:45 89:20 8A:45 8B:20 8C:45 8D:20 8E:45 8F:20 90:45 91:20 92:45 93:20 94:45 95:20 96:44 97:48 98:54 99:6C 9A:44 9B:CC 9C:55 9D:08 9E:45 9F:20 A0:45 A1:20 A2:45 A3:20 A4:45 A5:20 A6:45 A7:20 A8:45 A9:20 AA:45 AB:20 AC:45 AD:20 AE:45 AF:20 B0:44 B1:48 B2:54 B3:6C B4:44 B5:CC B6:55 B7:08 B8:45 B9:20 BA:45 BB:20 BC:45 BD:20 BE:45 BF:20 C0:45 C1:20 C2:45 C3:20 C4:45 C5:20 C6:45 C7:20 C8:45 C9:20 CA:12 CB:21 CC:2D CD:0F CE:1E CF:1E",
+          "Time": "2026-05-18 17:52:25"
+        },
+        "ValvePosition": {
+          "Value": "0",
+          "Time": "2026-12-14 22:57:50"
+        },
+        "boostTime": {
+          "Value": "-",
+          "Time": "2026-12-14 22:57:50"
+        },
+        "cfgState": {
+          "Value": "updating",
+          "Time": "2026-05-18 17:52:18"
+        },
+        "commState": {
+          "Value": "CMDs_done",
+          "Time": "2026-12-14 05:50:04"
+        },
+        "controlMode": {
+          "Value": "auto",
+          "Time": "2026-12-14 22:57:50"
+        },
+        "desired-temp": {
+          "Value": "17.0",
+          "Time": "2026-12-14 22:57:50"
+        },
+        "measured-temp": {
+          "Value": "20.9",
+          "Time": "2026-12-14 22:57:50"
+        },
+        "partyEnd": {
+          "Value": "-",
+          "Time": "2026-12-14 22:57:50"
+        },
+        "partyStart": {
+          "Value": "-",
+          "Time": "2026-12-14 22:57:50"
+        },
+        "partyTemp": {
+          "Value": "-",
+          "Time": "2026-12-14 22:57:50"
+        },
+        "state": {
+          "Value": "T: 20.9 desired: 17.0 valve: 0",
+          "Time": "2026-12-14 22:57:50"
+        }
+      },
+      "Attributes": {
+        "DbLogInclude": "measured-temp,desired-temp,ValvePosition",
+        "alias": "Towel radiator",
+        "icon": "sani_heating",
+        "model": "HM-CC-RT-DN",
+        "peerIDs": "00000000",
+        "room": "GF.Bathroom,hidden"
+      }
+    },
+    {
+      "Name": "GF.LivingRoom.Heating.Clima",
+      "PossibleSets": "regSet peerChan controlManu:on,off,5.0,5.5,6.0,6.5,7.0,7.5,8.0,8.5,9.0,9.5,10.0,10.5,11.0,11.5,12.0,12.5,13.0,13.5,14.0,14.5,15.0,15.5,16.0,16.5,17.0,17.5,18.0,18.5,19.0,19.5,20.0,20.5,21.0,21.5,22.0,22.5,23.0,23.5,24.0,24.5,25.0,25.5,26.0,26.5,27.0,27.5,28.0,28.5,29.0,29.5,30.0 tempListThu tempListSun clear:msgErrors,noArg,msgEvents,rssi,attack,trigger,register,oldRegs,readings,all peerBulk sign:off,noArg,on tempListWed regBulk controlParty tempListTmpl getConfig:noArg tempListTue tempListMon tempListSat getRegRaw controlMode:auto,manual,boost,day,night desired-temp:on,off,5.0,5.5,6.0,6.5,7.0,7.5,8.0,8.5,9.0,9.5,10.0,10.5,11.0,11.5,12.0,12.5,13.0,13.5,14.0,14.5,15.0,15.5,16.0,16.5,17.0,17.5,18.0,18.5,19.0,19.5,20.0,20.5,21.0,21.5,22.0,22.5,23.0,23.5,24.0,24.5,25.0,25.5,26.0,26.5,27.0,27.5,28.0,28.5,29.0,29.5,30.0 tempTmplSet inhibit:off,noArg,on tempListFri ",
+      "PossibleAttrs": "alias comment:textField-long eventMap:textField-long group room suppressReading userattr userReadings:textField-long verbose:0,1,2,3,4,5  aesCommReq:1,0 do_not_notify:1,0 event-aggregator event-min-interval event-on-change-reading event-on-update-reading expert:multiple,defReg,allReg,rawReg,templ,none levelMap levelRange model oldreadings param peerIDs readOnly:0,1 showtime:1,0 stateFormat:textField-long tempListTmpl timestamp-on-change-reading DbLogExclude DbLogExclude:textField-long DbLogInclude DbLogInclude:textField-long DbLogValueFn:textField-long cmdIcon devStateIcon devStateIcon:textField-long devStateStyle icon sortby webCmd webCmdLabel:textField-long widgetOverride",
+      "Internals": {
+        "DEF": "1A000302",
+        "FUUID": "00000006-f33f-21c5-0000-0000000000000006",
+        "NAME": "GF.LivingRoom.Heating.Clima",
+        "NR": "73",
+        "NTFY_ORDER": "48-GF.LivingRoom.Heating.Clima",
+        "STATE": "T: 21.4 desired: 17.0",
+        "TYPE": "CUL_HM",
+        "chanNo": "02",
+        "device": "GF.LivingRoom.Heating",
+        "disableNotifyFn": "1",
+        "eventCount": "153"
+      },
+      "Readings": {
+        "boostTime": {
+          "Value": "-",
+          "Time": "2026-12-14 22:59:42"
+        },
+        "commReporting": {
+          "Value": "off",
+          "Time": "2026-12-14 22:59:42"
+        },
+        "commState": {
+          "Value": "CMDs_done",
+          "Time": "2026-03-12 08:18:32"
+        },
+        "controlMode": {
+          "Value": "auto",
+          "Time": "2026-12-14 22:59:42"
+        },
+        "desired-temp": {
+          "Value": "17.0",
+          "Time": "2026-12-14 22:59:42"
+        },
+        "humidity": {
+          "Value": "45",
+          "Time": "2026-12-14 22:59:32"
+        },
+        "measured-temp": {
+          "Value": "21.4",
+          "Time": "2026-12-14 22:59:42"
+        },
+        "state": {
+          "Value": "T: 21.4 desired: 17.0",
+          "Time": "2026-12-14 22:59:42"
+        },
+        "winOpenReporting": {
+          "Value": "off",
+          "Time": "2026-12-14 22:59:42"
+        }
+      },
+      "Attributes": {
+        "DbLogInclude": "desired-temp,measured-temp,humidity",
+        "model": "HM-TC-IT-WM-W-EU",
+        "peerIDs": "00000000",
+        "room": "GF.LivingRoom"
+      }
+    },
+    {
+      "Name": "GF.Heating.HotWater.Pump",
+      "PossibleSets": " on:noArg pressS:self01,noArg,self01,self02 peerIODev pair:noArg toggle:noArg on-for-timer clear:msgErrors,noArg,msgEvents,rssi,attack,trigger,register,oldRegs,readings,all sign:off,noArg,on peerBulk eventS deviceRename off:noArg regSet getDevInfo:noArg press unpair:noArg on-till inhibit:off,noArg,on eventL statusRequest:noArg raw getRegRaw fwUpdate getVersion:noArg reset:noArg getConfig:noArg regBulk assignHmKey:noArg pressL:self01,noArg,self01,self02 ",
+      "PossibleAttrs": "alias comment:textField-long eventMap:textField-long group room suppressReading userattr userReadings:textField-long verbose:0,1,2,3,4,5  .devInfo .mId .stc IODev IOgrp actCycle actStatus aesCommReq:1,0 aesKey:5,4,3,2,1,0 autoReadReg:0_off,1_restart,2_pon-restart,3_onChange,4_reqStatus,5_readMissing,8_stateOnly burstAccess:0_off,1_auto commStInCh:on,off do_not_notify:1,0 dummy:1,0 event-aggregator event-min-interval event-on-change-reading event-on-update-reading expert:multiple,defReg,allReg,rawReg,templ,none firmware hmKey hmKey2 hmKey3 hmProtocolEvents:0_off,1_dump,2_dumpFull,3_dumpTrigger ignore:1,0 levelMap levelRange model modelForce:ACTIONDETECTOR,ACTIONDETECTOR,ASH550,ASH550I,CCU-FHEM,CMM,DORMA_ATENT,DORMA_BRC-H,DORMA_RC-H,HM-CC-RT-DN,HM-CC-RT-DN-BOM,HM-CC-SCD,HM-CC-TC,HM-CC-VD,HM-DIS-EP-WM55,HM-DIS-TD-T,HM-DIS-WM55,HM-DW-WM,HM-ES-PMSW1-DR,HM-ES-PMSW1-PL,HM-ES-PMSW1-PL-DN-R1,HM-ES-PMSW1-PL-DN-R2,HM-ES-PMSW1-PL-DN-R3,HM-ES-PMSW1-PL-DN-R4,HM-ES-PMSW1-PL-DN-R5,HM-ES-PMSW1-SM,HM-ES-TX-WM,HM-HM-LC-DW-WM,HM-LC-AO-SM,HM-LC-BL1-FM,HM-LC-BL1-FM-2,HM-LC-BL1-PB-FM,HM-LC-BL1-SM,HM-LC-BL1-SM-2,HM-LC-BL1PBU-FM,HM-LC-DDC1-PCB,HM-LC-DIM1L-CV,HM-LC-DIM1L-CV-2,HM-LC-DIM1L-CV-644,HM-LC-DIM1L-PL,HM-LC-DIM1L-PL-2,HM-LC-DIM1L-PL-3,HM-LC-DIM1L-PL-644,HM-LC-DIM1PWM-CV,HM-LC-DIM1PWM-CV-2,HM-LC-DIM1T-CV,HM-LC-DIM1T-CV-2,HM-LC-DIM1T-CV-644,HM-LC-DIM1T-DR,HM-LC-DIM1T-FM,HM-LC-DIM1T-FM-2,HM-LC-DIM1T-FM-644,HM-LC-DIM1T-FM-LF,HM-LC-DIM1T-PL,HM-LC-DIM1T-PL-2,HM-LC-DIM1T-PL-3,HM-LC-DIM1T-PL-644,HM-LC-DIM1TPBU-FM,HM-LC-DIM1TPBU-FM-2,HM-LC-DIM2L-CV,HM-LC-DIM2L-SM,HM-LC-DIM2L-SM-2,HM-LC-DIM2L-SM-644,HM-LC-DIM2T-SM,HM-LC-DIM2T-SM,HM-LC-DIM2T-SM-2,HM-LC-JA1PBU-FM,HM-LC-RGBW-WM,HM-LC-SW1-BA-PCB,HM-LC-SW1-DR,HM-LC-SW1-FM,HM-LC-SW1-FM-2,HM-LC-SW1-PB-FM,HM-LC-SW1-PCB,HM-LC-SW1-PL,HM-LC-SW1-PL-3,HM-LC-SW1-PL-CT-R1,HM-LC-SW1-PL-CT-R2,HM-LC-SW1-PL-CT-R3,HM-LC-SW1-PL-CT-R4,HM-LC-SW1-PL-CT-R5,HM-LC-SW1-PL-DN-R1,HM-LC-SW1-PL-DN-R2,HM-LC-SW1-PL-DN-R3,HM-LC-SW1-PL-DN-R4,HM-LC-SW1-PL-DN-R5,HM-LC-SW1-PL-OM54,HM-LC-SW1-PL2,HM-LC-SW1-SM,HM-LC-SW1-SM-2,HM-LC-SW1-SM-ATMEGA168,HM-LC-SW1PBU-FM,HM-LC-SW2-DR,HM-LC-SW2-DR-2,HM-LC-SW2-FM,HM-LC-SW2-FM-2,HM-LC-SW2-PB-FM,HM-LC-SW2-SM,HM-LC-SW2PBU-FM,HM-LC-SW4-BA-PCB,HM-LC-SW4-DR,HM-LC-SW4-DR-2,HM-LC-SW4-PCB,HM-LC-SW4-PCB-2,HM-LC-SW4-SM,HM-LC-SW4-SM-2,HM-LC-SW4-SM-ATMEGA168,HM-LC-SW4-WM,HM-LC-SW4-WM-2,HM-MOD-EM-8,HM-MOD-EM-8BIT,HM-MOD-RE-8,HM-OU-CF-PL,HM-OU-CFM-PL,HM-OU-CFM-TW,HM-OU-CM-PCB,HM-OU-LED16,HM-PB-2-FM,HM-PB-2-WM,HM-PB-2-WM55,HM-PB-2-WM55-2,HM-PB-4-WM,HM-PB-4DIS-WM,HM-PB-4DIS-WM-2,HM-PB-6-WM55,HM-PBI-4-FM,HM-RC-12,HM-RC-12-B,HM-RC-12-SW,HM-RC-19,HM-RC-19-B,HM-RC-19-SW,HM-RC-2-PBU-FM,HM-RC-2-PBU-FM-2,HM-RC-4,HM-RC-4-2,HM-RC-4-3,HM-RC-4-3-D,HM-RC-4-B,HM-RC-8,HM-RC-DIS-H-X-EU,HM-RC-KEY3,HM-RC-KEY3-B,HM-RC-KEY4-2,HM-RC-KEY4-3,HM-RC-P1,HM-RC-SEC3,HM-RC-SEC3-B,HM-RC-SEC4-2,HM-RC-SEC4-3,HM-SCI-3-FM,HM-SEC-CEN,HM-SEC-KEY,HM-SEC-KEY-O,HM-SEC-KEY-S,HM-SEC-MDIR,HM-SEC-MDIR-2,HM-SEC-MDIR-3,HM-SEC-RHS,HM-SEC-RHS-2,HM-SEC-SC,HM-SEC-SC-2,HM-SEC-SCO,HM-SEC-SD,HM-SEC-SD-2,HM-SEC-SFA-SM,HM-SEC-SIR-WM,HM-SEC-TIS,HM-SEC-WDS,HM-SEC-WDS-2,HM-SEC-WIN,HM-SEN-DB-PCB,HM-SEN-EP,HM-SEN-LI-O,HM-SEN-MDIR-O,HM-SEN-MDIR-O-2,HM-SEN-MDIR-O-3,HM-SEN-MDIR-SM,HM-SEN-MDIR-WM55,HM-SEN-RD-O,HM-SEN-WA-OD,HM-SWI-3-FM,HM-SYS-SRP-PL,HM-TC-IT-WM-W-EU,HM-WDC7000,HM-WDS10-TH-O,HM-WDS100-C6-O,HM-WDS100-C6-O-2,HM-WDS20-TH-O,HM-WDS30-OT2-SM,HM-WDS30-OT2-SM-2,HM-WDS30-T-O,HM-WDS40-TH-I,HM-WDS40-TH-I-2,HM-WS550,HM-WS550LCB,HM-WS550LCW,HM-WS550TECH,IS-WDS-TH-OD-S-R3,KFM-DISPLAY,KFM-SENSOR,KS550,KS550LC,KS550TECH,KS888,OLIGO-SMART-IQ-HM,PS-SWITCH,PS-TH-SENS,ROTO_ZEL-STG-RM-DWT-10,ROTO_ZEL-STG-RM-FDK,ROTO_ZEL-STG-RM-FEP-230V,ROTO_ZEL-STG-RM-FFK,ROTO_ZEL-STG-RM-FSA,ROTO_ZEL-STG-RM-FSS-UP3,ROTO_ZEL-STG-RM-FST-UP4,ROTO_ZEL-STG-RM-FWT,ROTO_ZEL-STG-RM-FZS,ROTO_ZEL-STG-RM-FZS-2,ROTO_ZEL-STG-RM-HS-4,ROTO_ZEL-STG-RM-WT-2,S550IA,SCHUECO_263-130,SCHUECO_263-131,SCHUECO_263-132,SCHUECO_263-133,SCHUECO_263-134,SCHUECO_263-135,SCHUECO_263-144,SCHUECO_263-145,SCHUECO_263-146,SCHUECO_263-147,SCHUECO_263-155,SCHUECO_263-157,SCHUECO_263-158,SCHUECO_263-160,SCHUECO_263-162,SCHUECO_263-167,SCHUECO_263-XXX,SENSOTIMER-ST-6,VIRTUAL,WDF-SOLAR,WS888 msgRepeat oldreadings param:showTimed,levelInverse peerIDs readOnly:0,1 readingOnDead:multiple,noChange,state,periodValues,periodString,channels rssiLog:1,0 serialNr showtime:1,0 stateFormat:textField-long subType:AlarmControl,KFM100,THSensor,blindActuator,blindActuatorSol,dimmer,display,keyMatic,motionAndBtn,motionDetector,no,outputUnit,powerMeter,powerSensor,pushButton,remote,repeater,rgb,senBright,sensRain,sensor,singleButton,siren,smokeDetector,swi,switch,thermostat,threeStateSensor,timer,tipTronic,virtual,winMatic timestamp-on-change-reading DbLogExclude DbLogExclude:textField-long DbLogInclude DbLogInclude:textField-long DbLogValueFn:textField-long cmdIcon devStateIcon devStateIcon:textField-long devStateStyle icon sortby webCmd webCmdLabel:textField-long widgetOverride",
+      "Internals": {
+        "DEF": "1A0005",
+        "FUUID": "00000007-f33f-21c5-0000-0000000000000007",
+        "IODev": "myHmUART",
+        "LASTInputDev": "myHmUART",
+        "MSGCNT": "2",
+        "NAME": "GF.Heating.HotWater.Pump",
+        "NOTIFYDEV": "global",
+        "NR": "57",
+        "NTFY_ORDER": "48-GF.Heating.HotWater.Pump",
+        "STATE": "off",
+        "TYPE": "CUL_HM",
+        "chanNo": "01",
+        "eventCount": "8",
+        "myHmUART_MSGCNT": "2",
+        "myHmUART_RSSI": "-40",
+        "peerList": "self01,self02",
+        "protLastRcv": "2026-12-14 21:00:00",
+        "protRcv": "2 last_at:2026-12-14 21:00:00",
+        "protSnd": "3 last_at:2026-12-14 21:00:00",
+        "protState": "CMDs_done",
+        "rssi_at_myHmUART": "cnt:2 min:-40 max:-40 avg:-40 lst:-40 ",
+        "rssi_myHmUART": "cnt:2 min:-46 max:-46 avg:-46 lst:-46 "
+      },
+      "Readings": {
+        "CommandAccepted": {
+          "Value": "yes",
+          "Time": "2026-12-14 21:00:00"
+        },
+        "D-serialNr": {
+          "Value": "ABC0000001",
+          "Time": "2025-09-09 10:38:51"
+        },
+        "IODev": {
+          "Value": "myHmUART",
+          "Time": "2026-12-14 21:00:00"
+        },
+        "PairedTo": {
+          "Value": "0x0ABCDE",
+          "Time": "2025-10-26 17:34:23"
+        },
+        "R-intKeyVisib": {
+          "Value": "visib",
+          "Time": "2025-10-26 17:34:23"
+        },
+        "R-localResDis": {
+          "Value": "off",
+          "Time": "2025-10-26 17:34:23"
+        },
+        "R-pairCentral": {
+          "Value": "0x0ABCDE",
+          "Time": "2025-10-26 17:34:23"
+        },
+        "R-powerUpAction": {
+          "Value": "off",
+          "Time": "2025-10-26 17:34:24"
+        },
+        "R-self01-lgActionType": {
+          "Value": "jmpToTarget",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-lgCtDlyOff": {
+          "Value": "geLo",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-lgCtDlyOn": {
+          "Value": "geLo",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-lgCtOff": {
+          "Value": "geLo",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-lgCtOn": {
+          "Value": "geLo",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-lgCtValHi": {
+          "Value": "100",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-lgCtValLo": {
+          "Value": "50",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-lgMultiExec": {
+          "Value": "on",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-lgOffDly": {
+          "Value": "0 s",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-lgOffTime": {
+          "Value": "unused",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-lgOffTimeMode": {
+          "Value": "absolut",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-lgOnDly": {
+          "Value": "0 s",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-lgOnTime": {
+          "Value": "unused",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-lgOnTimeMode": {
+          "Value": "absolut",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-lgSwJtDlyOff": {
+          "Value": "off",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-lgSwJtDlyOn": {
+          "Value": "off",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-lgSwJtOff": {
+          "Value": "off",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-lgSwJtOn": {
+          "Value": "dlyOff",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-shActionType": {
+          "Value": "jmpToTarget",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-shCtDlyOff": {
+          "Value": "geLo",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-shCtDlyOn": {
+          "Value": "geLo",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-shCtOff": {
+          "Value": "geLo",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-shCtOn": {
+          "Value": "geLo",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-shCtValHi": {
+          "Value": "100",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-shCtValLo": {
+          "Value": "50",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-shMultiExec": {
+          "Value": "off",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-shOffDly": {
+          "Value": "0 s",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-shOffTime": {
+          "Value": "unused",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-shOffTimeMode": {
+          "Value": "absolut",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-shOnDly": {
+          "Value": "0 s",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-shOnTime": {
+          "Value": "unused",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-shOnTimeMode": {
+          "Value": "absolut",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-shSwJtDlyOff": {
+          "Value": "off",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-shSwJtDlyOn": {
+          "Value": "off",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-shSwJtOff": {
+          "Value": "off",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self01-shSwJtOn": {
+          "Value": "dlyOff",
+          "Time": "2025-10-26 17:34:25"
+        },
+        "R-self02-lgActionType": {
+          "Value": "jmpToTarget",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-lgCtDlyOff": {
+          "Value": "geLo",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-lgCtDlyOn": {
+          "Value": "geLo",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-lgCtOff": {
+          "Value": "geLo",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-lgCtOn": {
+          "Value": "geLo",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-lgCtValHi": {
+          "Value": "100",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-lgCtValLo": {
+          "Value": "50",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-lgMultiExec": {
+          "Value": "on",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-lgOffDly": {
+          "Value": "0 s",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-lgOffTime": {
+          "Value": "unused",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-lgOffTimeMode": {
+          "Value": "absolut",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-lgOnDly": {
+          "Value": "0 s",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-lgOnTime": {
+          "Value": "unused",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-lgOnTimeMode": {
+          "Value": "absolut",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-lgSwJtDlyOff": {
+          "Value": "on",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-lgSwJtDlyOn": {
+          "Value": "on",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-lgSwJtOff": {
+          "Value": "dlyOn",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-lgSwJtOn": {
+          "Value": "on",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-shActionType": {
+          "Value": "jmpToTarget",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-shCtDlyOff": {
+          "Value": "geLo",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-shCtDlyOn": {
+          "Value": "geLo",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-shCtOff": {
+          "Value": "geLo",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-shCtOn": {
+          "Value": "geLo",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-shCtValHi": {
+          "Value": "100",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-shCtValLo": {
+          "Value": "50",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-shMultiExec": {
+          "Value": "off",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-shOffDly": {
+          "Value": "0 s",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-shOffTime": {
+          "Value": "unused",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-shOffTimeMode": {
+          "Value": "absolut",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-shOnDly": {
+          "Value": "0 s",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-shOnTime": {
+          "Value": "1200 s",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-shOnTimeMode": {
+          "Value": "absolut",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-shSwJtDlyOff": {
+          "Value": "on",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-shSwJtDlyOn": {
+          "Value": "on",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-shSwJtOff": {
+          "Value": "dlyOn",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-self02-shSwJtOn": {
+          "Value": "on",
+          "Time": "2025-10-26 17:34:26"
+        },
+        "R-sign": {
+          "Value": "off",
+          "Time": "2025-10-26 17:34:24"
+        },
+        "R-statusInfoMinDly": {
+          "Value": "2 s",
+          "Time": "2025-10-26 17:34:24"
+        },
+        "R-statusInfoRandom": {
+          "Value": "1 s",
+          "Time": "2025-10-26 17:34:24"
+        },
+        "R-transmitTryMax": {
+          "Value": "6",
+          "Time": "2025-10-26 17:34:24"
+        },
+        "cfgState": {
+          "Value": "updating",
+          "Time": "2025-10-26 17:34:23"
+        },
+        "commState": {
+          "Value": "CMDs_done",
+          "Time": "2026-12-14 21:00:00"
+        },
+        "deviceMsg": {
+          "Value": "off (to myHmUART)",
+          "Time": "2026-12-14 21:00:00"
+        },
+        "level": {
+          "Value": "0",
+          "Time": "2026-12-14 21:00:00"
+        },
+        "pct": {
+          "Value": "0",
+          "Time": "2026-12-14 21:00:00"
+        },
+        "peerList": {
+          "Value": "self01,self02",
+          "Time": "2026-12-14 18:17:05"
+        },
+        "recentStateType": {
+          "Value": "ack",
+          "Time": "2026-12-14 21:00:00"
+        },
+        "state": {
+          "Value": "off",
+          "Time": "2026-12-14 21:00:00"
+        },
+        "timedOn": {
+          "Value": "off",
+          "Time": "2026-12-14 21:00:00"
+        },
+        "trigLast": {
+          "Value": "fhem:02",
+          "Time": "2026-12-14 21:00:00"
+        }
+      },
+      "Attributes": {
+        "DbLogInclude": "level",
+        "IODev": "myHmUART",
+        "autoReadReg": "4_reqStatus",
+        "eventMap": "/on-for-timer 600:10 minutes/on-for-timer 1200:20 minutes/",
+        "expert": "defReg,allReg",
+        "group": "Heating",
+        "model": "HM-LC-SW1PBU-FM",
+        "peerIDs": "00000000,1A000501,1A000502",
+        "room": "Heating",
+        "serialNr": "ABC0000001",
+        "subType": "switch",
+        "webCmd": "on-for-timer 600:on-for-timer 1200",
+        "webCmdLabel": "10 minutes,20 minutes",
+        "widgetOverride": "state:uzsuDropDown,on-for-timer 600,on-for-timer 1200off,on"
+      }
+    },
+    {
+      "Name": "GF.Street.Socket",
+      "PossibleSets": "deviceRename getDevInfo:noArg press off:noArg regSet on:noArg peerBulk sign:off,noArg,on on-for-timer toggle:noArg clear:msgErrors,noArg,msgEvents,rssi,attack,trigger,register,oldRegs,readings,all pair:noArg peerIODev reset:noArg getVersion:noArg fwUpdate regBulk assignHmKey:noArg getConfig:noArg on-till unpair:noArg raw statusRequest:noArg getRegRaw inhibit:off,noArg,on ",
+      "PossibleAttrs": "alias comment:textField-long eventMap:textField-long group room suppressReading userattr userReadings:textField-long verbose:0,1,2,3,4,5  .devInfo .mId .stc IODev IOgrp actCycle actStatus aesCommReq:1,0 aesKey:5,4,3,2,1,0 autoReadReg:0_off,1_restart,2_pon-restart,3_onChange,4_reqStatus,5_readMissing,8_stateOnly burstAccess:0_off,1_auto commStInCh:on,off do_not_notify:1,0 dummy:1,0 event-aggregator event-min-interval event-on-change-reading event-on-update-reading expert:multiple,defReg,allReg,rawReg,templ,none firmware hmKey hmKey2 hmKey3 hmProtocolEvents:0_off,1_dump,2_dumpFull,3_dumpTrigger ignore:1,0 levelMap levelRange model modelForce:ACTIONDETECTOR,ACTIONDETECTOR,ASH550,ASH550I,CCU-FHEM,CMM,DORMA_ATENT,DORMA_BRC-H,DORMA_RC-H,HM-CC-RT-DN,HM-CC-RT-DN-BOM,HM-CC-SCD,HM-CC-TC,HM-CC-VD,HM-DIS-EP-WM55,HM-DIS-TD-T,HM-DIS-WM55,HM-DW-WM,HM-ES-PMSW1-DR,HM-ES-PMSW1-PL,HM-ES-PMSW1-PL-DN-R1,HM-ES-PMSW1-PL-DN-R2,HM-ES-PMSW1-PL-DN-R3,HM-ES-PMSW1-PL-DN-R4,HM-ES-PMSW1-PL-DN-R5,HM-ES-PMSW1-SM,HM-ES-TX-WM,HM-HM-LC-DW-WM,HM-LC-AO-SM,HM-LC-BL1-FM,HM-LC-BL1-FM-2,HM-LC-BL1-PB-FM,HM-LC-BL1-SM,HM-LC-BL1-SM-2,HM-LC-BL1PBU-FM,HM-LC-DDC1-PCB,HM-LC-DIM1L-CV,HM-LC-DIM1L-CV-2,HM-LC-DIM1L-CV-644,HM-LC-DIM1L-PL,HM-LC-DIM1L-PL-2,HM-LC-DIM1L-PL-3,HM-LC-DIM1L-PL-644,HM-LC-DIM1PWM-CV,HM-LC-DIM1PWM-CV-2,HM-LC-DIM1T-CV,HM-LC-DIM1T-CV-2,HM-LC-DIM1T-CV-644,HM-LC-DIM1T-DR,HM-LC-DIM1T-FM,HM-LC-DIM1T-FM-2,HM-LC-DIM1T-FM-644,HM-LC-DIM1T-FM-LF,HM-LC-DIM1T-PL,HM-LC-DIM1T-PL-2,HM-LC-DIM1T-PL-3,HM-LC-DIM1T-PL-644,HM-LC-DIM1TPBU-FM,HM-LC-DIM1TPBU-FM-2,HM-LC-DIM2L-CV,HM-LC-DIM2L-SM,HM-LC-DIM2L-SM-2,HM-LC-DIM2L-SM-644,HM-LC-DIM2T-SM,HM-LC-DIM2T-SM,HM-LC-DIM2T-SM-2,HM-LC-JA1PBU-FM,HM-LC-RGBW-WM,HM-LC-SW1-BA-PCB,HM-LC-SW1-DR,HM-LC-SW1-FM,HM-LC-SW1-FM-2,HM-LC-SW1-PB-FM,HM-LC-SW1-PCB,HM-LC-SW1-PL,HM-LC-SW1-PL-3,HM-LC-SW1-PL-CT-R1,HM-LC-SW1-PL-CT-R2,HM-LC-SW1-PL-CT-R3,HM-LC-SW1-PL-CT-R4,HM-LC-SW1-PL-CT-R5,HM-LC-SW1-PL-DN-R1,HM-LC-SW1-PL-DN-R2,HM-LC-SW1-PL-DN-R3,HM-LC-SW1-PL-DN-R4,HM-LC-SW1-PL-DN-R5,HM-LC-SW1-PL-OM54,HM-LC-SW1-PL2,HM-LC-SW1-SM,HM-LC-SW1-SM-2,HM-LC-SW1-SM-ATMEGA168,HM-LC-SW1PBU-FM,HM-LC-SW2-DR,HM-LC-SW2-DR-2,HM-LC-SW2-FM,HM-LC-SW2-FM-2,HM-LC-SW2-PB-FM,HM-LC-SW2-SM,HM-LC-SW2PBU-FM,HM-LC-SW4-BA-PCB,HM-LC-SW4-DR,HM-LC-SW4-DR-2,HM-LC-SW4-PCB,HM-LC-SW4-PCB-2,HM-LC-SW4-SM,HM-LC-SW4-SM-2,HM-LC-SW4-SM-ATMEGA168,HM-LC-SW4-WM,HM-LC-SW4-WM-2,HM-MOD-EM-8,HM-MOD-EM-8BIT,HM-MOD-RE-8,HM-OU-CF-PL,HM-OU-CFM-PL,HM-OU-CFM-TW,HM-OU-CM-PCB,HM-OU-LED16,HM-PB-2-FM,HM-PB-2-WM,HM-PB-2-WM55,HM-PB-2-WM55-2,HM-PB-4-WM,HM-PB-4DIS-WM,HM-PB-4DIS-WM-2,HM-PB-6-WM55,HM-PBI-4-FM,HM-RC-12,HM-RC-12-B,HM-RC-12-SW,HM-RC-19,HM-RC-19-B,HM-RC-19-SW,HM-RC-2-PBU-FM,HM-RC-2-PBU-FM-2,HM-RC-4,HM-RC-4-2,HM-RC-4-3,HM-RC-4-3-D,HM-RC-4-B,HM-RC-8,HM-RC-DIS-H-X-EU,HM-RC-KEY3,HM-RC-KEY3-B,HM-RC-KEY4-2,HM-RC-KEY4-3,HM-RC-P1,HM-RC-SEC3,HM-RC-SEC3-B,HM-RC-SEC4-2,HM-RC-SEC4-3,HM-SCI-3-FM,HM-SEC-CEN,HM-SEC-KEY,HM-SEC-KEY-O,HM-SEC-KEY-S,HM-SEC-MDIR,HM-SEC-MDIR-2,HM-SEC-MDIR-3,HM-SEC-RHS,HM-SEC-RHS-2,HM-SEC-SC,HM-SEC-SC-2,HM-SEC-SCO,HM-SEC-SD,HM-SEC-SD-2,HM-SEC-SFA-SM,HM-SEC-SIR-WM,HM-SEC-TIS,HM-SEC-WDS,HM-SEC-WDS-2,HM-SEC-WIN,HM-SEN-DB-PCB,HM-SEN-EP,HM-SEN-LI-O,HM-SEN-MDIR-O,HM-SEN-MDIR-O-2,HM-SEN-MDIR-O-3,HM-SEN-MDIR-SM,HM-SEN-MDIR-WM55,HM-SEN-RD-O,HM-SEN-WA-OD,HM-SWI-3-FM,HM-SYS-SRP-PL,HM-TC-IT-WM-W-EU,HM-WDC7000,HM-WDS10-TH-O,HM-WDS100-C6-O,HM-WDS100-C6-O-2,HM-WDS20-TH-O,HM-WDS30-OT2-SM,HM-WDS30-OT2-SM-2,HM-WDS30-T-O,HM-WDS40-TH-I,HM-WDS40-TH-I-2,HM-WS550,HM-WS550LCB,HM-WS550LCW,HM-WS550TECH,IS-WDS-TH-OD-S-R3,KFM-DISPLAY,KFM-SENSOR,KS550,KS550LC,KS550TECH,KS888,OLIGO-SMART-IQ-HM,PS-SWITCH,PS-TH-SENS,ROTO_ZEL-STG-RM-DWT-10,ROTO_ZEL-STG-RM-FDK,ROTO_ZEL-STG-RM-FEP-230V,ROTO_ZEL-STG-RM-FFK,ROTO_ZEL-STG-RM-FSA,ROTO_ZEL-STG-RM-FSS-UP3,ROTO_ZEL-STG-RM-FST-UP4,ROTO_ZEL-STG-RM-FWT,ROTO_ZEL-STG-RM-FZS,ROTO_ZEL-STG-RM-FZS-2,ROTO_ZEL-STG-RM-HS-4,ROTO_ZEL-STG-RM-WT-2,S550IA,SCHUECO_263-130,SCHUECO_263-131,SCHUECO_263-132,SCHUECO_263-133,SCHUECO_263-134,SCHUECO_263-135,SCHUECO_263-144,SCHUECO_263-145,SCHUECO_263-146,SCHUECO_263-147,SCHUECO_263-155,SCHUECO_263-157,SCHUECO_263-158,SCHUECO_263-160,SCHUECO_263-162,SCHUECO_263-167,SCHUECO_263-XXX,SENSOTIMER-ST-6,VIRTUAL,WDF-SOLAR,WS888 msgRepeat oldreadings param:showTimed,levelInverse peerIDs readOnly:0,1 readingOnDead:multiple,noChange,state,periodValues,periodString,channels rssiLog:1,0 serialNr showtime:1,0 stateFormat:textField-long subType:AlarmControl,KFM100,THSensor,blindActuator,blindActuatorSol,dimmer,display,keyMatic,motionAndBtn,motionDetector,no,outputUnit,powerMeter,powerSensor,pushButton,remote,repeater,rgb,senBright,sensRain,sensor,singleButton,siren,smokeDetector,swi,switch,thermostat,threeStateSensor,timer,tipTronic,virtual,winMatic timestamp-on-change-reading DbLogExclude DbLogExclude:textField-long DbLogInclude DbLogInclude:textField-long DbLogValueFn:textField-long cmdIcon devStateIcon devStateIcon:textField-long devStateStyle icon sortby webCmd webCmdLabel:textField-long widgetOverride",
+      "Internals": {
+        "DEF": "1A0002",
+        "FUUID": "00000008-f33f-21c5-0000-0000000000000008",
+        "IODev": "myHmUART",
+        "LASTInputDev": "myHmUART",
+        "MSGCNT": "2",
+        "NAME": "GF.Street.Socket",
+        "NR": "49",
+        "NTFY_ORDER": "48-GF.Street.Socket",
+        "STATE": "off",
+        "TYPE": "CUL_HM",
+        "chanNo": "01",
+        "disableNotifyFn": "1",
+        "eventCount": "8",
+        "myHmUART_MSGCNT": "2",
+        "myHmUART_RSSI": "-55",
+        "protLastRcv": "2026-12-14 22:33:15",
+        "protRcv": "2 last_at:2026-12-14 22:33:15",
+        "protSnd": "3 last_at:2026-12-14 22:33:15",
+        "protState": "CMDs_done",
+        "rssi_at_myHmUART": "cnt:2 min:-55 max:-55 avg:-55 lst:-55 ",
+        "rssi_myHmUART": "cnt:2 min:-64 max:-64 avg:-64 lst:-64 "
+      },
+      "Readings": {
+        "CommandAccepted": {
+          "Value": "yes",
+          "Time": "2026-12-14 22:33:15"
+        },
+        "D-firmware": {
+          "Value": "2.8",
+          "Time": "2025-10-26 17:34:18"
+        },
+        "D-serialNr": {
+          "Value": "ABC0000002",
+          "Time": "2025-10-26 17:34:18"
+        },
+        "IODev": {
+          "Value": "myHmUART",
+          "Time": "2026-12-14 22:33:15"
+        },
+        "PairedTo": {
+          "Value": "0x0ABCDE",
+          "Time": "2026-05-29 22:57:37"
+        },
+        "R-pairCentral": {
+          "Value": "0x0ABCDE",
+          "Time": "2025-10-26 17:34:27"
+        },
+        "R-powerUpAction": {
+          "Value": "off",
+          "Time": "2025-10-26 17:34:28"
+        },
+        "R-sign": {
+          "Value": "off",
+          "Time": "2025-10-26 17:34:28"
+        },
+        "RegL_00.": {
+          "Value": "00:00 02:01 0A:14 0B:08 0C:71 15:FF 18:00",
+          "Time": "2026-05-29 22:57:37"
+        },
+        "RegL_01.": {
+          "Value": "00:00 08:00 30:06 56:00 57:24",
+          "Time": "2026-05-29 22:57:38"
+        },
+        "cfgState": {
+          "Value": "updating",
+          "Time": "2026-05-29 22:57:37"
+        },
+        "commState": {
+          "Value": "CMDs_done",
+          "Time": "2026-12-14 22:33:15"
+        },
+        "deviceMsg": {
+          "Value": "off (to myHmUART)",
+          "Time": "2026-12-14 22:33:15"
+        },
+        "level": {
+          "Value": "0",
+          "Time": "2026-12-14 22:33:15"
+        },
+        "pct": {
+          "Value": "0",
+          "Time": "2026-12-14 22:33:15"
+        },
+        "powerOn": {
+          "Value": "2026-05-29 22:57:36",
+          "Time": "2026-05-29 22:57:36"
+        },
+        "recentStateType": {
+          "Value": "ack",
+          "Time": "2026-12-14 22:33:15"
+        },
+        "state": {
+          "Value": "off",
+          "Time": "2026-12-14 22:33:15"
+        },
+        "timedOn": {
+          "Value": "off",
+          "Time": "2026-12-14 22:33:15"
+        },
+        "trigLast": {
+          "Value": "fhem:02",
+          "Time": "2026-12-14 22:33:15"
+        }
+      },
+      "Attributes": {
+        "IODev": "myHmUART",
+        "autoReadReg": "4_reqStatus",
+        "expert": "defReg,rawReg",
+        "firmware": "2.8",
+        "model": "HM-LC-SW1-FM",
+        "peerIDs": "00000000",
+        "room": "Outdoor",
+        "serialNr": "ABC0000002",
+        "subType": "switch",
+        "verbose": "1",
+        "webCmd": "statusRequest:toggle:on:off"
+      }
+    },
+    {
+      "Name": "AT.Hallway.SmokeDetector",
+      "PossibleSets": "unpair:noArg raw statusRequest:noArg getRegRaw peerBulk clear:msgErrors,noArg,msgEvents,rssi,attack,trigger,register,oldRegs,readings,all fwUpdate deviceRename reset:noArg peerChan getConfig:noArg regSet regBulk getDevInfo:noArg assignHmKey:noArg ",
+      "PossibleAttrs": "alias comment:textField-long eventMap:textField-long group room suppressReading userattr userReadings:textField-long verbose:0,1,2,3,4,5  .devInfo .mId .stc IODev IOgrp actCycle actStatus aesCommReq:1,0 aesKey:5,4,3,2,1,0 autoReadReg:0_off,1_restart,2_pon-restart,3_onChange,4_reqStatus,5_readMissing,8_stateOnly burstAccess:0_off,1_auto commStInCh:on,off do_not_notify:1,0 dummy:1,0 event-aggregator event-min-interval event-on-change-reading event-on-update-reading expert:multiple,defReg,allReg,rawReg,templ,none firmware hmKey hmKey2 hmKey3 hmProtocolEvents:0_off,1_dump,2_dumpFull,3_dumpTrigger ignore:1,0 levelMap levelRange model modelForce:ACTIONDETECTOR,ACTIONDETECTOR,ASH550,ASH550I,CCU-FHEM,CMM,DORMA_ATENT,DORMA_BRC-H,DORMA_RC-H,HM-CC-RT-DN,HM-CC-RT-DN-BOM,HM-CC-SCD,HM-CC-TC,HM-CC-VD,HM-DIS-EP-WM55,HM-DIS-TD-T,HM-DIS-WM55,HM-DW-WM,HM-ES-PMSW1-DR,HM-ES-PMSW1-PL,HM-ES-PMSW1-PL-DN-R1,HM-ES-PMSW1-PL-DN-R2,HM-ES-PMSW1-PL-DN-R3,HM-ES-PMSW1-PL-DN-R4,HM-ES-PMSW1-PL-DN-R5,HM-ES-PMSW1-SM,HM-ES-TX-WM,HM-HM-LC-DW-WM,HM-LC-AO-SM,HM-LC-BL1-FM,HM-LC-BL1-FM-2,HM-LC-BL1-PB-FM,HM-LC-BL1-SM,HM-LC-BL1-SM-2,HM-LC-BL1PBU-FM,HM-LC-DDC1-PCB,HM-LC-DIM1L-CV,HM-LC-DIM1L-CV-2,HM-LC-DIM1L-CV-644,HM-LC-DIM1L-PL,HM-LC-DIM1L-PL-2,HM-LC-DIM1L-PL-3,HM-LC-DIM1L-PL-644,HM-LC-DIM1PWM-CV,HM-LC-DIM1PWM-CV-2,HM-LC-DIM1T-CV,HM-LC-DIM1T-CV-2,HM-LC-DIM1T-CV-644,HM-LC-DIM1T-DR,HM-LC-DIM1T-FM,HM-LC-DIM1T-FM-2,HM-LC-DIM1T-FM-644,HM-LC-DIM1T-FM-LF,HM-LC-DIM1T-PL,HM-LC-DIM1T-PL-2,HM-LC-DIM1T-PL-3,HM-LC-DIM1T-PL-644,HM-LC-DIM1TPBU-FM,HM-LC-DIM1TPBU-FM-2,HM-LC-DIM2L-CV,HM-LC-DIM2L-SM,HM-LC-DIM2L-SM-2,HM-LC-DIM2L-SM-644,HM-LC-DIM2T-SM,HM-LC-DIM2T-SM,HM-LC-DIM2T-SM-2,HM-LC-JA1PBU-FM,HM-LC-RGBW-WM,HM-LC-SW1-BA-PCB,HM-LC-SW1-DR,HM-LC-SW1-FM,HM-LC-SW1-FM-2,HM-LC-SW1-PB-FM,HM-LC-SW1-PCB,HM-LC-SW1-PL,HM-LC-SW1-PL-3,HM-LC-SW1-PL-CT-R1,HM-LC-SW1-PL-CT-R2,HM-LC-SW1-PL-CT-R3,HM-LC-SW1-PL-CT-R4,HM-LC-SW1-PL-CT-R5,HM-LC-SW1-PL-DN-R1,HM-LC-SW1-PL-DN-R2,HM-LC-SW1-PL-DN-R3,HM-LC-SW1-PL-DN-R4,HM-LC-SW1-PL-DN-R5,HM-LC-SW1-PL-OM54,HM-LC-SW1-PL2,HM-LC-SW1-SM,HM-LC-SW1-SM-2,HM-LC-SW1-SM-ATMEGA168,HM-LC-SW1PBU-FM,HM-LC-SW2-DR,HM-LC-SW2-DR-2,HM-LC-SW2-FM,HM-LC-SW2-FM-2,HM-LC-SW2-PB-FM,HM-LC-SW2-SM,HM-LC-SW2PBU-FM,HM-LC-SW4-BA-PCB,HM-LC-SW4-DR,HM-LC-SW4-DR-2,HM-LC-SW4-PCB,HM-LC-SW4-PCB-2,HM-LC-SW4-SM,HM-LC-SW4-SM-2,HM-LC-SW4-SM-ATMEGA168,HM-LC-SW4-WM,HM-LC-SW4-WM-2,HM-MOD-EM-8,HM-MOD-EM-8BIT,HM-MOD-RE-8,HM-OU-CF-PL,HM-OU-CFM-PL,HM-OU-CFM-TW,HM-OU-CM-PCB,HM-OU-LED16,HM-PB-2-FM,HM-PB-2-WM,HM-PB-2-WM55,HM-PB-2-WM55-2,HM-PB-4-WM,HM-PB-4DIS-WM,HM-PB-4DIS-WM-2,HM-PB-6-WM55,HM-PBI-4-FM,HM-RC-12,HM-RC-12-B,HM-RC-12-SW,HM-RC-19,HM-RC-19-B,HM-RC-19-SW,HM-RC-2-PBU-FM,HM-RC-2-PBU-FM-2,HM-RC-4,HM-RC-4-2,HM-RC-4-3,HM-RC-4-3-D,HM-RC-4-B,HM-RC-8,HM-RC-DIS-H-X-EU,HM-RC-KEY3,HM-RC-KEY3-B,HM-RC-KEY4-2,HM-RC-KEY4-3,HM-RC-P1,HM-RC-SEC3,HM-RC-SEC3-B,HM-RC-SEC4-2,HM-RC-SEC4-3,HM-SCI-3-FM,HM-SEC-CEN,HM-SEC-KEY,HM-SEC-KEY-O,HM-SEC-KEY-S,HM-SEC-MDIR,HM-SEC-MDIR-2,HM-SEC-MDIR-3,HM-SEC-RHS,HM-SEC-RHS-2,HM-SEC-SC,HM-SEC-SC-2,HM-SEC-SCO,HM-SEC-SD,HM-SEC-SD-2,HM-SEC-SFA-SM,HM-SEC-SIR-WM,HM-SEC-TIS,HM-SEC-WDS,HM-SEC-WDS-2,HM-SEC-WIN,HM-SEN-DB-PCB,HM-SEN-EP,HM-SEN-LI-O,HM-SEN-MDIR-O,HM-SEN-MDIR-O-2,HM-SEN-MDIR-O-3,HM-SEN-MDIR-SM,HM-SEN-MDIR-WM55,HM-SEN-RD-O,HM-SEN-WA-OD,HM-SWI-3-FM,HM-SYS-SRP-PL,HM-TC-IT-WM-W-EU,HM-WDC7000,HM-WDS10-TH-O,HM-WDS100-C6-O,HM-WDS100-C6-O-2,HM-WDS20-TH-O,HM-WDS30-OT2-SM,HM-WDS30-OT2-SM-2,HM-WDS30-T-O,HM-WDS40-TH-I,HM-WDS40-TH-I-2,HM-WS550,HM-WS550LCB,HM-WS550LCW,HM-WS550TECH,IS-WDS-TH-OD-S-R3,KFM-DISPLAY,KFM-SENSOR,KS550,KS550LC,KS550TECH,KS888,OLIGO-SMART-IQ-HM,PS-SWITCH,PS-TH-SENS,ROTO_ZEL-STG-RM-DWT-10,ROTO_ZEL-STG-RM-FDK,ROTO_ZEL-STG-RM-FEP-230V,ROTO_ZEL-STG-RM-FFK,ROTO_ZEL-STG-RM-FSA,ROTO_ZEL-STG-RM-FSS-UP3,ROTO_ZEL-STG-RM-FST-UP4,ROTO_ZEL-STG-RM-FWT,ROTO_ZEL-STG-RM-FZS,ROTO_ZEL-STG-RM-FZS-2,ROTO_ZEL-STG-RM-HS-4,ROTO_ZEL-STG-RM-WT-2,S550IA,SCHUECO_263-130,SCHUECO_263-131,SCHUECO_263-132,SCHUECO_263-133,SCHUECO_263-134,SCHUECO_263-135,SCHUECO_263-144,SCHUECO_263-145,SCHUECO_263-146,SCHUECO_263-147,SCHUECO_263-155,SCHUECO_263-157,SCHUECO_263-158,SCHUECO_263-160,SCHUECO_263-162,SCHUECO_263-167,SCHUECO_263-XXX,SENSOTIMER-ST-6,VIRTUAL,WDF-SOLAR,WS888 msgRepeat oldreadings param peerIDs readOnly:0,1 readingOnDead:multiple,noChange,state,periodValues,periodString,channels rssiLog:1,0 serialNr showtime:1,0 stateFormat:textField-long subType:AlarmControl,KFM100,THSensor,blindActuator,blindActuatorSol,dimmer,display,keyMatic,motionAndBtn,motionDetector,no,outputUnit,powerMeter,powerSensor,pushButton,remote,repeater,rgb,senBright,sensRain,sensor,singleButton,siren,smokeDetector,swi,switch,thermostat,threeStateSensor,timer,tipTronic,virtual,winMatic timestamp-on-change-reading DbLogExclude DbLogExclude:textField-long DbLogInclude DbLogInclude:textField-long DbLogValueFn:textField-long cmdIcon devStateIcon devStateIcon:textField-long devStateStyle icon sortby webCmd webCmdLabel:textField-long widgetOverride",
+      "Internals": {
+        "DEF": "1A0007",
+        "FUUID": "00000009-f33f-21c5-0000-0000000000000009",
+        "IODev": "myHmUART",
+        "NAME": "AT.Hallway.SmokeDetector",
+        "NR": "69",
+        "NTFY_ORDER": "48-AT.Hallway.SmokeDetector",
+        "STATE": "off",
+        "TYPE": "CUL_HM",
+        "chanNo": "01",
+        "disableNotifyFn": "1",
+        "eventCount": "1"
+      },
+      "Readings": {
+        "Activity": {
+          "Value": "alive",
+          "Time": "2026-12-14 18:27:04"
+        },
+        "D-firmware": {
+          "Value": "1.0",
+          "Time": "2025-09-09 10:38:51"
+        },
+        "D-serialNr": {
+          "Value": "ABC0000003",
+          "Time": "2025-09-09 10:38:51"
+        },
+        "IODev": {
+          "Value": "myHmUART",
+          "Time": "2026-12-14 18:17:04"
+        },
+        "alarmTest": {
+          "Value": "ok",
+          "Time": "2026-12-14 11:48:56"
+        },
+        "battery": {
+          "Value": "ok",
+          "Time": "2026-12-14 11:48:56"
+        },
+        "commState": {
+          "Value": "CMDs_done",
+          "Time": "2026-12-14 11:48:56"
+        },
+        "level": {
+          "Value": "0",
+          "Time": "2026-12-14 11:48:56"
+        },
+        "powerOn": {
+          "Value": "2026-02-05 02:47:45",
+          "Time": "2026-02-05 02:47:45"
+        },
+        "recentStateType": {
+          "Value": "info",
+          "Time": "2026-12-14 11:48:56"
+        },
+        "smokeChamber": {
+          "Value": "ok",
+          "Time": "2026-12-14 11:48:56"
+        },
+        "state": {
+          "Value": "off",
+          "Time": "2026-12-14 11:48:56"
+        },
+        "trigger_cnt": {
+          "Value": "12",
+          "Time": "2026-05-01 10:15:39"
+        }
+      },
+      "Attributes": {
+        "DbLogInclude": "smoke_detect,smokeChamber,state",
+        "IODev": "myHmUART",
+        "actCycle": "099:00",
+        "actStatus": "alive",
+        "autoReadReg": "4_reqStatus",
+        "expert": "defReg,rawReg",
+        "firmware": "1.0",
+        "model": "HM-SEC-SD-2",
+        "msgRepeat": "1",
+        "peerIDs": "00000000",
+        "room": "AT.Hallway,hidden",
+        "serialNr": "ABC0000003",
+        "subType": "smokeDetector",
+        "webCmd": "statusRequest"
+      }
+    },
+    {
+      "Name": "OutdoorClimate",
+      "PossibleSets": "reset:noArg peerChan fwUpdate deviceRename regBulk assignHmKey:noArg getDevInfo:noArg getConfig:noArg regSet unpair:noArg burstXmit:noArg raw peerBulk getRegRaw clear:msgErrors,noArg,msgEvents,rssi,attack,trigger,register,oldRegs,readings,all ",
+      "PossibleAttrs": "alias comment:textField-long eventMap:textField-long group room suppressReading userattr userReadings:textField-long verbose:0,1,2,3,4,5  .devInfo .mId .stc IODev IOgrp actCycle actStatus aesCommReq:1,0 aesKey:5,4,3,2,1,0 autoReadReg:0_off,1_restart,2_pon-restart,3_onChange,4_reqStatus,5_readMissing,8_stateOnly burstAccess:0_off,1_auto commStInCh:on,off do_not_notify:1,0 dummy:1,0 event-aggregator event-min-interval event-on-change-reading event-on-update-reading expert:multiple,defReg,allReg,rawReg,templ,none firmware hmKey hmKey2 hmKey3 hmProtocolEvents:0_off,1_dump,2_dumpFull,3_dumpTrigger ignore:1,0 levelMap levelRange model modelForce:ACTIONDETECTOR,ACTIONDETECTOR,ASH550,ASH550I,CCU-FHEM,CMM,DORMA_ATENT,DORMA_BRC-H,DORMA_RC-H,HM-CC-RT-DN,HM-CC-RT-DN-BOM,HM-CC-SCD,HM-CC-TC,HM-CC-VD,HM-DIS-EP-WM55,HM-DIS-TD-T,HM-DIS-WM55,HM-DW-WM,HM-ES-PMSW1-DR,HM-ES-PMSW1-PL,HM-ES-PMSW1-PL-DN-R1,HM-ES-PMSW1-PL-DN-R2,HM-ES-PMSW1-PL-DN-R3,HM-ES-PMSW1-PL-DN-R4,HM-ES-PMSW1-PL-DN-R5,HM-ES-PMSW1-SM,HM-ES-TX-WM,HM-HM-LC-DW-WM,HM-LC-AO-SM,HM-LC-BL1-FM,HM-LC-BL1-FM-2,HM-LC-BL1-PB-FM,HM-LC-BL1-SM,HM-LC-BL1-SM-2,HM-LC-BL1PBU-FM,HM-LC-DDC1-PCB,HM-LC-DIM1L-CV,HM-LC-DIM1L-CV-2,HM-LC-DIM1L-CV-644,HM-LC-DIM1L-PL,HM-LC-DIM1L-PL-2,HM-LC-DIM1L-PL-3,HM-LC-DIM1L-PL-644,HM-LC-DIM1PWM-CV,HM-LC-DIM1PWM-CV-2,HM-LC-DIM1T-CV,HM-LC-DIM1T-CV-2,HM-LC-DIM1T-CV-644,HM-LC-DIM1T-DR,HM-LC-DIM1T-FM,HM-LC-DIM1T-FM-2,HM-LC-DIM1T-FM-644,HM-LC-DIM1T-FM-LF,HM-LC-DIM1T-PL,HM-LC-DIM1T-PL-2,HM-LC-DIM1T-PL-3,HM-LC-DIM1T-PL-644,HM-LC-DIM1TPBU-FM,HM-LC-DIM1TPBU-FM-2,HM-LC-DIM2L-CV,HM-LC-DIM2L-SM,HM-LC-DIM2L-SM-2,HM-LC-DIM2L-SM-644,HM-LC-DIM2T-SM,HM-LC-DIM2T-SM,HM-LC-DIM2T-SM-2,HM-LC-JA1PBU-FM,HM-LC-RGBW-WM,HM-LC-SW1-BA-PCB,HM-LC-SW1-DR,HM-LC-SW1-FM,HM-LC-SW1-FM-2,HM-LC-SW1-PB-FM,HM-LC-SW1-PCB,HM-LC-SW1-PL,HM-LC-SW1-PL-3,HM-LC-SW1-PL-CT-R1,HM-LC-SW1-PL-CT-R2,HM-LC-SW1-PL-CT-R3,HM-LC-SW1-PL-CT-R4,HM-LC-SW1-PL-CT-R5,HM-LC-SW1-PL-DN-R1,HM-LC-SW1-PL-DN-R2,HM-LC-SW1-PL-DN-R3,HM-LC-SW1-PL-DN-R4,HM-LC-SW1-PL-DN-R5,HM-LC-SW1-PL-OM54,HM-LC-SW1-PL2,HM-LC-SW1-SM,HM-LC-SW1-SM-2,HM-LC-SW1-SM-ATMEGA168,HM-LC-SW1PBU-FM,HM-LC-SW2-DR,HM-LC-SW2-DR-2,HM-LC-SW2-FM,HM-LC-SW2-FM-2,HM-LC-SW2-PB-FM,HM-LC-SW2-SM,HM-LC-SW2PBU-FM,HM-LC-SW4-BA-PCB,HM-LC-SW4-DR,HM-LC-SW4-DR-2,HM-LC-SW4-PCB,HM-LC-SW4-PCB-2,HM-LC-SW4-SM,HM-LC-SW4-SM-2,HM-LC-SW4-SM-ATMEGA168,HM-LC-SW4-WM,HM-LC-SW4-WM-2,HM-MOD-EM-8,HM-MOD-EM-8BIT,HM-MOD-RE-8,HM-OU-CF-PL,HM-OU-CFM-PL,HM-OU-CFM-TW,HM-OU-CM-PCB,HM-OU-LED16,HM-PB-2-FM,HM-PB-2-WM,HM-PB-2-WM55,HM-PB-2-WM55-2,HM-PB-4-WM,HM-PB-4DIS-WM,HM-PB-4DIS-WM-2,HM-PB-6-WM55,HM-PBI-4-FM,HM-RC-12,HM-RC-12-B,HM-RC-12-SW,HM-RC-19,HM-RC-19-B,HM-RC-19-SW,HM-RC-2-PBU-FM,HM-RC-2-PBU-FM-2,HM-RC-4,HM-RC-4-2,HM-RC-4-3,HM-RC-4-3-D,HM-RC-4-B,HM-RC-8,HM-RC-DIS-H-X-EU,HM-RC-KEY3,HM-RC-KEY3-B,HM-RC-KEY4-2,HM-RC-KEY4-3,HM-RC-P1,HM-RC-SEC3,HM-RC-SEC3-B,HM-RC-SEC4-2,HM-RC-SEC4-3,HM-SCI-3-FM,HM-SEC-CEN,HM-SEC-KEY,HM-SEC-KEY-O,HM-SEC-KEY-S,HM-SEC-MDIR,HM-SEC-MDIR-2,HM-SEC-MDIR-3,HM-SEC-RHS,HM-SEC-RHS-2,HM-SEC-SC,HM-SEC-SC-2,HM-SEC-SCO,HM-SEC-SD,HM-SEC-SD-2,HM-SEC-SFA-SM,HM-SEC-SIR-WM,HM-SEC-TIS,HM-SEC-WDS,HM-SEC-WDS-2,HM-SEC-WIN,HM-SEN-DB-PCB,HM-SEN-EP,HM-SEN-LI-O,HM-SEN-MDIR-O,HM-SEN-MDIR-O-2,HM-SEN-MDIR-O-3,HM-SEN-MDIR-SM,HM-SEN-MDIR-WM55,HM-SEN-RD-O,HM-SEN-WA-OD,HM-SWI-3-FM,HM-SYS-SRP-PL,HM-TC-IT-WM-W-EU,HM-WDC7000,HM-WDS10-TH-O,HM-WDS100-C6-O,HM-WDS100-C6-O-2,HM-WDS20-TH-O,HM-WDS30-OT2-SM,HM-WDS30-OT2-SM-2,HM-WDS30-T-O,HM-WDS40-TH-I,HM-WDS40-TH-I-2,HM-WS550,HM-WS550LCB,HM-WS550LCW,HM-WS550TECH,IS-WDS-TH-OD-S-R3,KFM-DISPLAY,KFM-SENSOR,KS550,KS550LC,KS550TECH,KS888,OLIGO-SMART-IQ-HM,PS-SWITCH,PS-TH-SENS,ROTO_ZEL-STG-RM-DWT-10,ROTO_ZEL-STG-RM-FDK,ROTO_ZEL-STG-RM-FEP-230V,ROTO_ZEL-STG-RM-FFK,ROTO_ZEL-STG-RM-FSA,ROTO_ZEL-STG-RM-FSS-UP3,ROTO_ZEL-STG-RM-FST-UP4,ROTO_ZEL-STG-RM-FWT,ROTO_ZEL-STG-RM-FZS,ROTO_ZEL-STG-RM-FZS-2,ROTO_ZEL-STG-RM-HS-4,ROTO_ZEL-STG-RM-WT-2,S550IA,SCHUECO_263-130,SCHUECO_263-131,SCHUECO_263-132,SCHUECO_263-133,SCHUECO_263-134,SCHUECO_263-135,SCHUECO_263-144,SCHUECO_263-145,SCHUECO_263-146,SCHUECO_263-147,SCHUECO_263-155,SCHUECO_263-157,SCHUECO_263-158,SCHUECO_263-160,SCHUECO_263-162,SCHUECO_263-167,SCHUECO_263-XXX,SENSOTIMER-ST-6,VIRTUAL,WDF-SOLAR,WS888 msgRepeat oldreadings param peerIDs readOnly:0,1 readingOnDead:multiple,noChange,state,periodValues,periodString,channels rssiLog:1,0 serialNr showtime:1,0 stateFormat:textField-long subType:AlarmControl,KFM100,THSensor,blindActuator,blindActuatorSol,dimmer,display,keyMatic,motionAndBtn,motionDetector,no,outputUnit,powerMeter,powerSensor,pushButton,remote,repeater,rgb,senBright,sensRain,sensor,singleButton,siren,smokeDetector,swi,switch,thermostat,threeStateSensor,timer,tipTronic,virtual,winMatic timestamp-on-change-reading DbLogExclude DbLogExclude:textField-long DbLogInclude DbLogInclude:textField-long DbLogValueFn:textField-long cmdIcon devStateIcon devStateIcon:textField-long devStateStyle icon sortby webCmd webCmdLabel:textField-long widgetOverride",
+      "Internals": {
+        "DEF": "1A0009",
+        "FUUID": "0000000a-f33f-21c5-0000-000000000000000a",
+        "IODev": "myHmUART",
+        "LASTInputDev": "myHmUART",
+        "MSGCNT": "111",
+        "NAME": "OutdoorClimate",
+        "NR": "58",
+        "NTFY_ORDER": "48-OutdoorClimate",
+        "STATE": "T: 12.9 H: 82",
+        "TYPE": "CUL_HM",
+        "chanNo": "01",
+        "disableNotifyFn": "1",
+        "eventCount": "112",
+        "myHmUART_MSGCNT": "111",
+        "myHmUART_RSSI": "-51",
+        "protCondBurst": "forced_off",
+        "protLastRcv": "2026-12-14 22:59:04",
+        "protRcv": "111 last_at:2026-12-14 22:59:04",
+        "rssi_at_myHmUART": "cnt:111 min:-51 max:-48 avg:-50.46 lst:-51 "
+      },
+      "Readings": {
+        "Activity": {
+          "Value": "alive",
+          "Time": "2026-12-14 18:27:04"
+        },
+        "D-firmware": {
+          "Value": "1.3",
+          "Time": "2025-12-23 12:44:58"
+        },
+        "D-serialNr": {
+          "Value": "ABC0000004",
+          "Time": "2025-12-23 12:44:58"
+        },
+        "IODev": {
+          "Value": "myHmUART",
+          "Time": "2026-12-14 18:17:04"
+        },
+        "PairedTo": {
+          "Value": "0x0ABCDE",
+          "Time": "2025-12-23 12:56:56"
+        },
+        "R-burstRx": {
+          "Value": "off",
+          "Time": "2025-10-26 17:35:46"
+        },
+        "R-pairCentral": {
+          "Value": "0x0ABCDE",
+          "Time": "2025-10-26 17:35:46"
+        },
+        "RegL_00.": {
+          "Value": "00:00 01:00 02:01 05:00 0A:14 0B:08 0C:71 0F:00",
+          "Time": "2025-12-23 12:56:56"
+        },
+        "battery": {
+          "Value": "ok",
+          "Time": "2026-12-14 22:59:04"
+        },
+        "cfgState": {
+          "Value": "updating",
+          "Time": "2025-12-23 12:56:56"
+        },
+        "commState": {
+          "Value": "CMDs_done",
+          "Time": "2025-12-23 12:56:56"
+        },
+        "humidity": {
+          "Value": "82",
+          "Time": "2026-12-14 22:59:04"
+        },
+        "powerOn": {
+          "Value": "2025-12-23 12:50:35",
+          "Time": "2025-12-23 12:50:35"
+        },
+        "recentStateType": {
+          "Value": "info",
+          "Time": "2025-12-23 12:50:35"
+        },
+        "state": {
+          "Value": "T: 12.9 H: 82",
+          "Time": "2026-12-14 22:59:04"
+        },
+        "temperature": {
+          "Value": "12.9",
+          "Time": "2026-12-14 22:59:04"
+        }
+      },
+      "Attributes": {
+        "DbLogInclude": "humidity,temperature",
+        "IODev": "myHmUART",
+        "actCycle": "000:10",
+        "actStatus": "alive",
+        "autoReadReg": "4_reqStatus",
+        "expert": "defReg,rawReg",
+        "firmware": "1.3",
+        "model": "HM-WDS10-TH-O",
+        "peerIDs": "00000000",
+        "room": "GF.Basement",
+        "serialNr": "ABC0000004",
+        "subType": "THSensor"
+      }
+    },
+    {
+      "Name": "Outdoor.Temperature",
+      "PossibleSets": "",
+      "PossibleAttrs": "alias comment:textField-long eventMap:textField-long group room suppressReading userattr userReadings:textField-long verbose:0,1,2,3,4,5  do_not_notify:1,0 ignore:0,1 showtime:1,0 model:E0001PA,S522,TFA_30.3251.10,TX-EZ6,other max-deviation-temp:1,2,3,4,5,6,7,8,9,10,15,20,25,30,35,40,45,50 max-deviation-hum:1,2,3,4,5,6,7,8,9,10,15,20,25,30,35,40,45,50 event-aggregator event-min-interval event-on-change-reading event-on-update-reading oldreadings stateFormat:textField-long timestamp-on-change-reading  DbLogExclude DbLogExclude:textField-long DbLogInclude DbLogInclude:textField-long DbLogValueFn:textField-long cmdIcon devStateIcon devStateIcon:textField-long devStateStyle icon sortby webCmd webCmdLabel:textField-long widgetOverride",
+      "Internals": {
+        "CODE": "SD_WS_89_TH_3",
+        "DEF": "SD_WS_89_TH_3",
+        "FUUID": "0000000b-f33f-21c5-0000-000000000000000b",
+        "FVERSION": "14_SD_WS.pm:v1.1.9-s31714/2026-10-03",
+        "LASTInputDev": "Signal433",
+        "MSGCNT": "94",
+        "NAME": "Outdoor.Temperature",
+        "NR": "185",
+        "STATE": "T: 6.7 H: 91",
+        "Signal433_MSGCNT": "105",
+        "Signal433_Protocol_ID": "89",
+        "Signal433_RSSI": "-58",
+        "TYPE": "SD_WS",
+        "eventCount": "44",
+        "lastReceive": "1797285504.23463"
+      },
+      "Readings": {
+        "batteryState": {
+          "Value": "ok",
+          "Time": "2026-12-14 22:58:24"
+        },
+        "channel": {
+          "Value": "3",
+          "Time": "2026-12-14 22:58:24"
+        },
+        "humidity": {
+          "Value": "91",
+          "Time": "2026-12-14 22:58:24"
+        },
+        "model": {
+          "Value": "SD_WS_89_TH",
+          "Time": "2026-03-09 17:56:04"
+        },
+        "sendmode": {
+          "Value": "auto",
+          "Time": "2026-12-14 22:58:24"
+        },
+        "state": {
+          "Value": "T: 6.7 H: 91",
+          "Time": "2026-12-14 22:58:24"
+        },
+        "temperature": {
+          "Value": "6.7",
+          "Time": "2026-12-14 22:58:24"
+        },
+        "type": {
+          "Value": "TFA 30.3221.02",
+          "Time": "2025-11-04 20:22:41"
+        }
+      },
+      "Attributes": {
+        "DbLogInclude": "humidity,temperature",
+        "event-min-interval": ".*:300",
+        "event-on-change-reading": ".*",
+        "room": "Outdoor,Heating",
+        "verbose": "0"
+      }
+    },
+    {
+      "Name": "Radio_Volume",
+      "PossibleSets": ":slider,0,1,100",
+      "PossibleAttrs": "alias comment:textField-long eventMap:textField-long group room suppressReading userattr userReadings:textField-long verbose:0,1,2,3,4,5  disable disabledForIntervals readingList setExtensionsEvent:1,0 setList useSetExtensions event-aggregator event-min-interval event-on-change-reading event-on-update-reading oldreadings stateFormat:textField-long timestamp-on-change-reading DbLogExclude DbLogExclude:textField-long DbLogInclude DbLogInclude:textField-long DbLogValueFn:textField-long cmdIcon devStateIcon devStateIcon:textField-long devStateStyle icon sortby webCmd webCmdLabel:textField-long widgetOverride",
+      "Internals": {
+        "FUUID": "0000000c-f33f-21c5-0000-000000000000000c",
+        "NAME": "Radio_Volume",
+        "NR": "129",
+        "STATE": "93",
+        "TYPE": "dummy"
+      },
+      "Readings": {
+        "state": {
+          "Value": "93",
+          "Time": "2026-07-28 07:38:00"
+        }
+      },
+      "Attributes": {
+        "group": "UF.LivingRoom",
+        "room": "UF.LivingRoom",
+        "setList": ":slider,0,1,100",
+        "webCmd": "state"
+      }
+    },
+    {
+      "Name": "MQTT2_Fridge",
+      "PossibleSets": "attrTemplate:?,General_Info,MQTT2_CLIENT_general_bridge,MQTT2_IO_ignoreRegexp_basic,MQTT2_IO_ignoreRegexp_tasmota,MQTT2_IO_ignoreRegexp_shelly,MQTT2_IO_ignoreRegexp_homeassistant,tasmota_basic,tasmota_basic_state_power1,tasmota_1ch+motion+SI7021,tasmota_POW,tasmota_POW_USB_split,tasmota_plug_with_rgbw_split,tasmota_plug_with_rgb_split,tasmota_ir,tasmota_rf,tasmota_rf_keys_example,tasmota_use_DS18x20_id,tasmota_zigbee2tasmota_bridge,tasmota_clear_readings_reset_readingsList_and_reboot,tasmota_set_lowercase_texts_and_state1,tasmota_set_uppercase_texts_and_state1,tasmota_set_power1_state_to_power,tasmota_2channel_split,tasmota_2ch_unified,tasmota_2channel_split_energy,tasmota_NSPanel_split,tasmota_2ch_shutter_invert_1,tasmota_2ch_shutter_invert_0,tasmota_4ch_two_shutters_invert_0,tasmota_2ch_shutter_venetian_invert_0,tasmota_3channel_input_shelly_i3,tasmota_4channel_input_shelly_i4,tasmota_4channel_split,tasmota_3socketUSB_split,tasmota_4ch_unified_basic_text,tasmota_4ch_unified_icon,tasmota_8ch_unified_icon,tasmota_8channel_split,tasmota_rgb_led_controller,tasmota_rgbw_led,tasmota_rgbcct_light,tasmota_cct_led,tasmota_TuyaMCU_dimmer,tasmota_window_sensor_MC400A,tasmota_bt2tasmota_bridge,shelly1,shelly_TRV,shellyPlus_1,shellyPlus_1pm,shellyPlus_2pm_split,shellyPlus_2pm_roller_invert_0,shellyPlus_2pm_venetian_blinds_invert_0,shellyPlus_2pm_roller_invert_1,shellypro4pm,shellyPlus_i4,shellyPowerStripG4_split_cmd,ESPurna_single_relay,eBus_daemon_splitter,ebus_update_files_from_svn,ems-esp_heater_device,ems-esp_boiler,ems-esp_thermostat_read-only,ems-esp_thermostat_RC35_type,ems-esp_thermostat_simple,WThermostatBeca,zigbee2mqtt_bridge,sonos2mqtt_bridge,sonos2mqtt_speaker,sonos2mqtt_bridge_comfort,roon,InstarCam,wled_controller,go_eCharger,go_eCharger_old,8channel_ethernet_board_split,8channel_ethernet_board_unified,6channel_ethernet_board_6input_split,6channel_ethernet_board_6input_unified,8channel_relay_board_8di_split,hoymiles_microinverter_hub_bridge,hoymiles_opendtu_hub_bridge,LayZSpa,esp_milight_hub_bridge,OpenMQTTGateway_MCU,valetudo,worx_landroid,wallpanel_app,weewx_weather_station,McLighting",
+      "PossibleAttrs": "alias comment:textField-long eventMap:textField-long group room suppressReading userattr userReadings:textField-long verbose:0,1,2,3,4,5  IODev autocreate:0,1 bridgeRegexp:textField-long devicetopic:textField-long devPos disable:0,1 disabledForIntervals getList:textField-long imageLink jsonMap:textField-long model periodicCmd:textField-long readingList:textField-long setExtensionsEvent:1,0 setList:textField-long setStateList event-aggregator event-min-interval event-on-change-reading event-on-update-reading oldreadings stateFormat:textField-long timestamp-on-change-reading DbLogExclude DbLogExclude:textField-long DbLogInclude DbLogInclude:textField-long DbLogValueFn:textField-long cmdIcon devStateIcon devStateIcon:textField-long devStateStyle icon sortby webCmd webCmdLabel:textField-long widgetOverride",
+      "Internals": {
+        "CID": "Fridge",
+        "DEF": "Fridge",
+        "FUUID": "0000000d-f33f-21c5-0000-000000000000000d",
+        "IODev": "mqttBroker",
+        "LASTInputDev": "mqttBroker",
+        "MSGCNT": "839",
+        "NAME": "MQTT2_Fridge",
+        "NR": "178",
+        "STATE": "Power: 0.0 W<br>Voltage: 235.4 V<br>Consumption today: 0.66 kWh<br>Consumption: 692.65 kWh <br>Frequency: 49.9 Hz",
+        "TYPE": "MQTT2_DEVICE",
+        "eventCount": "838",
+        "mqttBroker_MSGCNT": "839"
+      },
+      "Readings": {
+        "IODev": {
+          "Value": "mqttBroker",
+          "Time": "2026-12-14 18:17:04"
+        },
+        "cloud_connected": {
+          "Value": "false",
+          "Time": "2026-12-14 18:18:24"
+        },
+        "energy_daily": {
+          "Value": "0.7",
+          "Time": "2026-12-13 23:59:00"
+        },
+        "energy_monthly": {
+          "Value": "21.9",
+          "Time": "2026-11-30 23:59:00"
+        },
+        "energy_old": {
+          "Value": "691988.669",
+          "Time": "2026-12-13 23:59:00"
+        },
+        "mqtt_connected": {
+          "Value": "true",
+          "Time": "2026-12-14 18:18:24"
+        },
+        "online": {
+          "Value": "true",
+          "Time": "2026-12-14 18:18:24"
+        },
+        "pm1_0_aenergy_total": {
+          "Value": "692651.142",
+          "Time": "2026-12-14 23:00:00"
+        },
+        "pm1_0_apower": {
+          "Value": "0.0",
+          "Time": "2026-12-14 23:00:00"
+        },
+        "pm1_0_current": {
+          "Value": "0.000",
+          "Time": "2026-12-14 23:00:00"
+        },
+        "pm1_0_freq": {
+          "Value": "49.9",
+          "Time": "2026-12-14 23:00:00"
+        },
+        "pm1_0_voltage": {
+          "Value": "235.4",
+          "Time": "2026-12-14 23:00:00"
+        }
+      },
+      "Attributes": {
+        "DbLogInclude": "energy_monthly,energy_daily,pm1_0_apower",
+        "devicetopic": "shellies/Fridge",
+        "icon": "message_socket",
+        "jsonMap": "switch_state:state switch_aenergy_total:aenergy_total switch_apower:apower switch_temperature_tC:temperature switch_temperature_tF:0 params_wifi_sta_ip:ip params_switch_0_temperature_tC:temperature params_switch_0_temperature_tF:0 result_in_mode:in_mode",
+        "model": "shellyPlus_1pm",
+        "readingList": "Fridge:Shelly/online:.* online\nFridge:Shelly/status/pm1_0:.* { json2nameValue($EVENT, 'pm1_0_', $JSONMAP) }\nFridge:Shelly/events/rpc:.* { json2nameValue($EVENT, 'rpc_', $JSONMAP) }\nFridge:Shelly/status/sys:.* { json2nameValue($EVENT, 'sys_', $JSONMAP) }\nFridge:Shelly/status/ble:.* ble\nFridge:Shelly/status/bthome:.* { json2nameValue($EVENT, 'bthome_', $JSONMAP) }\nFridge:Shelly/status/cloud:.* { json2nameValue($EVENT, 'cloud_', $JSONMAP) }\nFridge:Shelly/status/mqtt:.* { json2nameValue($EVENT, 'mqtt_', $JSONMAP) }\nFridge:Shelly/status/wifi:.* { json2nameValue($EVENT, 'wifi_', $JSONMAP) }\nFridge:Shelly/status/ws:.* { json2nameValue($EVENT, 'ws_', $JSONMAP) }\nFridge:Shelly/status/infino_0:.* { json2nameValue($EVENT, 'infino_0_', $JSONMAP) }",
+        "room": "Energy",
+        "stateFormat": "{\"Power: \".ReadingsNum($name,'pm1_0_apower',0).\" W<br>Voltage: \".ReadingsVal($name,'pm1_0_voltage','0').\" V<br>Consumption today: \".sprintf(\"%.2f\", (ReadingsNum($name,'pm1_0_aenergy_total',0)-ReadingsNum($name,'energy_old',0))/1000).\" kWh<br>Consumption: \".sprintf(\"%.2f\", ReadingsNum($name,'pm1_0_aenergy_total',0)/1000).\" kWh <br>Frequency: \".ReadingsVal($name,'pm1_0_freq','0').\" Hz\"}",
+        "verbose": "1",
+        "webCmd": ":"
+      }
+    },
+    {
+      "Name": "myGoE",
+      "PossibleSets": "on:noArg off:noArg allow_charging:0,1 amp_current:slider,6,1,16 amp_current_eeprom:slider,6,1,16 led_brightness:slider,0,5,255 led_color_chg:colorpicker,RGB led_color_idle:colorpicker,RGB led_color_fin:colorpicker,RGB access_control_state:access_open,by_RFID_or_App,price_or_auto cable_lock_state_at_box:while_car_present,locked_always,while_charging stop_at_num_kWh:slider,0,1,80 led_save_energy:0,1 byPrice_till_oclock_charge:slider,0,1,24 byPrice_min_hrs_charge:slider,0,1,23 amp_max_wallbox:slider,6,1,32 ap_password load_mgmt_cloud:0,1 load_mgmt_grpamp:slider,6,1,32 load_mgmt_minamp:slider,6,1,16 load_mgmt_prio:slider,1,1,99 load_mgmt_grp load_mgmt_fallbckamp payload restart:noArg",
+      "PossibleAttrs": "alias comment:textField-long eventMap:textField-long group room suppressReading userattr userReadings:textField-long verbose:0,1,2,3,4,5  interval disable:1 used_api_keys kW_measured_corr_value event-aggregator event-min-interval event-on-change-reading event-on-update-reading oldreadings stateFormat:textField-long timestamp-on-change-reading DbLogExclude DbLogExclude:textField-long DbLogInclude DbLogInclude:textField-long DbLogValueFn:textField-long cmdIcon devStateIcon devStateIcon:textField-long devStateStyle icon sortby webCmd webCmdLabel:textField-long widgetOverride",
+      "Internals": {
+        "DEF": "192.0.2.1",
+        "FUUID": "0000000e-f33f-21c5-0000-000000000000000e",
+        "HOST": "192.0.2.1",
+        "INTERVAL": "60",
+        "NAME": "myGoE",
+        "NOTIFYDEV": "global",
+        "NR": "151",
+        "NTFY_ORDER": "50-myGoE",
+        "STATE": "not_allowed\n0.00 kW",
+        "TYPE": "GoECharger",
+        "VERSION": "0.2.3",
+        "eventCount": "1136"
+      },
+      "Readings": {
+        "Http_state": {
+          "Value": "ready",
+          "Time": "2026-12-14 23:00:06"
+        },
+        "KW_charging_measured": {
+          "Value": "0.00",
+          "Time": "2026-12-14 23:00:06"
+        },
+        "access_control_state": {
+          "Value": "by_RFID_or_App",
+          "Time": "2026-12-14 23:00:06"
+        },
+        "allow_charging": {
+          "Value": "0",
+          "Time": "2026-12-14 23:00:06"
+        },
+        "amp_current": {
+          "Value": "6",
+          "Time": "2026-12-14 23:00:06"
+        },
+        "cable_lock_state_at_box": {
+          "Value": "while_car_present",
+          "Time": "2026-12-14 23:00:06"
+        },
+        "car_state": {
+          "Value": "1",
+          "Time": "2026-12-14 23:00:06"
+        },
+        "energy_sensors_KW": {
+          "Value": "0.0",
+          "Time": "2026-12-07 07:48:40"
+        },
+        "energy_sensors_L1_Volt": {
+          "Value": "221",
+          "Time": "2026-12-14 23:00:06"
+        },
+        "error": {
+          "Value": "0",
+          "Time": "2026-12-14 23:00:06"
+        },
+        "kWh_charged_last": {
+          "Value": "0.0",
+          "Time": "2026-12-14 23:00:06"
+        },
+        "kWh_charged_total": {
+          "Value": "4894.0",
+          "Time": "2026-12-14 23:00:06"
+        },
+        "led_brightness": {
+          "Value": "77",
+          "Time": "2026-12-14 23:00:06"
+        },
+        "led_color_chg": {
+          "Value": "00FFFF",
+          "Time": "2026-12-14 23:00:06"
+        },
+        "led_color_fin": {
+          "Value": "00FF00",
+          "Time": "2026-12-14 23:00:06"
+        },
+        "led_color_idle": {
+          "Value": "0000FF",
+          "Time": "2026-12-14 23:00:06"
+        },
+        "state": {
+          "Value": "not_allowed",
+          "Time": "2026-12-14 23:00:06"
+        }
+      },
+      "Attributes": {
+        "DbLogInclude": "KW_charging_measured,kWh_charged_last,energy_sensors_KW,monthly_consumption,daily_consumption",
+        "alias": "Wallbox",
+        "devStateIcon": "disabled.*:ev_car_charger@darkgrey not_allowed.*:ev_car_charger@white ready_no_car.*:ev_car_charger@blue charging.*:ev_car_charger@darkorange waiting_for_car.*:ev_car_charger@pink finished.*:ev_car_charger@lime error.*:ev_car_charger@red",
+        "event-on-change-reading": ".*",
+        "event-on-update-reading": "state",
+        "eventMap": "/allow_charging 1:on/ /allow_charging 0:off/",
+        "group": "Car",
+        "interval": "60",
+        "kW_measured_corr_value": "1.00",
+        "room": "Car,Energy",
+        "stateFormat": "state\nKW_charging_measured kW",
+        "verbose": "0",
+        "webCmd": "on:off"
+      }
+    },
+    {
+      "Name": "Socket3",
+      "PossibleSets": "off:noArg on:noArg   on-till blink off-till-overnight off-for-timer off-till on-for-timer toggle on-till-overnight intervals",
+      "PossibleAttrs": "alias comment:textField-long eventMap:textField-long group room suppressReading userattr userReadings:textField-long verbose:0,1,2,3,4,5  IODev ITfrequency ITrepetition ITclock switch_rfmode:1,0 do_not_notify:1,0 ignore:0,1 protocol:V1,V3,HE_EU,SBC_FreeTec,HE800 SIGNALduinoProtocolId userV1setCodes dummy:1,0 event-aggregator event-min-interval event-on-change-reading event-on-update-reading oldreadings stateFormat:textField-long timestamp-on-change-reading model:ev1527,itdimmer,itremote,itswitch,itswitch_CHN DbLogExclude DbLogExclude:textField-long DbLogInclude DbLogInclude:textField-long DbLogValueFn:textField-long cmdIcon devStateIcon devStateIcon:textField-long devStateStyle icon sortby webCmd webCmdLabel:textField-long widgetOverride",
+      "Internals": {
+        "DEF": "0F0F0F0F0F 0F F0",
+        "FUUID": "0000000f-f33f-21c5-0000-000000000000000f",
+        "IODev": "Signal433",
+        "NAME": "Socket3",
+        "NR": "97",
+        "STATE": "on",
+        "TYPE": "IT",
+        "XMIT": "0f0f0f0f0f",
+        "XMITdimdown": "00",
+        "XMITdimup": "00",
+        "XMIToff": "f0",
+        "XMITon": "0f"
+      },
+      "Readings": {
+        "IODev": {
+          "Value": "Signal433",
+          "Time": "2026-12-14 18:17:04"
+        },
+        "protocol": {
+          "Value": "V1",
+          "Time": "2025-10-26 17:37:00"
+        },
+        "state": {
+          "Value": "on",
+          "Time": "2026-11-30 22:27:53"
+        }
+      },
+      "Attributes": {
+        "IODev": "Signal433",
+        "group": "Sockets",
+        "room": "IT"
+      }
+    },
+    {
+      "Name": "Weather.Town",
+      "PossibleSets": "",
+      "PossibleAttrs": "alias comment:textField-long eventMap:textField-long group room suppressReading userattr userReadings:textField-long verbose:0,1,2,3,4,5  IODev disable:0,1 interval videoquality:poor,low,medium,high ignored_device_ids setpoint_duration webhookURL webhookPoll:0,1 addresslimit webhookURL webhookPoll:0,1 graphReadings:0,1 locale:en-US,en-GB,de-DE,es-ES,fr-FR,it-IT,nl-NL,ru-RU,ja-JP,zh-CN,zh-TW setpoint_duration event-aggregator event-min-interval event-on-change-reading event-on-update-reading oldreadings stateFormat:textField-long timestamp-on-change-reading DbLogExclude DbLogExclude:textField-long DbLogInclude DbLogInclude:textField-long DbLogValueFn:textField-long cmdIcon devStateIcon devStateIcon:textField-long devStateStyle icon sortby webCmd webCmdLabel:textField-long widgetOverride",
+      "Internals": {
+        "DEF": "PUBLIC 02:00:00:00:00:04 02:00:00:00:00:05 temperature,humidity 02:00:00:00:00:04 pressure 02:00:00:00:00:06 rain",
+        "Device": "02:00:00:00:00:04",
+        "FUUID": "00000010-f33f-21c5-0000-0000000000000010",
+        "IODev": "NetatmoWeather",
+        "Module": "02:00:00:00:00:05 02:00:00:00:00:04 02:00:00:00:00:06",
+        "NAME": "Weather.Town",
+        "NOTIFYDEV": "global",
+        "NR": "176",
+        "NTFY_ORDER": "50-Weather.Town",
+        "STATE": "T: temperature °C H: humidity % Rain: rain mm Pressure: pressure hPa",
+        "SUBTYPE": "DEVICE",
+        "TYPE": "netatmo",
+        "dataTypes": "temperature,humidity pressure rain",
+        "model": "PUBLIC",
+        "openRequests": "30",
+        "status": "ok"
+      },
+      "Readings": {
+        "IODev": {
+          "Value": "NetatmoWeather",
+          "Time": "2026-12-14 18:17:05"
+        },
+        "active": {
+          "Value": "delayed update",
+          "Time": "2026-11-20 15:31:47"
+        }
+      },
+      "Attributes": {
+        "DbLogInclude": "temperature",
+        "devStateIcon": ".*:no-icon",
+        "group": "Temperature",
+        "room": "Weather",
+        "stateFormat": "T: temperature °C H: humidity % Rain: rain mm Pressure: pressure hPa",
+        "verbose": "0"
+      }
+    },
+    {
+      "Name": "MyObis",
+      "PossibleSets": "",
+      "PossibleAttrs": "alias comment:textField-long eventMap:textField-long group room suppressReading userattr userReadings:textField-long verbose:0,1,2,3,4,5  do_not_notify:1,0 interval offset_feed offset_energy IODev channels directions alignTime pollingMode:on,off extChannels:on,off,auto unitReadings:on,off ignoreUnknown:on,off valueBracket:first,second,both resetAfterNoDataTime createPreValues:on,off httpAuthorization nohacks event-aggregator event-min-interval event-on-change-reading event-on-update-reading oldreadings stateFormat:textField-long timestamp-on-change-reading DbLogExclude DbLogExclude:textField-long DbLogInclude DbLogInclude:textField-long DbLogValueFn:textField-long cmdIcon devStateIcon devStateIcon:textField-long devStateStyle icon sortby webCmd webCmdLabel:textField-long widgetOverride meter_old",
+      "Internals": {
+        "DEF": "/dev/ttyUSB0",
+        "DeviceName": "/dev/ttyUSB0",
+        "FD": "14",
+        "FUUID": "00000011-f33f-21c5-0000-0000000000000011",
+        "MeterType": "SML",
+        "NAME": "MyObis",
+        "NR": "149",
+        "PARTIAL": "",
+        "STATE": "L1: 39 W, 233.3 V, 0.28 A<br>L2: 153 W, 233.3 V, 0.87 A<br>L3: 267 W, 233.4 V, 1.27 A<br>A: 460 W, 49.9 Hz<br>Today: 8 kW/h<br>Yesterday: 8.5 kW/h<br>Meter: 4739.79 kWh ",
+        "TYPE": "OBIS",
+        "eventCount": "16978"
+      },
+      "Readings": {
+        "1.0.81.7.1.255": {
+          "Value": "119",
+          "Time": "2026-12-14 23:00:12"
+        },
+        "1.0.81.7.2.255": {
+          "Value": "239",
+          "Time": "2026-12-14 23:00:12"
+        },
+        "Frequency": {
+          "Value": "49.9",
+          "Time": "2026-12-14 23:00:12"
+        },
+        "current_L1": {
+          "Value": "0.28",
+          "Time": "2026-12-14 23:00:12"
+        },
+        "current_L2": {
+          "Value": "0.87",
+          "Time": "2026-12-14 23:00:12"
+        },
+        "current_L3": {
+          "Value": "1.27",
+          "Time": "2026-12-14 23:00:12"
+        },
+        "current_consumption": {
+          "Value": "8",
+          "Time": "2026-12-14 22:57:04"
+        },
+        "daily_consumption": {
+          "Value": "8.5",
+          "Time": "2026-12-13 23:59:00"
+        },
+        "daily_old": {
+          "Value": "20485.795",
+          "Time": "2026-12-13 23:59:00"
+        },
+        "monthly_consumption": {
+          "Value": "336.3",
+          "Time": "2026-11-30 23:59:00"
+        },
+        "power": {
+          "Value": "460",
+          "Time": "2026-12-14 23:00:12"
+        },
+        "power_L1": {
+          "Value": "39",
+          "Time": "2026-12-14 23:00:12"
+        },
+        "power_L2": {
+          "Value": "153",
+          "Time": "2026-12-14 23:00:12"
+        },
+        "power_L3": {
+          "Value": "267",
+          "Time": "2026-12-14 23:00:12"
+        },
+        "state": {
+          "Value": "opened",
+          "Time": "2026-12-14 18:17:04"
+        },
+        "voltage_L1": {
+          "Value": "233.3",
+          "Time": "2026-12-14 23:00:12"
+        },
+        "voltage_L2": {
+          "Value": "233.3",
+          "Time": "2026-12-14 23:00:12"
+        },
+        "voltage_L3": {
+          "Value": "233.4",
+          "Time": "2026-12-14 23:00:12"
+        }
+      },
+      "Attributes": {
+        "DbLogExclude": "PublicKey,ManufID,Serial,state,total_consumption_Ch1,total_consumption_Ch2",
+        "DbLogInclude": "monthly_old,monthly_consumption,daily_consumption,monthly_consumption_home,daily_consumption_home,power,daily_fee,monthly_fee,voltage_L1,voltage_L2,voltage_L3",
+        "meter_old": "15746",
+        "channels": "{\"1.0.14.7.0.255\"=>\"Frequency\"}",
+        "event-on-change-reading": ".*",
+        "oldreadings": "power,oldreadingsAlways",
+        "pollingMode": "off",
+        "room": "Energy,Central",
+        "stateFormat": "{\"L1: \".ReadingsNum($name,'power_L1',0).\" W, \".ReadingsNum($name,'voltage_L1',0).\" V, \".ReadingsNum($name,'current_L1',0).\" A<br>L2: \".ReadingsNum($name,'power_L2',0).\" W, \".ReadingsNum($name,'voltage_L2',0).\" V, \".ReadingsNum($name,'current_L2',0).\" A<br>L3: \".ReadingsNum($name,'power_L3',0).\" W, \".ReadingsNum($name,'voltage_L3',0).\" V, \".ReadingsNum($name,'current_L3',0).\" A<br>A: \".ReadingsNum($name,'power',0).\" W, \".ReadingsNum($name,'Frequency',0).\" Hz<br>Today: \".ReadingsNum($name,'current_consumption',0).\" kW/h<br>Yesterday: \".ReadingsNum($name,'daily_consumption',0).\" kW/h<br>Meter: \".sprintf(\"%.2f\", ReadingsNum($name,'daily_old',0)-AttrVal($name,'meter_old',0)).\" kWh \"}",
+        "userattr": "meter_old",
+        "verbose": "0"
+      }
+    },
+    {
+      "Name": "WEB",
+      "PossibleSets": "clearSvgCache:noArg pushNotify reopen:noArg rereadicons:noArg",
+      "PossibleAttrs": "alias comment:textField-long eventMap:textField-long group room suppressReading userattr userReadings:textField-long verbose:0,1,2,3,4,5  addHtmlTitle:1,0 additionalInform addStateEvent alarmTimeout allowedHttpMethods allowedroom allowfrom closeConn:1,0 column confirmDelete:0,1 confirmJSError:0,1 CORS:0,1 csrfToken csrfTokenHTTPHeader:0,1 CssFiles Css:textField-long defaultRoom detailLinks deviceOverview:always,iconOnly,onClick,never editConfig:1,0 editFileList:textField-long endPlotNow:1,0 endPlotNowByHour:1,0 endPlotToday:1,0 extraRooms:textField-long forbiddenroom hiddengroup hiddengroupRegexp hiddenroom hiddenroomRegexp htmlInEventMonitor:1,0 httpHeader HTTPS:1,0 iconPath JavaScripts jsLog:1,0 logDevice logFormat longpoll:0,1,websocket longpollSVG:1,0 mainInputLength menuEntries nameDisplay nrAxis ploteditor:always,onClick,never plotEmbed:2,1,0 plotfork:1,0 plotmode:gnuplot-scroll,gnuplot-scroll-svg,SVG plotsize plotWeekStartDay:0,1,2,3,4,5,6 publicHostnames redirectCmds:0,1 redirectTo refresh reverseLogs:0,1 roomIcons:textField-long showUsedFiles:0,1 smallscreenCommands:0,1 smallscreen:unused sortRooms sslCertPrefix sslVersion styleData:textField-long stylesheetPrefix SVGcache:1,0 title touchpad:unused viewport webname webPushPort DbLogExclude DbLogExclude:textField-long DbLogInclude DbLogInclude:textField-long DbLogValueFn:textField-long cmdIcon devStateIcon devStateIcon:textField-long devStateStyle icon sortby webCmd webCmdLabel:textField-long widgetOverride",
+      "Internals": {
+        "BYTES_READ": "15060",
+        "BYTES_WRITTEN": "231131",
+        "CONNECTS": "30",
+        "DEF": "8083 global",
+        "FD": "8",
+        "FUUID": "00000012-f33f-21c5-0000-0000000000000012",
+        "NAME": "WEB",
+        "NR": "33",
+        "NTFY_ORDER": "50-WEB",
+        "PORT": "8083",
+        "STATE": "Initialized",
+        "TYPE": "FHEMWEB"
+      },
+      "Readings": {
+        "state": {
+          "Value": "Initialized",
+          "Time": "2026-12-14 18:17:01"
+        }
+      },
+      "Attributes": {
+        "confirmDelete": "0",
+        "plotWeekStartDay": "1",
+        "room": "Central,hidden",
+        "stylesheetPrefix": "f18"
+      }
+    }
+  ],
+  "totalResultsReturned": 18
+}

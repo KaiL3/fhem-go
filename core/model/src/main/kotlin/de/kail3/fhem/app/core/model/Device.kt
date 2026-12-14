@@ -19,14 +19,19 @@ data class Device(
     val setCommands: List<SetCommand>,
 )
 
-/** A reading value with the FHEM server's local timestamp. */
+/** A reading value with the FHEM server's local timestamp; [time] is null if FHEM sent none or garbage. */
 data class Reading(
     val name: String,
     val value: String,
-    val time: LocalDateTime,
+    val time: LocalDateTime?,
 )
 
-/** One entry of `PossibleSets`, e.g. `pct:slider,0,1,100`. */
+/**
+ * One entry of `PossibleSets`, e.g. `pct:slider,0,1,100`.
+ *
+ * [name] can be empty: a dummy with `setList :slider,0,1,100` offers a value
+ * without a command name, which is sent as `set <device> <value>`.
+ */
 data class SetCommand(
     val name: String,
     val widget: WidgetSpec,

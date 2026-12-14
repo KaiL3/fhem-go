@@ -181,8 +181,11 @@ connected. The app determines it like this:
 
 - `PossibleAttrs` contains the complete attribute list for each device and
   makes up most of the response in large installations. gzip compresses these
-  repetitions very well; the parser still discards the field immediately
-  (streaming parser) as long as no attribute editing is needed.
+  repetitions very well. The parser discards the field as long as no attribute
+  editing is needed. The first implementation reads the JSON tree (a real
+  installation with 169 devices: 713 KB uncompressed); a streaming parser
+  follows if the tests with 2000 synthetic devices (see
+  [risks](07-roadmap.md#risks)) require it.
 - After the first complete fetch, the app reloads only single devices on
   structural changes (`jsonlist2 <name>`).
 - `jsonlist2` escapes control characters and quotes, but can return
@@ -369,9 +372,9 @@ Space-separated list of entries `name[:spec]`:
 | `noArg` | Command without argument | `toggle:noArg` |
 | `slider,<min>,<step>,<max>[,1]` | Slider, `,1` = floating point | `pct:slider,0,1,100` |
 | `knob,min:…,max:…,step:…,…` | Rotary knob | `volume:knob,min:0,max:100` |
-| `selectnumbers,<min>,<step>,<max>,<dp>,lin\|log` | Number selection, linear or logarithmic | `level:selectnumbers,0,0.5,30,1,lin` |
-| `colorpicker,RGB\|HSV\|HSVp` | Colour picker | `rgb:colorpicker,RGB` |
-| `colorpicker,CT\|BRI\|HUE,<min>,<step>,<max>` | Colour temperature/brightness/hue | `ct:colorpicker,CT,2000,10,6500` |
+| `selectnumbers,<min>,<step>,<max>,<dp>,lin\|log10` | Number selection, linear or logarithmic | `level:selectnumbers,0,0.5,30,1,lin` |
+| `colorpicker,RGB\|HSV\|HSVp` | Colour picker (`HSVp` as a popup); without a mode `RGB` | `rgb:colorpicker,RGB` |
+| `colorpicker,CT\|BRI\|HUE,<min>,<step>,<max>` | Colour temperature/brightness/hue; for `CT` a `max` below 1000 means mired, otherwise kelvin | `ct:colorpicker,CT,2000,10,6500` |
 | `time` | Time of day | `alarm:time` |
 | `textField[,placeholder,size]`, `textField-long` | Text field, multi-line | `msg:textField` |
 | `multiple[-strict],<v1>,<v2>,…` | Multiple choice | `days:multiple,Mon,Tue,Wed` |
@@ -380,6 +383,28 @@ Space-separated list of entries `name[:spec]`:
 | `uzsu…`, `weekprofile`, `sortable…`, `bitfield`, `widgetList` | Special widgets | – |
 
 The complete list is in `www/pgm2/fhemweb*.js` (`FW_widgets`).
+
+Parsing rules, checked against `fhemweb.js` and a real installation
+(implemented in `WidgetSpecParser`):
+
+- Entries are separated by any amount of whitespace; some modules emit a
+  leading space or double spaces (`ROLLO`, `IT`).
+- The name ends at the **first** `:`; the spec may contain further colons
+  (`knob,min:0,max:100`).
+- The name can be **empty**: a `dummy` with `setList :slider,0,1,100` offers
+  `:slider,0,1,100`. `dummy` accepts any value and stores it as `state`, so the
+  value is sent as `set <device> <value>`.
+- **Fallback:** an unknown widget, or a known one whose parameters do not fit
+  (wrong count, not a number, `min` = `max`), becomes a select box over **all**
+  comma-separated parts (`FW_replaceWidget`). Example: `pct:0,10,…,100`.
+- `noArg` inside a list (`sign:off,noArg,on`, common in `CUL_HM`) has no special
+  meaning: it is an ordinary option.
+- In `select` and `multiple` options, `#` stands for a space; FHEMWEB shows
+  and sends the space.
+- `multiple` ends optionally with `#<width>`, which only sets the input width.
+- `colorpicker,HSV,<hue>,<min>,<step>,<max>,<sat>,…,<bri>,…` (14 parts) drives
+  three commands at once; the app does not rebuild it in version 1.
+- If a name occurs twice, the first entry applies.
 
 ### 2.8.2 `widgetOverride`
 
@@ -461,8 +486,13 @@ display and that returns HTML or rules of the first form. The app does not
 evaluate Perl. Instead it uses the **third element of the state events**: it
 contains the state HTML already computed by FHEMWEB. From it the app reads:
 
-- the icon from `<svg class="<icon> <colour>" data-txt="<state>">`
-  (`FW_makeImage` writes icon name and colour into the class),
+- the icon from `<svg class="<css class> <icon> <colour>" data-txt="<state>">`:
+  `FW_makeImage` prefixes an optional CSS class (empty in the room view, so
+  the value starts with a space), turns `.` in the icon name into `_` and the
+  `@` before the colour into a space (`fts_shutter_up@red` →
+  `class=" fts_shutter_up red"`); it also writes the colour into the SVG's
+  `fill`. PNG icons come as `<img class='…' src='…/images/<file>'>`,
+  unknown icon names as plain text,
 - the command from the link `…?cmd.<device>=set <device> <command>…`,
 - a widget dialog (`FW_okDialog`): instead of rebuilding it, the app shows the
   device's set commands.
