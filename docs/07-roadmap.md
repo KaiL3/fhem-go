@@ -12,7 +12,8 @@ commitment.
 | Project setup | Gradle modules as in the [architecture](03-architecture.md#33-module-structure), version catalog, convention plugins, Detekt/ktlint, CI. **Skeleton created** ([project README](../README.md)), Gradle wrapper generated, first build with unit tests successful; open: Detekt/ktlint, CI | M |
 | Test data | Save `jsonlist2` responses, event recordings and log data as fixtures. **Done for `jsonlist2` and events:** recorded read-only from a real installation and anonymised (`core/testing`, see its fixture README); open: log data and `.gplot` files for the charts | S |
 | `core:fhem` parsers | `JsonList2Parser`, `EventLineParser`, `WidgetSpecParser`, `CommandBuilder` with unit tests. **Done**, tested against the recorded fixtures | M |
-| `FakeFhemServer` | MockWebServer-based FHEM simulator (HTTP, CSRF, WebSocket) for tests and demo mode | M |
+| `FakeFhemServer` | MockWebServer-based FHEM simulator (HTTP, CSRF, WebSocket) for tests and demo mode. **Done for the tests** (`core/testing`: Basic Auth, redirect, CSRF in header or page, `jsonlist2` from the fixture, WebSocket and long poll); open: demo mode | M |
+| Connection layer | `FhemEndpoint`, `FhemHttpClient`, `FhemEventStream` in `core:fhem` with protocol tests. **Done** (OkHttp 5.5.1) | M |
 | Design system basics | Theme, colours, typography, `FhemSlider`, tile skeleton, screenshot tests | M |
 
 **Result:** a working skeleton; the core logic is tested against real FHEM
@@ -24,7 +25,7 @@ data.
 |---------|--------------|------|
 | Instance management + wizard | INS-01…05 | M |
 | Secure credentials, TLS with pinning | SEC-01…04 | M |
-| Session, endpoint, CSRF, event stream, synchronisation | EVT-01…04 | L |
+| Session, endpoint, CSRF, event stream, synchronisation (connection layer from phase 0 already done) | EVT-01…04 | L |
 | Rooms, groups, devices, tile types, FHEMWEB presentation (`webCmd`, `devStateIcon` …) | DEV-01…04, DEV-12 | L |
 | Controls including sliders, optimistic display | DEV-05, DEV-07 | L |
 | Device detail | DEV-06 | M |

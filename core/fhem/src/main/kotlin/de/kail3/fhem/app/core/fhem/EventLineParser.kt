@@ -19,6 +19,9 @@ object EventLineParser {
     private const val TIMESTAMP_SUFFIX = "-ts"
     private const val BROWSER_SCRIPT_PREFIX = "#FHEMWEB:"
 
+    /** Reading names may end in `-ts` themselves; only this value marks a timestamp line. */
+    private val timestampPattern = Regex("""^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$""")
+
     /** Parses a whole message; malformed lines are skipped. */
     fun parseMessage(message: String): List<FhemEvent> =
         message.lineSequence()
@@ -59,7 +62,8 @@ object EventLineParser {
             device == GLOBAL_DEVICE ->
                 FhemEvent.GlobalEvent(type = rest, argument = value)
 
-            rest.endsWith(TIMESTAMP_SUFFIX) && rest.length > TIMESTAMP_SUFFIX.length ->
+            rest.endsWith(TIMESTAMP_SUFFIX) && rest.length > TIMESTAMP_SUFFIX.length &&
+                timestampPattern.matches(value) ->
                 FhemEvent.ReadingTimestamp(device, rest.removeSuffix(TIMESTAMP_SUFFIX), value)
 
             else ->

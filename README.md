@@ -4,8 +4,11 @@ Native Android app for FHEM (Kotlin, Jetpack Compose, Material 3).
 The concept is in [docs/](docs/README.md).
 
 **Status:** skeleton (phase 0). The app starts with a navigation bar and
-placeholder screens. Already done: event parser, `CommandBuilder`, LTTB and
-`KeystoreCredentialVault`; the instance list is connected to Room.
+placeholder screens. Already done: the FHEM connection layer (HTTP commands
+with CSRF handling, event stream via WebSocket or long poll) with the
+`jsonlist2`, event and widget parsers, LTTB and `KeystoreCredentialVault`; the
+instance list is connected to Room. The connection layer is not yet wired to
+the UI.
 
 ## Getting started
 
@@ -37,8 +40,8 @@ Package and `applicationId`: `de.kail3.fhem.app` (debug build:
 | `app` | Android app | `MainActivity`, `FhemApp` (navigation bar/rail, top app bar), manifest, backup rules, network security config |
 | `build-logic` | Gradle | Convention plugins `fhem.android.application`, `…library`, `…library.compose`, `…feature`, `fhem.hilt`, `fhem.jvm.library`; guard against non-free libraries |
 | `core:model` | Kotlin/JVM | `Instance`, `Endpoint`, `Device`, `Reading`, `SetCommand`, `WidgetSpec`, `ConnectionState` |
-| `core:fhem` | Kotlin/JVM | `CommandBuilder`, `EventLineParser`, `FhemEvent` – with JUnit tests |
-| `core:testing` | Kotlin/JVM | Test data (`EventFixtures`) |
+| `core:fhem` | Kotlin/JVM | `FhemEndpoint`, `FhemHttpClient`, `FhemEventStream` (OkHttp), `JsonList2Parser`, `WidgetSpecParser`, `EventLineParser`, `CommandBuilder` – with JUnit tests |
+| `core:testing` | Kotlin/JVM | Recorded, anonymised FHEM data (`Fixtures`, `EventFixtures`); `FakeFhemServer`, a MockWebServer that answers like FHEMWEB |
 | `core:security` | Android library | `CredentialVault`, `KeystoreCredentialVault` (AES-256-GCM, StrongBox if available) |
 | `core:data` | Android library | Room database `app.db`, `InstanceRepository` |
 | `core:designsystem` | Android library | `FhemTheme` (colours from the mockups, Dynamic Color), icons, `PlaceholderScreen` |
@@ -63,6 +66,9 @@ matched to each other:
 | Kotlin / KSP | 2.4.21 / 2.3.15 |
 | Compose BOM | 2026.12.00 (Compose 1.13, Material 3 1.5) |
 | Hilt / Room | 2.61 / 2.8.5 |
+| OkHttp (with Okio 3.18.1) | 5.5.1 |
+| kotlinx.coroutines / kotlinx.serialization | 1.11.0 / 1.13.0 |
+| Tests: JUnit Jupiter / Turbine / MockWebServer | 6.1.3 / 1.2.1 / 5.5.1 |
 | SDK | compileSdk 37.2, targetSdk 37 (Android 17), **minSdk 33 (Android 13)** |
 
 compileSdk 37.2 is needed because Compose 1.13 requires at least platform
@@ -121,5 +127,5 @@ Included third-party parts:
 - **Navigation:** the skeleton switches screens via a simple state
   (`AppDestination`). Navigation 3 (stable by now, 1.2) comes with the first
   detail screens in phase 1.
-- **Not yet included:** OkHttp, DataStore, Coil, Detekt/ktlint, CI, screenshot
+- **Not yet included:** DataStore, Coil, Detekt/ktlint, CI, screenshot
   tests. The libraries come with the code that needs them.

@@ -11,7 +11,7 @@
 | Navigation | Navigation 3 (Compose) with type-safe routes | State of the back stack entries in our own hands, good for list-detail |
 | DI | Hilt | Established, well integrated with ViewModel/Navigation |
 | HTTP + WebSocket | OkHttp | One client for HTTP, WebSocket, gzip, certificate checks, client certificates, interceptors |
-| JSON | kotlinx.serialization (streaming decoder) | Fast, without reflection, `jsonlist2` with dynamic keys as `JsonObject` |
+| JSON | kotlinx.serialization (JSON tree; streaming decoder if large installations need it) | Fast, without reflection, `jsonlist2` with dynamic keys as `JsonObject` |
 | Database | Room | Cache per instance, dashboards, overrides |
 | Settings | DataStore (Proto or Preferences) | App settings, last active instance |
 | Images/icons | Coil 3 with SVG decoder | FHEM icons are SVG; uses the same OkHttp client (auth, TLS) |
@@ -88,14 +88,15 @@ Rules: `feature` modules do not know each other; navigation connects them in
 
 | Component | Module | Task |
 |-----------|--------|------|
-| `FhemHttpClient` | core:fhem | Builds an OkHttp client per endpoint (base URL, auth interceptor, TLS configuration, gzip); sends `jsonlist2`, `set`, `get`; manages the CSRF token including the single retry on `400` |
-| `FhemEventStream` | core:fhem | WebSocket with `inform` parameters, fallback to long polling; provides `Flow<FhemEvent>`; ping/keep-alive |
+| `FhemEndpoint` | core:fhem | Base URL including the webname plus optional login; parses user input |
+| `FhemHttpClient` | core:fhem | Derives an OkHttp client per endpoint from the app-wide client (TLS configuration, gzip), adding preemptive Basic Auth and no redirect following; sends `jsonlist2`, `set`, `get` as form `POST`; manages the CSRF token (header or page) including the single retry on `400`; reports `401`, a wrong webname and other errors as `FhemException` |
+| `FhemEventStream` | core:fhem | WebSocket with `inform` parameters and 30 s ping, fallback to long polling with overlapping rollover; provides `Flow<FhemEvent>` that fails on disconnection, so that the `SyncEngine` decides on reconnecting and resynchronising ([2.6](02-fhem-interface.md#26-live-events)) |
 | `EventLineParser` | core:fhem | Splits `["key","value","html"]` into `StateChanged`, `ReadingChanged`, `ReadingTimestamp`, `AttributeChanged`, `GlobalEvent`, `AsyncOutput` |
-| `JsonList2Parser` | core:fhem | Streaming parser for `jsonlist2` → `List<Device>`; discards `PossibleAttrs` |
-| `WidgetSpecParser` | core:fhem | `PossibleSets` + `widgetOverride` + `webCmd` → `List<SetCommand>` with `WidgetSpec` |
+| `JsonList2Parser` | core:fhem | Parses `jsonlist2` (JSON tree) → `List<Device>`; discards `PossibleAttrs`, skips faulty entries |
+| `WidgetSpecParser` | core:fhem | `PossibleSets` → `List<SetCommand>`; a widget string (from `PossibleSets` or `widgetOverride`) → `WidgetSpec`. `webCmd` is combined with it in the `DevicePresentationResolver` |
 | `DevicePresentationResolver` | core:fhem | Computes the presentation per device (name, icon, colour, state text, tap action, controls with labels and rows) following the precedence app override › attribute › module default › automatic. Pure function; tested with `jsonlist2` fixtures whose expected result comes from the HTML that FHEMWEB produces for the same configuration |
 | `StatusHtmlParser` | core:fhem | Reads icon, colour and command from the state HTML of the events (for `devStateIcon` in Perl form) |
-| `CommandBuilder` | core:fhem | Builds safe command strings (name check, `;` escaping) |
+| `CommandBuilder` | core:fhem | Builds safe command strings (name check, `;` escaping, no line breaks), including nameless `set <device> <value>` |
 | `GplotParser`, `LogDataParser` | core:fhem | Plot definition and log data, see [Charts](06-charts.md) |
 | `CredentialVault` | core:security | Encrypts/decrypts passwords with a Keystore key |
 | `TrustStore` | core:security | Certificate pins per endpoint, checked in the `X509TrustManager` |
@@ -376,7 +377,7 @@ Like FHEMWEB, so that users find their familiar structure:
 | Level | Contents | Tools |
 |-------|----------|-------|
 | Unit (JVM) | Parsers (`jsonlist2`, events, widgets, gplot, log data), CommandBuilder, structure derivation, sync logic | JUnit Jupiter, Turbine, test data from a real FHEM |
-| Protocol | `FhemHttpClient`/`FhemEventStream` against simulated servers including CSRF changes, 401, dropped streams | MockWebServer |
+| Protocol | `FhemHttpClient`/`FhemEventStream` against `FakeFhemServer` (core:testing), which answers like FHEMWEB: CSRF changes, 401, wrong webname, WebSocket and long poll, dropped streams | MockWebServer, Turbine |
 | Integration | Real FHEM instance from `fhem-mirror` with `fhem.cfg.demo` (`perl fhem.pl fhem.cfg.demo`) on the CI runner | Gradle task starts/stops FHEM |
 | UI | Components and screens, accessibility (semantics) | Compose UI Test, Robolectric |
 | Screenshot | Tiles, sliders, charts in light/dark, font sizes | Roborazzi |

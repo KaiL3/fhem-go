@@ -42,6 +42,20 @@ class CommandBuilderTest {
     }
 
     @Test
+    fun `builds a set command without a command name`() {
+        assertEquals("set Radio_Volume 42", CommandBuilder.setValue("Radio_Volume", "42"))
+        assertEquals("set Display a;;b", CommandBuilder.setValue("Display", "a;b"))
+    }
+
+    @Test
+    fun `rejects empty values and bad device names for nameless set commands`() {
+        assertThrows<IllegalArgumentException> { CommandBuilder.setValue("Radio_Volume", "") }
+        assertThrows<IllegalArgumentException> { CommandBuilder.setValue("Radio_Volume", " ") }
+        assertThrows<IllegalArgumentException> { CommandBuilder.setValue("Radio;Volume", "42") }
+        assertThrows<IllegalArgumentException> { CommandBuilder.setValue("Radio_Volume", "4\n2") }
+    }
+
+    @Test
     fun `builds jsonlist2 for all or one device`() {
         assertEquals("jsonlist2", CommandBuilder.jsonList2())
         assertEquals("jsonlist2 Light_LR", CommandBuilder.jsonList2("Light_LR"))

@@ -7,6 +7,12 @@ package de.kail3.fhem.app.core.fhem
  * commands. Device and command names are therefore validated against FHEM's
  * own naming rules, and every `;` in free-text values is doubled so that a
  * value can never start a second command (docs/02-fhem-interface.md, 2.7).
+ *
+ * Values still pass through FHEM's set magic (`ReplaceSetMagic`), exactly as
+ * when they are typed into FHEMWEB: `[device:reading]` is replaced and
+ * `{(…)}` is evaluated as Perl. That is FHEM's documented behaviour for the
+ * logged-in user, so values are not altered; the app only sends values the
+ * user entered or chose.
  */
 object CommandBuilder {
 
@@ -21,6 +27,16 @@ object CommandBuilder {
 
     fun get(device: String, command: String, vararg arguments: String): String =
         build("get", device, command, arguments)
+
+    /**
+     * `set <device> <value>` for a set command without a name, such as
+     * `setList :slider,0,1,100` of a dummy, which stores the value as its state.
+     */
+    fun setValue(device: String, value: String): String {
+        requireDeviceName(device)
+        require(value.isNotBlank()) { "The value must not be empty" }
+        return "set $device ${escapeValue(value)}"
+    }
 
     /** `jsonlist2` for all devices, or for a single device after a structural change. */
     fun jsonList2(device: String? = null): String =

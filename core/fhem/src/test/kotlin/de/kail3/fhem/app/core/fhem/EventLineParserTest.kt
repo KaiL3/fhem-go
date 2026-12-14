@@ -72,6 +72,18 @@ class EventLineParserTest {
     }
 
     @Test
+    fun `treats a dash-ts key as a timestamp only if the value is one`() {
+        assertEquals(
+            FhemEvent.ReadingChanged("Pump", "run-ts", "42"),
+            EventLineParser.parseLine("[\"Pump-run-ts\",\"42\",\"42\"]"),
+        )
+        assertEquals(
+            FhemEvent.ReadingTimestamp("Pump", "run", "2026-12-14 15:30:12"),
+            EventLineParser.parseLine("[\"Pump-run-ts\",\"2026-12-14 15:30:12\",\"2026-12-14 15:30:12\"]"),
+        )
+    }
+
+    @Test
     fun `decodes FHEMWEB's unicode escapes in state and html`() {
         val events = EventLineParser.parseMessage(Fixtures.read(Fixtures.EVENTS_SAMPLE))
 

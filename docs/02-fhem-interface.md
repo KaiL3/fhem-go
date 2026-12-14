@@ -221,6 +221,17 @@ Upgrade: websocket
 The upgrade path does **not** depend on the attribute `longpoll`: FHEMWEB
 always accepts WebSocket if Perl `Digest::SHA` is available (`FW_Read`).
 
+Details from `FW_Read` and `FW_initInform` that the app relies on:
+
+- `allowed` checks the login **before** the upgrade, so a wrong password
+  answers the handshake with `401`. The path, however, is not checked for
+  an upgrade: a wrong webname only shows up as `302` in the long-poll
+  fallback.
+- Without `since`, FHEMWEB uses "now − 5 s".
+- `fw_id` is only needed to receive `asyncOutput`; the app leaves it out
+  until it supports asynchronous command output.
+- `filter` must not contain `;`, which separates the `inform` keys.
+
 ### 2.6.2 Message format
 
 Every text message contains one or more lines (separated by `\n`); every line
@@ -254,8 +265,9 @@ Splitting rules:
   device name ends at the **first** `-`.
 - Reading names may contain `-`. The suffix `-ts` is only treated as a
   timestamp if the value matches the pattern `YYYY-MM-DD HH:MM:SS`.
-- Line breaks inside values do not occur: FHEMWEB replaces them with spaces;
-  control characters and `"` are encoded as `\uXXXX`.
+- Values may contain line breaks (seen in the `STATE` of a wallbox module),
+  but FHEMWEB encodes them as `\u000a`, like other control characters and
+  `"`. A raw line break therefore always separates two event lines.
 - Unknown patterns are logged and ignored.
 
 **Important – the device list is fixed:** FHEMWEB determines the watched
@@ -298,9 +310,24 @@ forward the upgrade), the app uses the same URL with a normal `GET`
 (`http(s)://…`). FHEMWEB answers with `200 OK`,
 `Content-Type: application/octet-stream` and **without** `Content-Length`; the
 connection stays open and keeps delivering the same lines. The app reads the
-body line by line as a stream. Like `fhemweb.js`, it reopens the connection
-after 1 MB of received data; since no ping is possible here, it also does so
-after 10 minutes without data at the latest.
+body line by line as a stream.
+
+How `FhemEventStream` decides and keeps the stream alive:
+
+- **Fallback:** any HTTP answer to the upgrade request (instead of
+  `101 Switching Protocols`) leads to a long-poll attempt with the same
+  parameters. It reports `401` and a wrong webname precisely.
+- **Staying with long polling:** only if the upgrade was answered with `2xx`
+  (FHEMWEB without `Digest::SHA` answers it with the long poll itself, and so
+  does a proxy that drops the upgrade headers). Other codes, such as a `502`
+  from a proxy during a FHEM restart, affect only that attempt.
+- **Rollover after 1 MB:** like `fhemweb.js`, the request is replaced after
+  1 MB of received data. The new request is opened (with `since` = now − 5 s)
+  **before** the old one is closed, so no event falls into the gap; events
+  from the overlap arrive twice, which is harmless.
+- **Dead connections:** without ping frames, a connection silent for
+  10 minutes counts as dead and is replaced; `since` then covers the silent
+  period.
 
 ### 2.6.5 Synchronisation
 
@@ -337,7 +364,7 @@ cmd=set%20Light_LR%20pct%2080&fwcsrf=<token>
 |----------|---------|
 | `200`, empty body | Command executed (usual for `set`) |
 | `200`, text | Result (`get`, `jsonlist2`) **or** an error message of the module (e.g. `Unknown argument …, choose one of …`). For `set`, any non-empty text counts as an error or notice and is shown. |
-| `400` | Wrong CSRF token → fetch the token again, repeat once |
+| `400` | Wrong CSRF token → fetch the token again, repeat once; a second `400` is reported as an error |
 | `401` | Login failed |
 
 ### Building and escaping commands
@@ -356,6 +383,14 @@ Rules for the app's `CommandBuilder`:
   FHEMWEB's convention applies).
 - The app never assembles Perl expressions (`{…}`). The only exception is the
   command console, whose input the user explicitly writes themselves.
+- Values still pass through FHEM's **set magic** (`ReplaceSetMagic` in
+  `fhem.pl`, from `featurelevel` 5.7): `[device:reading]` is replaced and
+  `{(…)}` is evaluated as Perl. FHEMWEB behaves the same for typed-in values,
+  and the logged-in user may run Perl anyway, so the app does not alter
+  values. It only sends values the user entered or chose, never text taken
+  from readings.
+- A set command without a name (`setList :slider,0,1,100`, see
+  [2.8.1](#281-possiblesets)) is sent as `set <device> <value>`.
 
 ## 2.8 Widget specification
 
