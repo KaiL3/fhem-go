@@ -1,11 +1,14 @@
 package de.kail3.fhem.app.core.data
 
+import de.kail3.fhem.app.core.data.cache.CachedDevices
+import de.kail3.fhem.app.core.data.cache.DeviceCache
 import de.kail3.fhem.app.core.data.credential.CredentialStore
 import de.kail3.fhem.app.core.data.database.CredentialDao
 import de.kail3.fhem.app.core.data.database.CredentialEntity
 import de.kail3.fhem.app.core.data.instance.ActiveInstanceStore
 import de.kail3.fhem.app.core.data.instance.InstanceRepository
 import de.kail3.fhem.app.core.data.session.NetworkMonitor
+import de.kail3.fhem.app.core.model.Device
 import de.kail3.fhem.app.core.model.Endpoint
 import de.kail3.fhem.app.core.model.Instance
 import de.kail3.fhem.app.core.model.InstanceId
@@ -20,6 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
@@ -139,5 +143,23 @@ class SoftwareCredentialVault : CredentialVault {
         const val KEY_ALIAS = "test"
 
         fun newKey(): SecretKey = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+    }
+}
+
+class FakeDeviceCache : DeviceCache {
+    val devices = ConcurrentHashMap<InstanceId, Map<String, Device>>()
+    val confirmedAt = ConcurrentHashMap<InstanceId, Instant>()
+
+    override suspend fun load(id: InstanceId): CachedDevices? =
+        devices[id]?.let { CachedDevices(it.values.toList(), confirmedAt[id]) }
+
+    override suspend fun write(id: InstanceId, changed: Collection<Device>, removed: Collection<String>, confirmedAt: Instant?) {
+        devices.compute(id) { _, old -> old.orEmpty() - removed.toSet() + changed.associateBy { it.name } }
+        confirmedAt?.let { this.confirmedAt[id] = it }
+    }
+
+    override suspend fun clear(id: InstanceId) {
+        devices.remove(id)
+        confirmedAt.remove(id)
     }
 }

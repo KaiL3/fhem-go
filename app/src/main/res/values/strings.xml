@@ -11,4 +11,5 @@
   <string name="instance_switch">Switch instance</string>
   <string name="banner_retry">Try again</string>
   <string name="banner_edit">Check</string>
+  <string name="banner_as_of">As of %1$s</string>
 </resources>

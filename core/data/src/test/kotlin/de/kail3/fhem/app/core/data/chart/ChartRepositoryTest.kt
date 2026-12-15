@@ -2,6 +2,7 @@ package de.kail3.fhem.app.core.data.chart
 
 import de.kail3.fhem.app.core.data.FakeActiveInstanceStore
 import de.kail3.fhem.app.core.data.FakeCredentialStore
+import de.kail3.fhem.app.core.data.FakeDeviceCache
 import de.kail3.fhem.app.core.data.FakeInstanceRepository
 import de.kail3.fhem.app.core.data.FakeNetworkMonitor
 import de.kail3.fhem.app.core.data.session.SessionManager
@@ -40,6 +41,7 @@ class ChartRepositoryTest {
         credentials = FakeCredentialStore(),
         httpClient = okHttp,
         networkMonitor = FakeNetworkMonitor(),
+        deviceCache = FakeDeviceCache(),
         scope = scope,
         pauseGrace = 300.milliseconds,
         timings = SessionTimings(probeTimeout = 2.seconds, staggerDelay = 100.milliseconds, initialBackoff = 50.milliseconds, maxBackoff = 200.milliseconds, jitter = 0.0),

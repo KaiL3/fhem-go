@@ -19,7 +19,8 @@ import java.time.LocalDateTime
  * reloaded. The flow of a device stays the same across reconnects as long as
  * the device exists, so collectors do not have to resubscribe.
  *
- * Only the [SyncEngine] writes; reading is safe from any thread.
+ * Only the [SyncEngine] writes, apart from [restore] before the session
+ * starts; reading is safe from any thread.
  */
 class DeviceStore {
 
@@ -35,6 +36,18 @@ class DeviceStore {
 
     /** Current values of all devices. */
     fun snapshot(): Map<String, Device> = synchronized(lock) { devices.mapValues { it.value.value } }
+
+    /**
+     * Shows the devices of the cache until the first snapshot replaces them
+     * (INS-05). Does nothing once the store holds devices.
+     */
+    fun restore(cached: Collection<Device>) {
+        synchronized(lock) {
+            if (devices.isNotEmpty() || cached.isEmpty()) return
+            cached.forEach { putLocked(it) }
+            publishStructure()
+        }
+    }
 
     /** Replaces everything with a fresh `jsonlist2` result; devices that are gone are dropped. */
     internal fun replaceAll(snapshot: Collection<Device>) {

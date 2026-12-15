@@ -1,8 +1,10 @@
 package de.kail3.fhem.app.core.model
 
+import kotlinx.serialization.Serializable
 import java.time.LocalDateTime
 
 /** A FHEM device as delivered by `jsonlist2`, reduced to what the app needs. */
+@Serializable
 data class Device(
     val name: String,
     val type: String,
@@ -20,9 +22,11 @@ data class Device(
 )
 
 /** A reading value with the FHEM server's local timestamp; [time] is null if FHEM sent none or garbage. */
+@Serializable
 data class Reading(
     val name: String,
     val value: String,
+    @Serializable(with = LocalDateTimeSerializer::class)
     val time: LocalDateTime?,
 )
 
@@ -32,6 +36,7 @@ data class Reading(
  * [name] can be empty: a dummy with `setList :slider,0,1,100` offers a value
  * without a command name, which is sent as `set <device> <value>`.
  */
+@Serializable
 data class SetCommand(
     val name: String,
     val widget: WidgetSpec,

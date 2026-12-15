@@ -10,10 +10,14 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import de.kail3.fhem.app.core.data.cache.DeviceCache
+import de.kail3.fhem.app.core.data.cache.RoomDeviceCache
 import de.kail3.fhem.app.core.data.credential.CredentialStore
 import de.kail3.fhem.app.core.data.credential.VaultCredentialStore
 import de.kail3.fhem.app.core.data.database.AppDatabase
+import de.kail3.fhem.app.core.data.database.CacheDatabase
 import de.kail3.fhem.app.core.data.database.CredentialDao
+import de.kail3.fhem.app.core.data.database.DeviceCacheDao
 import de.kail3.fhem.app.core.data.database.InstanceDao
 import de.kail3.fhem.app.core.data.database.SecretsDatabase
 import de.kail3.fhem.app.core.data.device.DeviceRepository
@@ -52,6 +56,17 @@ object DatabaseModule {
 
     @Provides
     fun provideCredentialDao(database: SecretsDatabase): CredentialDao = database.credentialDao()
+
+    @Provides
+    @Singleton
+    fun provideCacheDatabase(@ApplicationContext context: Context): CacheDatabase =
+        // The cache can always be rebuilt from FHEM: no migrations, start over instead.
+        Room.databaseBuilder(context, CacheDatabase::class.java, CacheDatabase.FILE_NAME)
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .build()
+
+    @Provides
+    fun provideDeviceCacheDao(database: CacheDatabase): DeviceCacheDao = database.deviceCacheDao()
 }
 
 @Module
@@ -102,6 +117,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindIconRepository(impl: SessionIconRepository): IconRepository
+
+    @Binds
+    abstract fun bindDeviceCache(impl: RoomDeviceCache): DeviceCache
 
     @Binds
     abstract fun bindNetworkMonitor(impl: ConnectivityNetworkMonitor): NetworkMonitor

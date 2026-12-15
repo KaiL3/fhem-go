@@ -10,9 +10,10 @@ import de.kail3.fhem.app.core.model.CertificateInfo
 import de.kail3.fhem.app.core.model.ConnectionState
 import de.kail3.fhem.app.core.model.FhemIconImage
 import de.kail3.fhem.app.core.model.Instance
+import java.time.Instant
+import javax.inject.Inject
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** State of the app shell: instances, the active one and its connection. */
 @HiltViewModel
@@ -29,6 +30,9 @@ class AppViewModel @Inject constructor(
     val connectionState: StateFlow<ConnectionState> = sessions.connectionState
 
     val problem: StateFlow<ConnectionProblem?> = sessions.problem
+
+    /** Since when the devices shown are not live; null while live. */
+    val dataAsOf: StateFlow<Instant?> = sessions.dataAsOf
 
     fun reconnectNow() = sessions.reconnectNow()
 

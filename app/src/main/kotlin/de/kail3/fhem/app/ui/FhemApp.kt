@@ -35,6 +35,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.kail3.fhem.app.R
 import de.kail3.fhem.app.core.data.session.ConnectionProblem
+import de.kail3.fhem.app.core.designsystem.component.LocalDataStale
 import de.kail3.fhem.app.core.designsystem.component.LocalSnackbarHostState
 import de.kail3.fhem.app.core.designsystem.icon.FhemIcons
 import de.kail3.fhem.app.core.designsystem.icon.LocalFhemIconLoader
@@ -66,6 +67,7 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
     val active by viewModel.activeInstance.collectAsStateWithLifecycle()
     val state by viewModel.connectionState.collectAsStateWithLifecycle()
     val problem by viewModel.problem.collectAsStateWithLifecycle()
+    val dataAsOf by viewModel.dataAsOf.collectAsStateWithLifecycle()
     var switcherOpen by rememberSaveable { mutableStateOf(false) }
     var certificateOpen by rememberSaveable { mutableStateOf(false) }
     var shownInstance by rememberSaveable { mutableStateOf<String?>(null) }
@@ -90,6 +92,7 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
     val iconLoader: suspend (String) -> FhemIconImage? = remember(viewModel) { viewModel::icon }
     CompositionLocalProvider(
         LocalSnackbarHostState provides snackbar,
+        LocalDataStale provides (dataAsOf != null),
         LocalFhemIconLoader provides iconLoader,
     ) {
         NavigationSuiteScaffold(
@@ -133,6 +136,7 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
                         ConnectionBanner(
                             state = state,
                             problem = problem,
+                            asOf = dataAsOf,
                             onRetry = viewModel::reconnectNow,
                             onEdit = {
                                 // An unknown certificate is answered right here; everything else needs the editor.

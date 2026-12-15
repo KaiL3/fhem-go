@@ -1,5 +1,6 @@
 package de.kail3.fhem.app.core.data.session
 
+import de.kail3.fhem.app.core.data.cache.DeviceCache
 import de.kail3.fhem.app.core.data.credential.CredentialStore
 import de.kail3.fhem.app.core.data.di.ApplicationScope
 import de.kail3.fhem.app.core.data.instance.ActiveInstanceStore
@@ -10,11 +11,14 @@ import de.kail3.fhem.app.core.fhem.session.FhemSession
 import de.kail3.fhem.app.core.fhem.session.SessionTimings
 import de.kail3.fhem.app.core.model.CertificateInfo
 import de.kail3.fhem.app.core.model.ConnectionState
+import de.kail3.fhem.app.core.model.Device
 import de.kail3.fhem.app.core.model.Endpoint
 import de.kail3.fhem.app.core.model.Instance
 import de.kail3.fhem.app.core.model.InstanceId
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -35,9 +39,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import java.security.GeneralSecurityException
+import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration
@@ -53,6 +59,8 @@ import kotlin.time.Duration.Companion.seconds
  *   another app do not cause a reconnect; [resume] starts it again. The
  *   devices stay in the session in between, so the UI keeps the last state.
  * - A change of the default network makes the session pick an endpoint again.
+ * - The devices are cached per instance and shown right away after a start
+ *   or a switch, until the session is live (INS-05).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @Singleton
@@ -62,6 +70,7 @@ class SessionManager internal constructor(
     private val credentials: CredentialStore,
     private val httpClient: OkHttpClient,
     private val networkMonitor: NetworkMonitor,
+    private val deviceCache: DeviceCache,
     scope: CoroutineScope,
     private val pauseGrace: Duration,
     private val timings: SessionTimings,
@@ -73,9 +82,10 @@ class SessionManager internal constructor(
         credentials: CredentialStore,
         httpClient: OkHttpClient,
         networkMonitor: NetworkMonitor,
+        deviceCache: DeviceCache,
         @ApplicationScope scope: CoroutineScope,
     ) : this(
-        repository, activeInstanceStore, credentials, httpClient, networkMonitor, scope,
+        repository, activeInstanceStore, credentials, httpClient, networkMonitor, deviceCache, scope,
         pauseGrace = PAUSE_GRACE,
         timings = SessionTimings(),
     )
@@ -85,6 +95,9 @@ class SessionManager internal constructor(
 
     /** State shown while there is no session, e.g. for an instance without a usable endpoint. */
     private val idleState = MutableStateFlow(ConnectionState.Paused)
+
+    /** When the devices of the active session were last known to match FHEM. */
+    private val lastConfirmed = MutableStateFlow<Instant?>(null)
 
     /** All configured instances, in the user's order. */
     val instances: StateFlow<List<Instance>?> = repository.observeInstances()
@@ -106,6 +119,15 @@ class SessionManager internal constructor(
     val problem: StateFlow<ConnectionProblem?> = activeSession
         .flatMapLatest { session -> session?.lastError?.map { error -> error?.let(ConnectionProblem::of) } ?: flowOf(null) }
         .stateIn(scope, SharingStarted.Eagerly, null)
+
+    /**
+     * While the session is not live: since when the devices shown are not
+     * confirmed (INS-05), e.g. those from the cache after a start. Null while
+     * live or if the time is unknown.
+     */
+    val dataAsOf: StateFlow<Instant?> = combine(connectionState, lastConfirmed) { state, confirmed ->
+        if (state == ConnectionState.Live) null else confirmed
+    }.stateIn(scope, SharingStarted.Eagerly, null)
 
     init {
         scope.launch {
@@ -176,14 +198,20 @@ class SessionManager internal constructor(
     private suspend fun runInstance(config: ConnectionConfig) {
         try {
             // The password is decrypted only in the foreground, i.e. while the device is unlocked.
+            lastConfirmed.value = null
             foreground.first { it }
             val session = createSession(config)
             if (session == null) {
                 idleState.value = ConnectionState.ConfigurationError
                 awaitCancellation()
             }
+            restoreCache(config.id, session)
             activeSession.value = session
-            keepAlive().collectLatest { active -> if (active) runSession(session) }
+            val cacheWriter = CacheWriter(config.id, session)
+            coroutineScope {
+                launch { trackConfirmation(session) }
+                keepAlive().collectLatest { active -> if (active) runSession(session, cacheWriter) }
+            }
         } finally {
             activeSession.value = null
             idleState.value = ConnectionState.Paused
@@ -198,7 +226,8 @@ class SessionManager internal constructor(
         }
         .distinctUntilChanged()
 
-    private suspend fun runSession(session: FhemSession): Unit = coroutineScope {
+    private suspend fun runSession(session: FhemSession, cacheWriter: CacheWriter): Unit = coroutineScope {
+        launch { cacheWriter.run() }
         launch { networkMonitor.defaultNetworkChanges.collect { session.reconnectNow() } }
         launch {
             // Back in the foreground within the grace period: do not wait for the backoff.
@@ -207,6 +236,65 @@ class SessionManager internal constructor(
             }
         }
         session.run()
+    }
+
+    /** Shows the cached devices until the first snapshot arrives; the cache is a convenience only. */
+    private suspend fun restoreCache(id: InstanceId, session: FhemSession) {
+        val cached = try {
+            deviceCache.load(id)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        } ?: return
+        session.devices.restore(cached.devices)
+        lastConfirmed.value = cached.confirmedAt
+    }
+
+    /** The devices were confirmed until the moment the session stopped being live. */
+    private suspend fun trackConfirmation(session: FhemSession) {
+        var wasLive = false
+        session.state.collect { state ->
+            val live = state == ConnectionState.Live
+            if (wasLive && !live) lastConfirmed.value = Instant.now()
+            wasLive = live
+        }
+    }
+
+    /**
+     * Writes the devices of a session to the cache: what changed every few
+     * seconds, and the rest when the session stops (docs/03-architecture.md, 3.6).
+     */
+    private inner class CacheWriter(private val id: InstanceId, private val session: FhemSession) {
+        private var written: Map<String, Device> = session.devices.snapshot()
+
+        suspend fun run(): Nothing {
+            try {
+                while (true) {
+                    delay(CACHE_INTERVAL)
+                    flush(final = false)
+                }
+            } finally {
+                withContext(NonCancellable) { flush(final = true) }
+            }
+        }
+
+        private suspend fun flush(final: Boolean) {
+            val current = session.devices.snapshot()
+            // Devices are immutable: an unchanged one is usually the same object.
+            val changed = current.values.filter { device -> written[device.name].let { it !== device && it != device } }
+            val removed = written.keys - current.keys
+            if (changed.isEmpty() && removed.isEmpty() && !final) return
+            val confirmedAt = if (session.state.value == ConnectionState.Live) Instant.now() else lastConfirmed.value
+            try {
+                deviceCache.write(id, changed, removed, confirmedAt)
+                written = current
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Best effort: the next flush tries again with everything not written yet.
+            }
+        }
     }
 
     /** @return null if the instance has no endpoint the session could use. */
@@ -241,6 +329,7 @@ class SessionManager internal constructor(
 
     private companion object {
         val PAUSE_GRACE = 30.seconds
+        val CACHE_INTERVAL = 2.seconds
         val WAITING_STATES = setOf(ConnectionState.Reconnecting, ConnectionState.Offline)
     }
 }

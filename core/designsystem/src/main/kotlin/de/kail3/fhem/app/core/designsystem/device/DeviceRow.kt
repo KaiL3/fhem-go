@@ -24,12 +24,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.kail3.fhem.app.core.designsystem.R
+import de.kail3.fhem.app.core.designsystem.component.LocalDataStale
+import de.kail3.fhem.app.core.designsystem.component.STALE_ALPHA
 import de.kail3.fhem.app.core.designsystem.icon.DeviceIcon
 import de.kail3.fhem.app.core.designsystem.icon.FhemSymbols
 import de.kail3.fhem.app.core.model.DeviceCommand
@@ -69,9 +72,17 @@ fun DeviceRow(
         null
     }
     val pendingText = stringResource(R.string.designsystem_pending)
+    val staleText = stringResource(R.string.designsystem_stale)
+    val stale = LocalDataStale.current
     val cardModifier = modifier
         .fillMaxWidth()
-        .semantics { if (pending) stateDescription = pendingText }
+        .alpha(if (stale) STALE_ALPHA else 1f)
+        .semantics {
+            when {
+                pending -> stateDescription = pendingText
+                stale -> stateDescription = staleText
+            }
+        }
     val shape = MaterialTheme.shapes.extraLarge
     val cardColors = CardDefaults.cardColors(containerColor = container, contentColor = content)
     val inner: @Composable () -> Unit = {

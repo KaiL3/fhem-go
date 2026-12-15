@@ -24,11 +24,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,6 +44,11 @@ import de.kail3.fhem.app.feature.instances.problemText
 import de.kail3.fhem.app.feature.instances.stateLabel
 import de.kail3.fhem.app.feature.rooms.roomLabel
 import de.kail3.fhem.app.navigation.Screen
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -146,6 +152,7 @@ private val LIVE_GREEN = Color(0xFF2E9E5B)
 internal fun ConnectionBanner(
     state: ConnectionState,
     problem: ConnectionProblem?,
+    asOf: Instant?,
     onRetry: () -> Unit,
     onEdit: () -> Unit,
 ) {
@@ -165,6 +172,9 @@ internal fun ConnectionBanner(
                     if (problem != null && state != ConnectionState.Reconnecting) {
                         Text(problemText(problem), style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     }
+                    if (asOf != null) {
+                        Text(stringResource(R.string.banner_as_of, asOfText(asOf)), style = MaterialTheme.typography.bodySmall)
+                    }
                 }
                 if (retry) {
                     TextButton(onClick = onRetry) { Text(stringResource(R.string.banner_retry)) }
@@ -174,4 +184,14 @@ internal fun ConnectionBanner(
             }
         }
     }
+}
+
+/** Time of day for today, otherwise date and time (docs/03-architecture.md, 3.6: "As of 10:32"). */
+@Composable
+private fun asOfText(time: Instant): String {
+    val locale = LocalConfiguration.current.locales[0]
+    val zone = ZoneId.systemDefault()
+    val today = time.atZone(zone).toLocalDate() == LocalDate.now(zone)
+    val formatter = if (today) DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT) else DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+    return formatter.withLocale(locale).withZone(zone).format(time)
 }

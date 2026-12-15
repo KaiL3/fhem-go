@@ -2,6 +2,7 @@ package de.kail3.fhem.app.core.data.session
 
 import de.kail3.fhem.app.core.data.FakeActiveInstanceStore
 import de.kail3.fhem.app.core.data.FakeCredentialStore
+import de.kail3.fhem.app.core.data.FakeDeviceCache
 import de.kail3.fhem.app.core.data.FakeInstanceRepository
 import de.kail3.fhem.app.core.data.FakeNetworkMonitor
 import de.kail3.fhem.app.core.data.device.CommandResult
@@ -9,6 +10,7 @@ import de.kail3.fhem.app.core.data.device.SessionDeviceRepository
 import de.kail3.fhem.app.core.data.testInstance
 import de.kail3.fhem.app.core.fhem.session.SessionTimings
 import de.kail3.fhem.app.core.model.ConnectionState
+import de.kail3.fhem.app.core.model.Device
 import de.kail3.fhem.app.core.model.DeviceCommand
 import de.kail3.fhem.app.core.model.InstanceId
 import de.kail3.fhem.app.core.testing.FakeFhemServer
@@ -28,6 +30,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -45,6 +48,7 @@ class SessionManagerTest {
     private val active = FakeActiveInstanceStore()
     private val credentials = FakeCredentialStore()
     private val network = FakeNetworkMonitor()
+    private val cache = FakeDeviceCache()
 
     private val manager = SessionManager(
         repository = instances,
@@ -52,6 +56,7 @@ class SessionManagerTest {
         credentials = credentials,
         httpClient = okHttp,
         networkMonitor = network,
+        deviceCache = cache,
         scope = scope,
         pauseGrace = 300.milliseconds,
         timings = SessionTimings(
@@ -214,5 +219,39 @@ class SessionManagerTest {
             manager.connectionState.await { it == ConnectionState.Live }
             assertEquals(listOf(certificate.pin), instances.instances.value.single().endpoints.single().certificatePins)
         }
+    }
+
+    @Test
+    fun `shows the cached devices as stale until the session is live`() = runBlocking<Unit> {
+        val asOf = Instant.parse("2026-12-14T18:30:00Z")
+        val lamp = Device(
+            name = "Cached_Lamp", type = "dummy", alias = null, rooms = listOf("Kitchen"), groups = emptyList(),
+            sortBy = null, icon = null, state = "on", readings = emptyMap(), attributes = mapOf("room" to "Kitchen"),
+            internals = emptyMap(), setCommands = emptyList(),
+        )
+        cache.write(home, listOf(lamp), emptyList(), asOf)
+        // No stored password: the session stops at the login, the cache stays visible.
+        server.login = FakeFhemServer.Login("app", "secret")
+        manager.resume()
+
+        manager.connectionState.await { it == ConnectionState.AuthFailed }
+        assertEquals(setOf("Cached_Lamp"), devices.observeStructure().await { it.isNotEmpty() }.keys)
+        assertEquals(asOf, manager.dataAsOf.value)
+
+        credentials.savePassword(home, "secret".toCharArray())
+        manager.connectionState.await { it == ConnectionState.Live }
+        assertEquals(18, devices.observeStructure().await { "Cached_Lamp" !in it }.size)
+        assertNull(manager.dataAsOf.value)
+    }
+
+    @Test
+    fun `writes the devices to the cache when the app pauses`() = runBlocking<Unit> {
+        goLiveWithPassword()
+        devices.observeStructure().await { it.size == 18 }
+        manager.pause()
+
+        eventually { cache.devices[home]?.size == 18 && cache.confirmedAt[home] != null }
+        manager.connectionState.await { it == ConnectionState.Paused }
+        assertNotNull(manager.dataAsOf.value)
     }
 }

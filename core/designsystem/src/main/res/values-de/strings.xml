@@ -10,4 +10,5 @@
   <string name="designsystem_pending">Befehl gesendet, warte auf Bestätigung</string>
   <string name="designsystem_not_connected">Nicht verbunden – der Befehl wurde nicht gesendet.</string>
   <string name="designsystem_command_failed">Der Befehl konnte nicht gesendet werden. Möglicherweise wurde er trotzdem ausgeführt.</string>
+  <string name="designsystem_stale">Nicht aktuell</string>
 </resources>

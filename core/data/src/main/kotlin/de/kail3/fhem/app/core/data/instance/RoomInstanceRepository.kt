@@ -1,5 +1,6 @@
 package de.kail3.fhem.app.core.data.instance
 
+import de.kail3.fhem.app.core.data.cache.DeviceCache
 import de.kail3.fhem.app.core.data.credential.CredentialStore
 import de.kail3.fhem.app.core.data.database.InstanceDao
 import de.kail3.fhem.app.core.data.database.InstanceEntity
@@ -17,6 +18,7 @@ import javax.inject.Inject
 class RoomInstanceRepository @Inject constructor(
     private val dao: InstanceDao,
     private val credentials: CredentialStore,
+    private val deviceCache: DeviceCache,
 ) : InstanceRepository {
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -30,8 +32,9 @@ class RoomInstanceRepository @Inject constructor(
 
     override suspend fun delete(id: InstanceId) {
         dao.delete(id.value)
-        // INS-03: deleting an instance also removes its credentials.
+        // INS-03: deleting an instance also removes its credentials and cached devices.
         credentials.deleteAll(id)
+        deviceCache.clear(id)
     }
 
     private fun InstanceEntity.toModel() = Instance(

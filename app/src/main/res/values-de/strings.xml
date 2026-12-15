@@ -10,4 +10,5 @@
   <string name="instance_switch">Instanz wechseln</string>
   <string name="banner_retry">Erneut versuchen</string>
   <string name="banner_edit">Prüfen</string>
+  <string name="banner_as_of">Stand %1$s</string>
 </resources>
