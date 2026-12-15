@@ -22,6 +22,8 @@ object CommandBuilder {
     /** Set/get names follow the reading name rule (`goodReadingName`), e.g. `desired-temp`. */
     private val commandNamePattern = Regex("^[A-Za-z0-9._/-]+$")
 
+    private val timestampPattern = Regex("^\\d{4}-\\d{2}-\\d{2}_\\d{2}:\\d{2}:\\d{2}$")
+
     fun set(device: String, command: String, vararg arguments: String): String =
         build("set", device, command, arguments)
 
@@ -40,6 +42,19 @@ object CommandBuilder {
 
     /** `get <device> ?`: FHEM answers with the list of the device's get commands. */
     fun getChoices(device: String): String = "get ${requireDeviceName(device)} ?"
+
+    /**
+     * `get <source> <file> - <from> <to> <specs…>`: the data of a plot
+     * (docs/06-charts.md, 6.4). The specs come from the instance's own
+     * `.gplot` file and are sent as FHEMWEB sends them.
+     */
+    fun getLogData(source: String, file: String, from: String, to: String, specs: List<String>): String {
+        requireDeviceName(source)
+        require(file.isNotEmpty() && file.none { it.isWhitespace() || it == ';' }) { "Invalid log file: '$file'" }
+        require(timestampPattern.matches(from) && timestampPattern.matches(to)) { "Invalid time range" }
+        require(specs.isNotEmpty() && specs.none { spec -> spec.isEmpty() || spec.any { it.isWhitespace() } }) { "Invalid column spec" }
+        return (listOf("get", source, file, "-", from, to) + specs.map { escapeValue(it) }).joinToString(" ")
+    }
 
     /** `jsonlist2` for all devices, or for a single device after a structural change. */
     fun jsonList2(device: String? = null): String =

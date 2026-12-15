@@ -115,6 +115,43 @@ class FhemHttpClient(
         }
     }
 
+    /**
+     * Fetches the plot definition `<base>/gplot/<name>.gplot`
+     * (docs/06-charts.md, 6.3); null if FHEMWEB has no such file.
+     */
+    suspend fun gplot(name: String): String? = withContext(ioDispatcher) {
+        require(gplotNamePattern.matches(name)) { "Invalid gplot name: '$name'" }
+        val url = endpoint.baseUrl.newBuilder().addPathSegment("gplot").addPathSegment("$name.gplot").build()
+        client.newCall(Request.Builder().url(url).get().build()).await().use { response ->
+            response.requireAccess()
+            if (!response.isSuccessful) return@withContext null
+            val source = response.body.source()
+            if (source.request(MAX_GPLOT_BYTES + 1L)) return@withContext null
+            source.buffer.readUtf8()
+        }
+    }
+
+    /**
+     * Executes a log query (see [CommandBuilder.getLogData]); the answer can
+     * be large, so it is limited to [MAX_LOG_BYTES].
+     */
+    suspend fun logData(command: String): String = withContext(ioDispatcher) {
+        val current = token ?: renewToken(stale = null)
+        post(command, current).use { first ->
+            if (first.code != HTTP_BAD_REQUEST) return@withContext readLimited(first)
+        }
+        val renewed = renewToken(stale = current)
+        post(command, renewed).use { readLimited(it) }
+    }
+
+    private fun readLimited(response: Response): String {
+        response.requireAccess()
+        if (!response.isSuccessful) throw FhemHttpException(response.code, response.message.take(MAX_ERROR_TEXT))
+        val source = response.body.source()
+        if (source.request(MAX_LOG_BYTES + 1L)) throw FhemProtocolException("Log data larger than ${MAX_LOG_BYTES / MEGABYTE} MB")
+        return source.buffer.readUtf8()
+    }
+
     private fun ByteArray.looksLikeSvg(): Boolean =
         decodeToString(0, minOf(size, 512)).let { it.contains("<svg") || it.startsWith("<?xml") }
 
@@ -165,9 +202,13 @@ class FhemHttpClient(
     private companion object {
         const val HTTP_BAD_REQUEST = 400
         const val MAX_ICON_BYTES = 256 * 1024
+        const val MAX_GPLOT_BYTES = 256 * 1024
+        const val MEGABYTE = 1024 * 1024
+        const val MAX_LOG_BYTES = 32 * MEGABYTE
 
         /** FHEM icon names: letters, digits and `._-`, optionally in a sub folder. */
         val iconNamePattern = Regex("^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)?$")
+        val gplotNamePattern = Regex("^[A-Za-z0-9._-]+$")
         const val MAX_ERROR_TEXT = 200
         val COMMAND_READ_TIMEOUT = 30.seconds
 

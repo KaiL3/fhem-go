@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="charts_no_data">No data in this time range</string>
+  <string name="charts_min">Min</string>
+  <string name="charts_max">Max</string>
+  <string name="charts_average">Avg</string>
+  <string name="charts_last">Last</string>
+  <string name="charts_line">Line %1$d</string>
+  <string name="charts_summary_line">%1$s between %2$s and %3$s, last %4$s</string>
+</resources>

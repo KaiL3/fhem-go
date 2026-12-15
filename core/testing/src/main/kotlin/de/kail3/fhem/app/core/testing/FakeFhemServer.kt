@@ -92,6 +92,10 @@ class FakeFhemServer(
     @Volatile
     var webSocketSupported: Boolean = true
 
+    /** Static files below the web name, e.g. `gplot/climate.gplot`; other files answer 404. */
+    @Volatile
+    var files: Map<String, String> = emptyMap()
+
     /** Answer to `jsonlist2`; `jsonlist2 <name>` returns the matching entry of it. */
     @Volatile
     var jsonList2: String = Fixtures.read(Fixtures.JSONLIST2_SAMPLE)
@@ -180,6 +184,11 @@ class FakeFhemServer(
             // FHEMWEB upgrades before it looks at the path (FW_Read).
             if (fake.isWebSocket && webSocketSupported && fake.parameters.containsKey("inform")) {
                 return webSocketResponse()
+            }
+            val filePrefix = "/$webName/"
+            if (fake.path.startsWith(filePrefix) && fake.path.length > filePrefix.length) {
+                val file = files[fake.path.removePrefix(filePrefix)] ?: return response(404).body("File not found").build()
+                return response(200).setHeader("Content-Type", "text/plain; charset=UTF-8").body(file).build()
             }
             if (fake.path != "/$webName" && fake.path != "/$webName/") {
                 return response(302).setHeader("Location", "/$webName").build()

@@ -179,14 +179,7 @@ class SessionDeviceRepository @Inject constructor(
     /** The FHEMWEB device the app talks to; its attributes shape the presentation. */
     private fun webInstance(session: FhemSession): Flow<Device?> =
         combine(session.devices.structure, sessions.activeInstance) { structure, instance ->
-            val candidates = structure.values.filter { it.type == "FHEMWEB" }
-                .mapNotNull { session.devices.device(it.name)?.value }
-            StructureBuilder.findWebInstance(
-                candidates = candidates,
-                configured = instance?.fhemWebName,
-                csrfToken = session.csrfToken,
-                port = session.endpoint.value?.baseUrl?.port,
-            )
+            webInstanceOf(session, structure, instance?.fhemWebName)
         }.distinctUntilChanged()
 
     private suspend fun command(block: suspend (FhemHttpClient) -> String?): CommandResult {
@@ -208,4 +201,16 @@ class SessionDeviceRepository @Inject constructor(
     private companion object {
         val CONFIRMATION_TIMEOUT = 10.seconds
     }
+}
+
+/** The FHEMWEB device whose presentation the app follows (docs/03-architecture.md, 3.9). */
+internal fun webInstanceOf(session: FhemSession, structure: Map<String, DeviceOutline>, configured: String?): Device? {
+    val candidates = structure.values.filter { it.type == "FHEMWEB" }
+        .mapNotNull { session.devices.device(it.name)?.value }
+    return StructureBuilder.findWebInstance(
+        candidates = candidates,
+        configured = configured,
+        csrfToken = session.csrfToken,
+        port = session.endpoint.value?.baseUrl?.port,
+    )
 }

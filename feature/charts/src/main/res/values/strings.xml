@@ -1,5 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="feature_charts_title">Charts</string>
-  <string name="feature_charts_placeholder">Plots from FHEM (SVG devices) will appear here.</string>
+  <string name="feature_charts_loading">Loading charts …</string>
+  <string name="feature_charts_empty_title">No charts</string>
+  <string name="feature_charts_empty_description">This FHEM has no SVG plots in visible rooms. Create them in FHEMWEB with a FileLog or DbLog.</string>
+  <string name="feature_charts_unsorted">Unsorted</string>
+  <string name="feature_charts_zoom_hour">Hour</string>
+  <string name="feature_charts_zoom_qday">6 hours</string>
+  <string name="feature_charts_zoom_day">Day</string>
+  <string name="feature_charts_zoom_week">Week</string>
+  <string name="feature_charts_zoom_month">Month</string>
+  <string name="feature_charts_zoom_year">Year</string>
+  <string name="feature_charts_previous">Previous period</string>
+  <string name="feature_charts_next">Next period</string>
+  <string name="feature_charts_reset_zoom">Reset zoom</string>
+  <string name="feature_charts_unsupported">The app cannot draw this plot itself (%1$s). Open it in FHEMWEB.</string>
+  <string name="feature_charts_not_found">FHEM does not know this plot (any more).</string>
+  <string name="feature_charts_not_connected">Not connected.</string>
+  <string name="feature_charts_failed">The data could not be loaded. %1$s</string>
+  <string name="feature_charts_retry">Try again</string>
 </resources>

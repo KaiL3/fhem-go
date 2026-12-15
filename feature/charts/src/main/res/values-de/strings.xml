@@ -1,5 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="feature_charts_title">Diagramme</string>
-  <string name="feature_charts_placeholder">Hier erscheinen die Diagramme aus FHEM (SVG-Geräte).</string>
+  <string name="feature_charts_loading">Lade Diagramme …</string>
+  <string name="feature_charts_empty_title">Keine Diagramme</string>
+  <string name="feature_charts_empty_description">Dieses FHEM hat keine SVG-Plots in sichtbaren Räumen. Lege sie in FHEMWEB mit einem FileLog oder DbLog an.</string>
+  <string name="feature_charts_unsorted">Ohne Raum</string>
+  <string name="feature_charts_zoom_hour">Stunde</string>
+  <string name="feature_charts_zoom_qday">6 Stunden</string>
+  <string name="feature_charts_zoom_day">Tag</string>
+  <string name="feature_charts_zoom_week">Woche</string>
+  <string name="feature_charts_zoom_month">Monat</string>
+  <string name="feature_charts_zoom_year">Jahr</string>
+  <string name="feature_charts_previous">Vorheriger Zeitraum</string>
+  <string name="feature_charts_next">Nächster Zeitraum</string>
+  <string name="feature_charts_reset_zoom">Zoom zurücksetzen</string>
+  <string name="feature_charts_unsupported">Die App kann dieses Diagramm nicht selbst zeichnen (%1$s). Öffne es in FHEMWEB.</string>
+  <string name="feature_charts_not_found">FHEM kennt dieses Diagramm nicht (mehr).</string>
+  <string name="feature_charts_not_connected">Nicht verbunden.</string>
+  <string name="feature_charts_failed">Die Daten konnten nicht geladen werden. %1$s</string>
+  <string name="feature_charts_retry">Erneut versuchen</string>
 </resources>

@@ -3,6 +3,8 @@ package de.kail3.fhem.app.core.data.di
 import android.content.Context
 import androidx.room.Room
 import dagger.Binds
+import de.kail3.fhem.app.core.data.chart.ChartRepository
+import de.kail3.fhem.app.core.data.chart.SessionChartRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -94,6 +96,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindDeviceRepository(impl: SessionDeviceRepository): DeviceRepository
+
+    @Binds
+    abstract fun bindChartRepository(impl: SessionChartRepository): ChartRepository
 
     @Binds
     abstract fun bindIconRepository(impl: SessionIconRepository): IconRepository
