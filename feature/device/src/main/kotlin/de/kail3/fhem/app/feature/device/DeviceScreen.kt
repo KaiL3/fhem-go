@@ -209,17 +209,25 @@ private fun LazyListScope.commandItems(
         }
     }
     items(commands.filter { it.widget != WidgetSpec.NoArg }, key = { "$prefix:${it.name}" }) { command ->
-        val value = if (command.name.isEmpty()) device.state else device.readings[command.name]?.value ?: device.state
         WidgetControl(
             label = command.name.ifEmpty { "state" },
             spec = if (command.widget == WidgetSpec.FreeText) WidgetSpec.TextField(isMultiline = false) else command.widget,
-            value = value,
+            value = commandValue(device, command.name),
             enabled = enabled,
             onSend = { onSend(command.name, it) },
             modifier = Modifier.padding(bottom = 8.dp),
         )
     }
 }
+
+/**
+ * The current value of a set command, as FHEMWEB's device detail shows it
+ * (`ReadingsVal(<device>, <command>, "")`): the reading of the same name, the
+ * `state` reading for `set <device> <value>`, otherwise none. Never `STATE`:
+ * with `stateFormat` it holds other readings and HTML such as `<br>`.
+ */
+internal fun commandValue(device: Device, command: String): String? =
+    device.readings[command.ifEmpty { "state" }]?.value
 
 /** The `get` commands, loaded when the section is opened. */
 @Composable

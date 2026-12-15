@@ -141,7 +141,10 @@ value.*
 - Main control (first `webCmd` or detected tile type) large at the top.
 - "More commands": all `PossibleSets` with the matching widget,
   alphabetically, with search when there are many entries. "Gets" likewise,
-  with result display.
+  with result display. Each command shows its current value as FHEMWEB's
+  device detail does (`ReadingsVal(<device>, <command>, "")`): the reading of
+  the same name, otherwise nothing – never `STATE`, which with `stateFormat`
+  holds other readings and HTML.
 - Live readings; changed values light up briefly.
 - Below, collapsible: charts (plots that contain the device), attributes,
   internals.
@@ -249,7 +252,7 @@ implements them as a component family of their own (`FhemSlider`).
 | Aspect | Definition |
 |--------|------------|
 | Value range | `min`, `step`, `max` from the widget specification; decimals derived from `step` (as in `fhemweb.js`), floating point with `,1` |
-| Current value | Reading with the same name as the set (`pct` → `pct`), otherwise the numeric part of `STATE`; non-numeric characters are removed as in FHEMWEB; outside the range → clamp to the limit |
+| Current value | Reading with the same name as the set (`pct` → `pct`); on tiles otherwise the numeric part of `STATE`, as in FHEMWEB's room view, in the device detail otherwise none, as in FHEMWEB's detail view; non-numeric characters are removed as in FHEMWEB; outside the range → clamp to the limit |
 | Steps | Snap to `step`; tick marks visible if there are at most 20 steps |
 | Value display | While dragging, a value bubble above the thumb, with unit if known (°C, %, K) |
 | Haptics | Light tick per step, stronger at min/max |
