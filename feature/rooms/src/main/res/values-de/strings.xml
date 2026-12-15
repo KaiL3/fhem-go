@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="feature_rooms_title">Räume</string>
-  <string name="feature_rooms_placeholder">Hier erscheinen Räume, Gruppen und Geräte aus FHEM.</string>
+  <string name="feature_rooms_loading">Lade Räume …</string>
+  <string name="feature_rooms_empty_title">Keine Räume</string>
+  <string name="feature_rooms_empty_description">FHEM meldet keine Geräte, die FHEMWEB anzeigen würde.</string>
+  <string name="feature_rooms_room_missing">Diesen Raum gibt es nicht mehr oder er ist in FHEMWEB ausgeblendet.</string>
+  <string name="feature_rooms_unsorted">Ohne Raum</string>
+  <string name="feature_rooms_charts_section">Diagramme</string>
+  <string name="feature_rooms_system_section">System (%1$d)</string>
+  <plurals name="feature_rooms_devices">
+    <item quantity="one">%1$d Gerät</item>
+    <item quantity="other">%1$d Geräte</item>
+  </plurals>
+  <plurals name="feature_rooms_charts">
+    <item quantity="one">%1$d Diagramm</item>
+    <item quantity="other">%1$d Diagramme</item>
+  </plurals>
 </resources>

@@ -15,6 +15,8 @@ import de.kail3.fhem.app.core.data.database.CredentialDao
 import de.kail3.fhem.app.core.data.database.InstanceDao
 import de.kail3.fhem.app.core.data.database.SecretsDatabase
 import de.kail3.fhem.app.core.data.device.DeviceRepository
+import de.kail3.fhem.app.core.data.device.IconRepository
+import de.kail3.fhem.app.core.data.device.SessionIconRepository
 import de.kail3.fhem.app.core.data.device.SessionDeviceRepository
 import de.kail3.fhem.app.core.data.instance.ActiveInstanceStore
 import de.kail3.fhem.app.core.data.instance.InstanceRepository
@@ -92,6 +94,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindDeviceRepository(impl: SessionDeviceRepository): DeviceRepository
+
+    @Binds
+    abstract fun bindIconRepository(impl: SessionIconRepository): IconRepository
 
     @Binds
     abstract fun bindNetworkMonitor(impl: ConnectivityNetworkMonitor): NetworkMonitor

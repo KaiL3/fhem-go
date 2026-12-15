@@ -42,6 +42,16 @@ object WidgetSpecParser {
      * spec, which may itself contain colons (`knob,min:0,max:100`). If a name occurs
      * twice, the first entry wins.
      */
+    /**
+     * The commands listed in FHEM's answer to `set <device> ?` or
+     * `get <device> ?` (`Unknown argument ?, choose one of …`); empty if the
+     * answer has no list.
+     */
+    fun parseChoices(answer: String): List<SetCommand> {
+        val list = answer.substringAfter("choose one of ", missingDelimiterValue = "")
+        return if (list.isBlank()) emptyList() else parsePossibleSets(list.trim())
+    }
+
     fun parsePossibleSets(possibleSets: String): List<SetCommand> {
         val seen = HashSet<String>()
         return possibleSets.split(' ', '\t', '\n')

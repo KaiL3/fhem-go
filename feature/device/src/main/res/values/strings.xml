@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="feature_device_title">Device</string>
-  <string name="feature_device_placeholder">Readings, commands and attributes of the device will appear here.</string>
+  <string name="feature_device_loading">Loading device …</string>
+  <string name="feature_device_missing">FHEM does not know this device (any more).</string>
+  <string name="feature_device_commands">Commands</string>
+  <string name="feature_device_filter">Filter commands</string>
+  <string name="feature_device_gets">Queries (get)</string>
+  <string name="feature_device_no_gets">This device offers no queries.</string>
+  <string name="feature_device_readings">Readings</string>
+  <string name="feature_device_attributes">Attributes (%1$d)</string>
+  <string name="feature_device_internals">Internals (%1$d)</string>
+  <string name="feature_device_empty_answer">(empty answer)</string>
+  <string name="feature_device_close">Close</string>
 </resources>

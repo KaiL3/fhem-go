@@ -1,0 +1,287 @@
+package de.kail3.fhem.app.core.fhem.presentation
+
+import de.kail3.fhem.app.core.fhem.WidgetSpecParser
+import de.kail3.fhem.app.core.model.Control
+import de.kail3.fhem.app.core.model.Device
+import de.kail3.fhem.app.core.model.DeviceCommand
+import de.kail3.fhem.app.core.model.DevicePresentation
+import de.kail3.fhem.app.core.model.IconAction
+import de.kail3.fhem.app.core.model.SetCommand
+import de.kail3.fhem.app.core.model.StateIcon
+import de.kail3.fhem.app.core.model.TileType
+import de.kail3.fhem.app.core.model.WidgetSpec
+import java.time.format.DateTimeFormatter
+
+/**
+ * Computes how a device appears in a room row, following FHEMWEB
+ * (`FW_makeDeviceLine`, `FW_devState`, `FW_dev2image`, `FW_widgetOverride`;
+ * docs/02-fhem-interface.md, 2.8, and docs/05-ui-ux.md, 5.6).
+ *
+ * Perl in `devStateIcon`, `sortby` or `eventMap` is not evaluated; the
+ * defaults apply instead.
+ */
+object DevicePresentationResolver {
+
+    private val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+    private val INACTIVE_STATES = setOf("off", "unreachable", "disconnected", "absent", "closed", "unknown", "")
+
+    /**
+     * @param room the room the row is shown in, for `alias_<room>`.
+     * @param web the app's FHEMWEB instance, for its `widgetOverride`.
+     */
+    fun resolve(device: Device, room: String? = null, web: Device? = null): DevicePresentation {
+        val sets = setCommands(device, web)
+        val setNames = sets.mapTo(HashSet()) { it.name }
+        val eventMap = EventMap.parse(device.attributes["eventMap"])
+        val hasOnOff = setNames.any { it.equals("on", true) } && setNames.any { it.equals("off", true) }
+        val upperCase = "ON" in setNames && "OFF" in setNames
+        val onText = eventMap.toDisplay(if (upperCase) "ON" else "on")
+        val offText = eventMap.toDisplay(if (upperCase) "OFF" else "off")
+
+        var commandList = device.attributeOrInternal("webCmd")
+        val hasOwnDisplay = listOf("stateFormat", "webCmd", "devStateIcon").any { !device.attributes[it].isNullOrEmpty() } ||
+            !device.internals["webCmd"].isNullOrEmpty() || !device.internals["devStateIcon"].isNullOrEmpty()
+
+        var stateLines = stripHtml(device.state).split('\n').map { it.trimEnd() }.filter { it.isNotEmpty() }
+        var icon: StateIcon? = null
+        var action: IconAction = IconAction.None
+
+        when {
+            device.attributes["showtime"].isTruthy() -> {
+                device.readings["state"]?.time?.let { stateLines = listOf(it.format(TIME_FORMAT)) }
+            }
+
+            !hasOwnDisplay && "desired-temp" in setNames -> {
+                stateLines = stateLines.map { line ->
+                    line.removePrefix("measured-temp: ").let { if (it != line) "$it °C" else line }
+                }
+                if (commandList.isNullOrEmpty()) commandList = "desired-temp"
+            }
+
+            !hasOwnDisplay && "desiredTemperature" in setNames -> {
+                device.readings["temperature"]?.value?.substringBefore(' ')?.let { stateLines = listOf("$it °C") }
+                if (commandList.isNullOrEmpty()) commandList = "desiredTemperature"
+            }
+
+            else -> {
+                val firstLine = stateLines.firstOrNull().orEmpty()
+                val (ruleIcon, link) = stateIcon(device, firstLine)
+                icon = ruleIcon
+                action = when {
+                    link == "noFhemwebLink" -> IconAction.None
+                    link != null && link.isNotBlank() -> linkAction(device, link, sets)
+                    hasOnOff -> IconAction.Send(
+                        DeviceCommand(device.name, if (firstLine == onText) offText else onText),
+                    )
+                    else -> IconAction.None
+                }
+                if (commandList.isNullOrEmpty() && hasOnOff) commandList = "$onText:$offText"
+            }
+        }
+        if (icon == null) {
+            device.attributeOrInternal("icon")?.takeIf { it.isNotBlank() }?.let { icon = parseIcon(it) }
+        }
+        if (device.attributes["widgetOverride"]?.contains(Regex("\\bhideState\\b")) == true) {
+            stateLines = emptyList()
+        }
+
+        val firstState = device.state.substringBefore('\n').trim()
+        val tileType = tileType(device, sets)
+        return DevicePresentation(
+            name = device.name,
+            displayName = displayName(device, room),
+            type = device.type,
+            tileType = tileType,
+            stateLines = stateLines,
+            stateIcon = icon,
+            iconAction = action,
+            controlRows = controls(device, commandList, sets, firstState),
+            isActive = isActive(tileType, firstState, offText),
+        )
+    }
+
+    /** `alias_<room>` › `alias` › name. */
+    fun displayName(device: Device, room: String?): String =
+        room?.let { device.attributes["alias_$it"] } ?: device.alias ?: device.name
+
+    /**
+     * `PossibleSets` with `widgetOverride` of the FHEMWEB instance first, then
+     * of the device; entries for `get` and `attr` are skipped.
+     */
+    fun setCommands(device: Device, web: Device?): List<SetCommand> {
+        val overrides = listOfNotNull(web?.attributes?.get("widgetOverride"), device.attributes["widgetOverride"])
+            .flatMap { it.trim().split(Regex("\\s+")) }
+            .filter { it.isNotEmpty() }
+            .mapNotNull { entry ->
+                val typed = Regex("^([^:]*)@(set|get|attr):(.*)$").find(entry)
+                val plain = if (typed != null) {
+                    if (typed.groupValues[2] != "set") return@mapNotNull null
+                    "${typed.groupValues[1]}:${typed.groupValues[3]}"
+                } else {
+                    entry
+                }
+                val name = plain.substringBefore(':')
+                val spec = plain.substringAfter(':', "")
+                if (spec.isEmpty()) null else name to spec
+            }
+        val distinct = device.setCommands.distinctBy { it.name }
+        if (overrides.isEmpty()) return distinct
+        return distinct.map { command ->
+            val spec = overrides.lastOrNull { it.first == command.name }?.second
+            if (spec == null) command else SetCommand(command.name, WidgetSpecParser.parse(spec))
+        }
+    }
+
+    /** The rule of `devStateIcon` for [stateLine]: icon (null for plain text) and command. */
+    private fun stateIcon(device: Device, stateLine: String): Pair<StateIcon?, String?> {
+        val rules = device.attributeOrInternal("devStateIcon")?.trim()
+        if (rules.isNullOrEmpty() || rules.equals("none", true) || rules.startsWith("{")) return null to null
+        for (rule in rules.split(Regex("\\s+"))) {
+            val parts = rule.split(':', limit = 3)
+            val pattern = try {
+                Regex("^(?:${parts[0]})$")
+            } catch (e: IllegalArgumentException) {
+                continue
+            }
+            if (!pattern.matches(stateLine)) continue
+            val iconName = parts.getOrNull(1)
+            val link = parts.getOrNull(2)
+            return (if (iconName.isNullOrEmpty()) null else parseIcon(iconName)) to link
+        }
+        return null to null
+    }
+
+    /** `name@fill@stroke` → name and fill colour. */
+    private fun parseIcon(text: String): StateIcon {
+        val parts = text.split('@')
+        return StateIcon(parts[0], parts.getOrNull(1)?.takeIf { it.isNotEmpty() })
+    }
+
+    /** Commands with a real widget open the commands of the device; others are sent directly. */
+    private fun linkAction(device: Device, link: String, sets: List<SetCommand>): IconAction {
+        val commands = link.split(':').map { it.trim() }.filter { it.isNotEmpty() }
+        val needsWidget = commands.any { command ->
+            val first = command.substringBefore(' ')
+            sets.firstOrNull { it.name == first }?.widget?.isRealWidget() == true && ' ' !in command
+        }
+        if (needsWidget || commands.size > 1) return IconAction.ShowCommands
+        val words = commands.single().split(Regex("\\s+"))
+        return IconAction.Send(DeviceCommand(device.name, words.first(), words.drop(1)))
+    }
+
+    /** Controls from the command list (`webCmd` or its default), with `webCmdLabel` rows. */
+    private fun controls(device: Device, commandList: String?, sets: List<SetCommand>, state: String): List<List<Control>> {
+        if (commandList.isNullOrEmpty()) return emptyList()
+        val entries = commandList.perlSplit(':')
+        if (entries.isEmpty()) return emptyList()
+        val labels = device.attributeOrInternal("webCmdLabel")?.perlSplit(':')?.takeIf { it.size == entries.size }
+
+        val rows = mutableListOf<List<Control>>()
+        var row = mutableListOf<Control>()
+        entries.forEachIndexed { index, entry ->
+            val label = labels?.get(index)
+            row += control(device, entry, label?.trim(), sets, state)
+            if (label != null && label.endsWith('\n')) {
+                rows += row
+                row = mutableListOf()
+            }
+        }
+        if (row.isNotEmpty()) rows += row
+        return rows
+    }
+
+    private fun control(device: Device, entry: String, label: String?, sets: List<SetCommand>, state: String): Control {
+        val words = entry.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        if (words.isEmpty()) return Control.Gap
+        val name = words.first()
+        val set = sets.firstOrNull { it.name == name }
+            // "state" stands for the value itself: a command without a name (dummy with `setList :slider,…`).
+            ?: if (name == "state") sets.firstOrNull { it.name.isEmpty() } else null
+        if (set != null && words.size == 1 && set.widget.isRealWidget()) {
+            val value = device.readings[set.name]?.takeIf { set.name.isNotEmpty() }?.value ?: state
+            return Control.Widget(label?.ifEmpty { null }, device.name, set.name, set.widget, value)
+        }
+        return Control.Button(
+            label = label?.ifEmpty { null } ?: entry.trim(),
+            command = DeviceCommand(device.name, name, words.drop(1)),
+            isCurrent = entry.trim().equals(state, ignoreCase = true),
+        )
+    }
+
+    /** Detection order of docs/05-ui-ux.md, 5.4. */
+    fun tileType(device: Device, sets: List<SetCommand> = device.setCommands): TileType {
+        val names = sets.mapTo(HashSet()) { it.name.lowercase() }
+        val hasOnOff = "on" in names && "off" in names
+        val hasLevel = sets.any { it.name.lowercase() in LEVEL_SETS && it.widget.isNumeric() }
+        when (device.attributes["genericDeviceType"]?.lowercase()) {
+            "light" -> return if (hasLevel) TileType.Dimmer else TileType.Switch
+            "switch", "outlet", "socket" -> return TileType.Switch
+            "blind", "blinds", "shutter" -> return TileType.Shutter
+            "thermostat" -> return TileType.Thermostat
+            "contact", "window", "door" -> return TileType.Contact
+            "sensor", "temperature", "humidity" -> return TileType.Sensor
+            "scene" -> return TileType.Scene
+        }
+        return when {
+            hasOnOff && hasLevel -> TileType.Dimmer
+            hasOnOff -> TileType.Switch
+            ("up" in names && "down" in names) || ("open" in names && ("close" in names || "closed" in names)) -> TileType.Shutter
+            "desired-temp" in names || "desiredtemperature" in names -> TileType.Thermostat
+            sets.isEmpty() && device.state.lowercase() in CONTACT_STATES -> TileType.Contact
+            sets.isEmpty() -> TileType.Sensor
+            else -> TileType.Generic
+        }
+    }
+
+    private fun isActive(tileType: TileType, state: String, offText: String): Boolean = when (tileType) {
+        TileType.Switch, TileType.Dimmer -> state.lowercase() !in INACTIVE_STATES && !state.equals(offText, true)
+        TileType.Contact -> state.lowercase() == "open" || state.lowercase() == "tilted"
+        else -> false
+    }
+
+    private val LEVEL_SETS = setOf("pct", "dim", "brightness", "level", "bri")
+    private val CONTACT_STATES = setOf("open", "closed", "tilted")
+
+    private fun WidgetSpec.isRealWidget(): Boolean = this !is WidgetSpec.NoArg && this !is WidgetSpec.FreeText
+
+    private fun WidgetSpec.isNumeric(): Boolean =
+        this is WidgetSpec.Slider || this is WidgetSpec.SelectNumbers || this is WidgetSpec.Knob ||
+            (this is WidgetSpec.ColorSlider && channel == de.kail3.fhem.app.core.model.ColorChannel.BRIGHTNESS)
+
+    private fun Device.attributeOrInternal(key: String): String? = attributes[key] ?: internals[key]
+
+    private fun String?.isTruthy(): Boolean = this != null && this != "0" && this.isNotBlank()
+
+    /** Perl's `split`: trailing empty fields are dropped. */
+    private fun String.perlSplit(separator: Char): List<String> = split(separator).dropLastWhile { it.isEmpty() }
+
+    private val TAG = Regex("<[^>]*>")
+    private val BREAK = Regex("<br\\s*/?>", RegexOption.IGNORE_CASE)
+
+    /** `STATE` may contain HTML: line breaks become new lines, other tags are removed. */
+    fun stripHtml(text: String): String = text.replace(BREAK, "\n").replace(TAG, "")
+        .replace("&nbsp;", " ").replace("&deg;", "°").replace("&lt;", "<").replace("&gt;", ">")
+        .replace("&quot;", "\"").replace("&amp;", "&")
+}
+
+/**
+ * The simple forms of `eventMap` (`on:An off:Aus` or `/on:An/off:Aus/`); the
+ * Perl form is not evaluated.
+ */
+internal class EventMap private constructor(private val pairs: List<Pair<String, String>>) {
+
+    /** The value FHEM shows for the device value [value], e.g. `on` → `An`. */
+    fun toDisplay(value: String): String = pairs.firstOrNull { it.first == value }?.second ?: value
+
+    companion object {
+        fun parse(text: String?): EventMap {
+            val trimmed = text?.trim().orEmpty()
+            if (trimmed.isEmpty() || trimmed.startsWith("{")) return EventMap(emptyList())
+            val first = trimmed.first()
+            val entries = if (first.isLetterOrDigit()) trimmed.split(Regex("\\s+")) else trimmed.split(first)
+            return EventMap(
+                entries.map { it.trim() }.filter { ':' in it }.map { it.substringBefore(':') to it.substringAfter(':') },
+            )
+        }
+    }
+}

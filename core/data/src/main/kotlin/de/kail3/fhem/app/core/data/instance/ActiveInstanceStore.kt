@@ -1,6 +1,7 @@
 package de.kail3.fhem.app.core.data.instance
 
 import android.content.Context
+import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kail3.fhem.app.core.model.InstanceId
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,7 +31,7 @@ class PreferencesActiveInstanceStore @Inject constructor(
 
     override fun setActive(id: InstanceId) {
         current.value = id
-        preferences.edit().putString(KEY_ACTIVE, id.value).apply()
+        preferences.edit { putString(KEY_ACTIVE, id.value) }
     }
 
     companion object {

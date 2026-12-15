@@ -20,6 +20,7 @@ dependencies {
 
     implementation(project(":core:fhem"))
     implementation(project(":core:security"))
+    implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     implementation(libs.kotlinx.serialization.json)

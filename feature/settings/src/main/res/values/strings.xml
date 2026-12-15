@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="feature_settings_title">Settings</string>
-  <string name="feature_settings_placeholder">Appearance, controls, security and instances.</string>
+  <string name="feature_settings_instances">Instances</string>
+  <string name="feature_settings_manage_instances">Manage instances</string>
+  <string name="feature_settings_instances_description">Add, edit, sort and delete FHEM servers</string>
+  <string name="feature_settings_about">About</string>
+  <string name="feature_settings_version">Version</string>
+  <string name="feature_settings_license">Licence</string>
+  <string name="feature_settings_license_text">GNU General Public License, version 3 or later. Free software without any warranty.</string>
+  <string name="feature_settings_fhem">FHEM</string>
+  <string name="feature_settings_disclaimer">An independent app for FHEMWEB. FHEM is a project of its own community; this app is not part of it.</string>
 </resources>

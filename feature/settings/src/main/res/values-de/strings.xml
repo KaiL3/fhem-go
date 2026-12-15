@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="feature_settings_title">Einstellungen</string>
-  <string name="feature_settings_placeholder">Darstellung, Bedienung, Sicherheit und Instanzen.</string>
+  <string name="feature_settings_instances">Instanzen</string>
+  <string name="feature_settings_manage_instances">Instanzen verwalten</string>
+  <string name="feature_settings_instances_description">FHEM-Server hinzufügen, bearbeiten, sortieren und löschen</string>
+  <string name="feature_settings_about">Über</string>
+  <string name="feature_settings_version">Version</string>
+  <string name="feature_settings_license">Lizenz</string>
+  <string name="feature_settings_license_text">GNU General Public License, Version 3 oder neuer. Freie Software ohne jede Gewährleistung.</string>
+  <string name="feature_settings_fhem">FHEM</string>
+  <string name="feature_settings_disclaimer">Eine unabhängige App für FHEMWEB. FHEM ist ein Projekt seiner eigenen Community; diese App gehört nicht dazu.</string>
 </resources>

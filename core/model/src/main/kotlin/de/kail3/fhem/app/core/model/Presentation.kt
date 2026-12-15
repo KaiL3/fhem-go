@@ -1,0 +1,122 @@
+package de.kail3.fhem.app.core.model
+
+/**
+ * Rooms, groups and devices in the order FHEMWEB shows them
+ * (docs/03-architecture.md, 3.9). Devices are referenced by name; their
+ * presentation is resolved per row, so an event redraws only that row.
+ */
+data class HomeStructure(
+    val rooms: List<RoomOutline>,
+) {
+    fun room(name: String): RoomOutline? = rooms.firstOrNull { it.name == name }
+
+    companion object {
+        val EMPTY = HomeStructure(emptyList())
+    }
+}
+
+data class RoomOutline(
+    val name: String,
+    val groups: List<GroupOutline>,
+    /** SVG plots of the room, shown in its chart section. */
+    val charts: List<String>,
+    /** Technical devices without a control value (FHEMWEB, notify, FileLog …). */
+    val system: List<String>,
+) {
+    val deviceCount: Int get() = groups.sumOf { it.devices.size }
+
+    companion object {
+        /** FHEMWEB's room for devices without a `room` attribute. */
+        const val UNSORTED = "Unsorted"
+    }
+}
+
+/** A `group` within a room; [name] is null for the devices without a group. */
+data class GroupOutline(
+    val name: String?,
+    val devices: List<String>,
+)
+
+/** How a device appears in a room row (docs/05-ui-ux.md, 5.6). */
+data class DevicePresentation(
+    val name: String,
+    val displayName: String,
+    val type: String,
+    val tileType: TileType,
+    /** `STATE`, one entry per line, without HTML; empty if the state is hidden. */
+    val stateLines: List<String>,
+    val stateIcon: StateIcon?,
+    val iconAction: IconAction,
+    /** Controls from `webCmd`, split into rows by `webCmdLabel`. */
+    val controlRows: List<List<Control>>,
+    /** Whether the state means "on/active", for the tile colour. */
+    val isActive: Boolean,
+)
+
+/**
+ * The state icon: a FHEM icon name from `devStateIcon` or `icon`, with the
+ * colour of the rule (a name such as `red` or hex without `#`).
+ */
+data class StateIcon(val name: String, val color: String?)
+
+sealed interface IconAction {
+    /** `noFhemwebLink`, or nothing sensible to do. */
+    data object None : IconAction
+
+    data class Send(val command: DeviceCommand) : IconAction
+
+    /** The rule names commands with widgets: show the device's commands. */
+    data object ShowCommands : IconAction
+}
+
+sealed interface Control {
+    /**
+     * A button that sends [command]; [isCurrent] marks the command matching
+     * the current state.
+     */
+    data class Button(val label: String, val command: DeviceCommand, val isCurrent: Boolean) : Control
+
+    /**
+     * A control for a set command with a widget. [setName] is empty for a
+     * command without a name, whose value is sent as `set <device> <value>`.
+     * [value] is the current value: the reading of the same name, otherwise
+     * the state.
+     */
+    data class Widget(
+        val label: String?,
+        val device: String,
+        val setName: String,
+        val spec: WidgetSpec,
+        val value: String?,
+    ) : Control {
+        fun command(newValue: String): DeviceCommand = DeviceCommand(device, setName, listOf(newValue))
+    }
+
+    /** An entry consisting of a single space: an empty cell. */
+    data object Gap : Control
+}
+
+/**
+ * `set <device> <name> <arguments>`; with an empty [name] the arguments are
+ * sent as the value (`set <device> <value>`).
+ */
+data class DeviceCommand(
+    val device: String,
+    val name: String,
+    val arguments: List<String> = emptyList(),
+) {
+    /** What follows `set <device> `. */
+    val text: String get() = (listOf(name) + arguments).filter { it.isNotEmpty() }.joinToString(" ")
+}
+
+/** Look of a tile (docs/05-ui-ux.md, 5.4); the controls come from FHEM first. */
+enum class TileType {
+    Switch,
+    Dimmer,
+    Shutter,
+    Thermostat,
+    Contact,
+    Sensor,
+    Scene,
+    Generic,
+}

@@ -35,15 +35,14 @@ dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:designsystem"))
     implementation(project(":feature:charts"))
-    implementation(project(":feature:dashboard"))
     implementation(project(":feature:device"))
-    implementation(project(":feature:events"))
     implementation(project(":feature:instances"))
     implementation(project(":feature:rooms"))
-    implementation(project(":feature:search"))
     implementation(project(":feature:settings"))
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3.navigationSuite)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
 }

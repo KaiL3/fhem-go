@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="designsystem_send">Send</string>
+  <string name="designsystem_cancel">Cancel</string>
+  <string name="designsystem_change">Change</string>
+  <string name="designsystem_choose">Choose</string>
+  <string name="designsystem_hue">Hue</string>
+  <string name="designsystem_saturation">Saturation</string>
+  <string name="designsystem_brightness">Brightness</string>
+  <string name="designsystem_pending">Command sent, waiting for confirmation</string>
+  <string name="designsystem_not_connected">Not connected – the command was not sent.</string>
+  <string name="designsystem_command_failed">The command could not be sent. It may or may not have been executed.</string>
+</resources>

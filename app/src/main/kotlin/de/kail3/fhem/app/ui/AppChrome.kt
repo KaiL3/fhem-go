@@ -1,0 +1,177 @@
+package de.kail3.fhem.app.ui
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import de.kail3.fhem.app.R
+import de.kail3.fhem.app.core.data.session.ConnectionProblem
+import de.kail3.fhem.app.core.designsystem.icon.FhemIcons
+import de.kail3.fhem.app.core.designsystem.icon.FhemSymbols
+import de.kail3.fhem.app.core.model.ConnectionState
+import de.kail3.fhem.app.core.model.Instance
+import de.kail3.fhem.app.feature.instances.InstanceAvatar
+import de.kail3.fhem.app.feature.instances.problemText
+import de.kail3.fhem.app.feature.instances.stateLabel
+import de.kail3.fhem.app.feature.rooms.roomLabel
+import de.kail3.fhem.app.navigation.Screen
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun AppTopBar(
+    screen: Screen,
+    instance: Instance?,
+    state: ConnectionState,
+    canGoBack: Boolean,
+    onBack: () -> Unit,
+    onOpenSwitcher: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    TopAppBar(
+        title = {
+            when {
+                screen is Screen.TopLevel && instance != null -> InstanceChip(instance, state, onOpenSwitcher)
+                screen is Screen.TopLevel -> Text(stringResource(R.string.app_name))
+                else -> Text(titleOf(screen), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        },
+        navigationIcon = {
+            if (canGoBack) {
+                IconButton(onClick = onBack) {
+                    Icon(painterResource(FhemIcons.Back), contentDescription = stringResource(R.string.action_back))
+                }
+            }
+        },
+        actions = {
+            if (screen is Screen.TopLevel) {
+                IconButton(onClick = onOpenSettings) {
+                    Icon(painterResource(FhemIcons.Settings), contentDescription = stringResource(R.string.nav_settings))
+                }
+            }
+        },
+    )
+}
+
+@Composable
+private fun titleOf(screen: Screen): String = when (screen) {
+    is Screen.Room -> roomLabel(screen.name)
+    is Screen.Device -> screen.name
+    is Screen.Chart -> screen.name
+    Screen.Instances -> stringResource(R.string.nav_instances)
+    is Screen.InstanceEditor -> stringResource(if (screen.id == null) R.string.instance_add else R.string.instance_edit)
+    Screen.Settings -> stringResource(R.string.nav_settings)
+    Screen.Rooms -> stringResource(R.string.nav_rooms)
+    Screen.Charts -> stringResource(R.string.nav_charts)
+}
+
+/** The active instance with its connection state; opens the switcher (docs/05-ui-ux.md, 5.3.2). */
+@Composable
+private fun InstanceChip(instance: Instance, state: ConnectionState, onClick: () -> Unit) {
+    val switchLabel = stringResource(R.string.instance_switch)
+    Row(
+        Modifier
+            .clickable(onClickLabel = switchLabel, role = Role.Button, onClick = onClick)
+            .padding(vertical = 4.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        InstanceAvatar(instance, Modifier.size(32.dp))
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text(instance.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .size(8.dp)
+                        .background(stateColor(state), CircleShape),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    stateLabel(state),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+        }
+        Icon(FhemSymbols.ExpandMore, contentDescription = null, modifier = Modifier.padding(start = 4.dp))
+    }
+}
+
+@Composable
+private fun stateColor(state: ConnectionState): Color = when (state) {
+    ConnectionState.Live -> LIVE_GREEN
+    ConnectionState.Offline, ConnectionState.AuthFailed, ConnectionState.CertificateUntrusted,
+    ConnectionState.ConfigurationError,
+    -> MaterialTheme.colorScheme.error
+    else -> MaterialTheme.colorScheme.outline
+}
+
+private val LIVE_GREEN = Color(0xFF2E9E5B)
+
+/**
+ * Shown while the connection is lost or needs attention (docs/05-ui-ux.md,
+ * 5.7): what happened and the one action that helps.
+ */
+@Composable
+internal fun ConnectionBanner(
+    state: ConnectionState,
+    problem: ConnectionProblem?,
+    onRetry: () -> Unit,
+    onEdit: () -> Unit,
+) {
+    val retry = state == ConnectionState.Offline || state == ConnectionState.Reconnecting
+    val edit = state == ConnectionState.AuthFailed || state == ConnectionState.ConfigurationError ||
+        state == ConnectionState.CertificateUntrusted
+    AnimatedVisibility(visible = retry || edit) {
+        Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+            Row(
+                Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(if (retry) FhemSymbols.Offline else FhemSymbols.Warning, contentDescription = null)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stateLabel(state), style = MaterialTheme.typography.bodyMedium)
+                    if (problem != null && state != ConnectionState.Reconnecting) {
+                        Text(problemText(problem), style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                if (retry) {
+                    TextButton(onClick = onRetry) { Text(stringResource(R.string.banner_retry)) }
+                } else {
+                    TextButton(onClick = onEdit) { Text(stringResource(R.string.banner_edit)) }
+                }
+            }
+        }
+    }
+}

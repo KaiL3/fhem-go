@@ -118,7 +118,6 @@ class FhemSessionTest {
     @Test
     fun `refuses commands without a connection`() = runBlocking<Unit> {
         assertThrows<NotConnectedException> { session().withConnection { it.set("Lamp", "on") } }
-        Unit
     }
 
     @Test

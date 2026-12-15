@@ -1,0 +1,465 @@
+package de.kail3.fhem.app.core.designsystem.device
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.background
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import de.kail3.fhem.app.core.designsystem.R
+import de.kail3.fhem.app.core.designsystem.icon.FhemSymbols
+import de.kail3.fhem.app.core.model.ColorChannel
+import de.kail3.fhem.app.core.model.Control
+import de.kail3.fhem.app.core.model.DeviceCommand
+import de.kail3.fhem.app.core.model.WidgetSpec
+import kotlin.math.abs
+import kotlin.math.log10
+import kotlin.math.pow
+import kotlin.math.roundToInt
+
+/** Controls of a device row: buttons flow side by side, widgets take a line of their own. */
+@Composable
+fun ControlRows(
+    rows: List<List<Control>>,
+    enabled: Boolean,
+    onCommand: (DeviceCommand) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        for (row in rows) {
+            val widgets = row.filterIsInstance<Control.Widget>()
+            val others = row.filter { it !is Control.Widget }
+            if (others.any { it is Control.Button }) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (control in others) {
+                        when (control) {
+                            is Control.Button -> CommandButton(control, enabled, onCommand)
+                            Control.Gap -> Spacer(Modifier.width(48.dp))
+                            is Control.Widget -> Unit
+                        }
+                    }
+                }
+            }
+            for (widget in widgets) {
+                WidgetControl(
+                    label = widget.label ?: widget.setName.takeIf { it.isNotEmpty() && it != "state" },
+                    spec = widget.spec,
+                    value = widget.value,
+                    enabled = enabled,
+                    onSend = { onCommand(widget.command(it)) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CommandButton(button: Control.Button, enabled: Boolean, onCommand: (DeviceCommand) -> Unit) {
+    val label = readableCommand(button.label)
+    if (button.isCurrent) {
+        FilledTonalButton(onClick = { onCommand(button.command) }, enabled = enabled) { Text(label, maxLines = 1) }
+    } else {
+        OutlinedButton(onClick = { onCommand(button.command) }, enabled = enabled) { Text(label, maxLines = 1) }
+    }
+}
+
+/** `on-for-timer 600` → `on ⏱ 10 min`: the SetExtensions timers read better (docs/05-ui-ux.md, 5.6). */
+fun readableCommand(command: String): String {
+    val match = Regex("^(on|off)-for-timer\\s+(\\d+)$").find(command.trim()) ?: return command
+    val seconds = match.groupValues[2].toLong()
+    val duration = when {
+        seconds % 3600 == 0L -> "${seconds / 3600} h"
+        seconds % 60 == 0L -> "${seconds / 60} min"
+        else -> "$seconds s"
+    }
+    return "${match.groupValues[1]} ⏱ $duration"
+}
+
+/**
+ * The control for one widget specification (docs/05-ui-ux.md, 5.6).
+ * [onSend] gets the value to send; [value] is the current value.
+ */
+@Composable
+fun WidgetControl(
+    label: String?,
+    spec: WidgetSpec,
+    value: String?,
+    enabled: Boolean,
+    onSend: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    when (spec) {
+        is WidgetSpec.Slider -> NumberSlider(label, value, spec.min, spec.step, spec.max, decimals(spec.step, spec.isFloat), enabled, onSend, modifier)
+        is WidgetSpec.SelectNumbers ->
+            NumberSlider(label, value, spec.min, spec.step, spec.max, spec.decimals, enabled, onSend, modifier, logarithmic = spec.isLogarithmic)
+        is WidgetSpec.Knob -> NumberSlider(label, value, spec.min, spec.step, spec.max, decimals(spec.step, false), enabled, onSend, modifier)
+        is WidgetSpec.ColorSlider -> NumberSlider(
+            label, value, spec.min, spec.step, spec.max, decimals(spec.step, false), enabled, onSend, modifier,
+            unit = when (spec.channel) {
+                ColorChannel.COLOR_TEMPERATURE -> if (spec.max < 1000) " mired" else " K"
+                ColorChannel.BRIGHTNESS -> ""
+                ColorChannel.HUE -> "°"
+            },
+        )
+        is WidgetSpec.Select -> SelectControl(label, spec.options, value, enabled, onSend, modifier)
+        WidgetSpec.NoArg -> OutlinedButton(onClick = { onSend("") }, enabled = enabled, modifier = modifier) {
+            Text(label ?: stringResource(R.string.designsystem_send))
+        }
+        else -> DialogControl(label, spec, value, enabled, onSend, modifier)
+    }
+}
+
+private fun decimals(step: Double, isFloat: Boolean): Int {
+    if (!isFloat && step == step.roundToInt().toDouble()) return 0
+    val text = step.toBigDecimal().stripTrailingZeros().toPlainString()
+    return text.substringAfter('.', "").length.coerceIn(if (isFloat) 1 else 0, 3)
+}
+
+/** The numeric part of a value, as FHEMWEB does: everything but digits, sign and point is removed. */
+fun numericValue(value: String?): Double? =
+    value?.let { Regex("-?\\d+(?:[.,]\\d+)?").find(it)?.value?.replace(',', '.')?.toDoubleOrNull() }
+
+@Composable
+private fun NumberSlider(
+    label: String?,
+    value: String?,
+    min: Double,
+    step: Double,
+    max: Double,
+    decimals: Int,
+    enabled: Boolean,
+    onSend: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    unit: String = "",
+    logarithmic: Boolean = false,
+) {
+    if (max <= min) return
+    val current = (numericValue(value) ?: min).coerceIn(min, max)
+    // Position 0..1 on the track; logarithmic scales spread the low values.
+    fun toPosition(v: Double): Float = if (logarithmic && min > 0) {
+        ((log10(v) - log10(min)) / (log10(max) - log10(min))).toFloat()
+    } else {
+        ((v - min) / (max - min)).toFloat()
+    }
+    fun fromPosition(p: Float): Double {
+        val raw = if (logarithmic && min > 0) 10.0.pow(log10(min) + p * (log10(max) - log10(min))) else min + p * (max - min)
+        val snapped = if (step > 0) min + ((raw - min) / step).roundToInt() * step else raw
+        return snapped.coerceIn(min, max)
+    }
+    var dragging by remember { mutableStateOf(false) }
+    var position by remember { mutableFloatStateOf(toPosition(current)) }
+    // While the finger is on the slider, incoming values are not shown (docs/05-ui-ux.md, 5.5).
+    if (!dragging && abs(position - toPosition(current)) > 0.0001f) position = toPosition(current)
+    val shown = fromPosition(position)
+    val text = format(shown, decimals) + unit
+    val stepCount = if (step > 0 && !logarithmic) ((max - min) / step).roundToInt() - 1 else 0
+
+    Column(modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label.orEmpty(), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+            Text(text, style = MaterialTheme.typography.labelLarge)
+        }
+        FhemSlider(
+            value = position,
+            onValueChange = {
+                dragging = true
+                position = it
+            },
+            onValueChangeFinished = {
+                dragging = false
+                onSend(format(fromPosition(position), decimals))
+            },
+            enabled = enabled,
+            steps = if (stepCount in 1..100) stepCount else 0,
+            modifier = Modifier.semantics { contentDescription = listOfNotNull(label, text).joinToString(" ") },
+        )
+    }
+}
+
+private fun format(value: Double, decimals: Int): String =
+    if (decimals == 0) value.roundToInt().toString() else "%.${decimals}f".format(java.util.Locale.ROOT, value)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SelectControl(
+    label: String?,
+    options: List<String>,
+    value: String?,
+    enabled: Boolean,
+    onSend: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (options.isEmpty()) return
+    // In select options, '#' stands for a space (docs/02-fhem-interface.md, 2.8.1).
+    val shown = options.map { it.replace('#', ' ') }
+    Column(modifier.fillMaxWidth()) {
+        label?.let { Text(it, style = MaterialTheme.typography.labelLarge) }
+        if (options.size <= 4 && shown.all { it.length <= 12 }) {
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                shown.forEachIndexed { index, option ->
+                    SegmentedButton(
+                        selected = option.equals(value, ignoreCase = true),
+                        onClick = { onSend(option) },
+                        enabled = enabled,
+                        shape = SegmentedButtonDefaults.itemShape(index, shown.size),
+                    ) { Text(option, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                }
+            }
+        } else {
+            var expanded by remember { mutableStateOf(false) }
+            Box {
+                OutlinedButton(onClick = { expanded = true }, enabled = enabled) {
+                    Text(value?.takeIf { it.isNotBlank() } ?: stringResource(R.string.designsystem_choose), maxLines = 1)
+                    Icon(FhemSymbols.ExpandMore, null, Modifier.size(18.dp))
+                }
+                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    shown.forEach { option ->
+                        DropdownMenuItem(
+                            text = { Text(option) },
+                            onClick = {
+                                expanded = false
+                                onSend(option)
+                            },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Widgets that need more room open a dialog: text, time, colour, multiple choice. */
+@Composable
+private fun DialogControl(
+    label: String?,
+    spec: WidgetSpec,
+    value: String?,
+    enabled: Boolean,
+    onSend: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            label?.let { Text(it, style = MaterialTheme.typography.labelLarge) }
+            value?.takeIf { it.isNotBlank() }?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        if (spec is WidgetSpec.ColorPicker) {
+            colorOf(value)?.let { Box(Modifier.size(24.dp).background(it, CircleShape)) }
+            Spacer(Modifier.width(8.dp))
+        }
+        OutlinedButton(onClick = { open = true }, enabled = enabled) { Text(stringResource(R.string.designsystem_change)) }
+    }
+    if (open) {
+        val close = { open = false }
+        val send = { text: String ->
+            open = false
+            onSend(text)
+        }
+        when (spec) {
+            WidgetSpec.Time -> TimeDialog(value, close, send)
+            is WidgetSpec.ColorPicker -> ColorDialog(value, close, send)
+            is WidgetSpec.MultipleChoice -> MultipleChoiceDialog(label, spec.options, value, close, send)
+            else -> TextDialog(label, value, spec is WidgetSpec.TextField && spec.isMultiline, close, send)
+        }
+    }
+}
+
+@Composable
+private fun TextDialog(label: String?, value: String?, multiline: Boolean, onDismiss: () -> Unit, onSend: (String) -> Unit) {
+    var text by rememberSaveable { mutableStateOf(value.orEmpty()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = label?.let { { Text(it) } },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                singleLine = !multiline,
+                minLines = if (multiline) 4 else 1,
+                keyboardOptions = KeyboardOptions(imeAction = if (multiline) ImeAction.Default else ImeAction.Send),
+                keyboardActions = KeyboardActions(onSend = { onSend(text) }),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = { TextButton(onClick = { onSend(text) }) { Text(stringResource(R.string.designsystem_send)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.designsystem_cancel)) } },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TimeDialog(value: String?, onDismiss: () -> Unit, onSend: (String) -> Unit) {
+    val parts = value?.let { Regex("(\\d{1,2}):(\\d{2})").find(it)?.groupValues }
+    val state = rememberTimePickerState(
+        initialHour = parts?.get(1)?.toIntOrNull()?.coerceIn(0, 23) ?: 0,
+        initialMinute = parts?.get(2)?.toIntOrNull()?.coerceIn(0, 59) ?: 0,
+        is24Hour = true,
+    )
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        text = { TimePicker(state) },
+        confirmButton = {
+            TextButton(onClick = { onSend("%02d:%02d".format(state.hour, state.minute)) }) {
+                Text(stringResource(R.string.designsystem_send))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.designsystem_cancel)) } },
+    )
+}
+
+@Composable
+private fun MultipleChoiceDialog(
+    label: String?,
+    options: List<String>,
+    value: String?,
+    onDismiss: () -> Unit,
+    onSend: (String) -> Unit,
+) {
+    val initial = value?.split(',')?.map { it.trim() }?.toSet().orEmpty()
+    var selected by rememberSaveable { mutableStateOf(options.filter { it.replace('#', ' ') in initial }) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = label?.let { { Text(it) } },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                options.forEach { option ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = option in selected,
+                            onCheckedChange = { checked -> selected = if (checked) selected + option else selected - option },
+                        )
+                        Text(option.replace('#', ' '))
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSend(options.filter { it in selected }.joinToString(",") { it.replace('#', ' ') }) }) {
+                Text(stringResource(R.string.designsystem_send))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.designsystem_cancel)) } },
+    )
+}
+
+/** Hue, saturation and brightness sliders; FHEM expects the colour as hex `RRGGBB`. */
+@Composable
+private fun ColorDialog(value: String?, onDismiss: () -> Unit, onSend: (String) -> Unit) {
+    val start = colorOf(value) ?: Color.White
+    val hsv = FloatArray(3).also {
+        android.graphics.Color.colorToHSV(
+            android.graphics.Color.rgb((start.red * 255).roundToInt(), (start.green * 255).roundToInt(), (start.blue * 255).roundToInt()),
+            it,
+        )
+    }
+    var hue by rememberSaveable { mutableFloatStateOf(hsv[0]) }
+    var saturation by rememberSaveable { mutableFloatStateOf(hsv[1]) }
+    var brightness by rememberSaveable { mutableFloatStateOf(hsv[2]) }
+    val rgb = android.graphics.Color.HSVToColor(floatArrayOf(hue, saturation, brightness))
+    val hex = "%06X".format(rgb and 0xFFFFFF)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        text = {
+            Column {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .background(Color(rgb), MaterialTheme.shapes.medium),
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.designsystem_hue))
+                FhemSlider(hue, { hue = it }, valueRange = 0f..360f)
+                Text(stringResource(R.string.designsystem_saturation))
+                FhemSlider(saturation, { saturation = it })
+                Text(stringResource(R.string.designsystem_brightness))
+                FhemSlider(brightness, { brightness = it })
+                Text(hex, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp))
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSend(hex) }) { Text(stringResource(R.string.designsystem_send)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.designsystem_cancel)) } },
+    )
+}
+
+private fun colorOf(value: String?): Color? =
+    value?.let { Regex("[0-9A-Fa-f]{6}").find(it)?.value }?.toLongOrNull(16)?.let { Color(0xFF000000 or it) }
+
+/** A primary button, e.g. "Send" next to a free-text command in the device detail. */
+@Composable
+fun SendButton(onClick: () -> Unit, enabled: Boolean) {
+    Button(onClick = onClick, enabled = enabled) { Text(stringResource(R.string.designsystem_send)) }
+}
+
+/** Material slider driven by a plain value, on top of the [SliderState] API. */
+@Composable
+fun FhemSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+    steps: Int = 0,
+    onValueChangeFinished: (() -> Unit)? = null,
+) {
+    val state = remember(steps, valueRange) { SliderState(value, steps, valueRange) }
+    SideEffect { if (state.value != value) state.value = value }
+    Slider(
+        state = state,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        enabled = enabled,
+        onValueChangeFinished = onValueChangeFinished,
+    )
+}

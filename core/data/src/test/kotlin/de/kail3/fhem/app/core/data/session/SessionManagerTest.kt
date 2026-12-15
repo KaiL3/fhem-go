@@ -9,6 +9,7 @@ import de.kail3.fhem.app.core.data.device.SessionDeviceRepository
 import de.kail3.fhem.app.core.data.testInstance
 import de.kail3.fhem.app.core.fhem.session.SessionTimings
 import de.kail3.fhem.app.core.model.ConnectionState
+import de.kail3.fhem.app.core.model.DeviceCommand
 import de.kail3.fhem.app.core.model.InstanceId
 import de.kail3.fhem.app.core.testing.FakeFhemServer
 import kotlinx.coroutines.CoroutineScope
@@ -61,7 +62,7 @@ class SessionManagerTest {
             jitter = 0.0,
         ),
     )
-    private val devices = SessionDeviceRepository(manager)
+    private val devices = SessionDeviceRepository(manager, scope)
 
     private val home = InstanceId("home")
 
@@ -123,14 +124,26 @@ class SessionManagerTest {
 
     @Test
     fun `sends commands through the active session`() = runBlocking<Unit> {
-        assertEquals(CommandResult.NotConnected, devices.set("Radio_Volume", "volume", "40"))
+        val volume = DeviceCommand("Radio_Volume", "", listOf("40"))
+        assertEquals(CommandResult.NotConnected, devices.send(volume))
 
         goLiveWithPassword()
-        server.commandHandler = { if (it.startsWith("set")) "" else "Unknown argument" }
+        server.commandHandler = {
+            when {
+                it.startsWith("set") -> ""
+                it == "get Radio_Volume ?" -> "Unknown argument ?, choose one of status:noArg level:slider,0,1,9"
+                else -> "Unknown argument"
+            }
+        }
 
-        assertEquals(CommandResult.Done, devices.set("Radio_Volume", "volume", "40"))
-        assertEquals("set Radio_Volume volume 40", server.commands.last())
+        assertEquals(CommandResult.Done, devices.send(volume))
+        assertEquals("set Radio_Volume 40", server.commands.last())
+        assertEquals(volume, devices.pendingCommands.value["Radio_Volume"])
+        server.pushEvents("""["Radio_Volume","40","<div>40</div>"]""")
+        devices.pendingCommands.await { it.isEmpty() }
+
         assertEquals(CommandResult.Message("Unknown argument"), devices.get("Radio_Volume", "status"))
+        assertEquals(listOf("status", "level"), devices.getCommands("Radio_Volume").map { it.name })
     }
 
     @Test

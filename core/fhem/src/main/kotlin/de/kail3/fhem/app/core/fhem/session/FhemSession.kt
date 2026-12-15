@@ -71,6 +71,10 @@ class FhemSession(
     @Volatile
     private var client: FhemHttpClient? = null
 
+    /** CSRF token of the current connection; identifies the FHEMWEB device the app talks to. */
+    val csrfToken: String?
+        get() = client?.csrfToken
+
     /** Index of the endpoint that worked last; it is tried first next time. */
     @Volatile
     private var preferred = 0

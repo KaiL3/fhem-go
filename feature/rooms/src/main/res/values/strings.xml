@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="feature_rooms_title">Rooms</string>
-  <string name="feature_rooms_placeholder">Rooms, groups and devices from FHEM will appear here.</string>
+  <string name="feature_rooms_loading">Loading rooms …</string>
+  <string name="feature_rooms_empty_title">No rooms</string>
+  <string name="feature_rooms_empty_description">FHEM reports no devices that FHEMWEB would show.</string>
+  <string name="feature_rooms_room_missing">This room no longer exists or is hidden in FHEMWEB.</string>
+  <string name="feature_rooms_unsorted">Unsorted</string>
+  <string name="feature_rooms_charts_section">Charts</string>
+  <string name="feature_rooms_system_section">System (%1$d)</string>
+  <plurals name="feature_rooms_devices">
+    <item quantity="one">%1$d device</item>
+    <item quantity="other">%1$d devices</item>
+  </plurals>
+  <plurals name="feature_rooms_charts">
+    <item quantity="one">%1$d chart</item>
+    <item quantity="other">%1$d charts</item>
+  </plurals>
 </resources>

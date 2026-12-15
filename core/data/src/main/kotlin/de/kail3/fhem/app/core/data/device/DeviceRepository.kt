@@ -1,22 +1,44 @@
 package de.kail3.fhem.app.core.data.device
 
+import de.kail3.fhem.app.core.data.di.ApplicationScope
 import de.kail3.fhem.app.core.data.session.SessionManager
+import de.kail3.fhem.app.core.fhem.CommandBuilder
 import de.kail3.fhem.app.core.fhem.FhemException
 import de.kail3.fhem.app.core.fhem.FhemHttpClient
+import de.kail3.fhem.app.core.fhem.WidgetSpecParser
+import de.kail3.fhem.app.core.fhem.presentation.DevicePresentationResolver
+import de.kail3.fhem.app.core.fhem.presentation.StructureBuilder
+import de.kail3.fhem.app.core.fhem.session.FhemSession
 import de.kail3.fhem.app.core.fhem.session.NotConnectedException
 import de.kail3.fhem.app.core.model.ConnectionState
 import de.kail3.fhem.app.core.model.Device
+import de.kail3.fhem.app.core.model.DeviceCommand
 import de.kail3.fhem.app.core.model.DeviceOutline
+import de.kail3.fhem.app.core.model.DevicePresentation
+import de.kail3.fhem.app.core.model.HomeStructure
+import de.kail3.fhem.app.core.model.SetCommand
+import de.kail3.fhem.app.core.model.outline
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.seconds
 
 /** Outcome of a command. FHEM reports problems as text, not as status codes. */
 sealed interface CommandResult {
@@ -39,51 +61,133 @@ interface DeviceRepository {
 
     val connectionState: StateFlow<ConnectionState>
 
+    /**
+     * Commands sent but not yet confirmed by an event, by device name
+     * (docs/03-architecture.md, 3.7). An entry is removed when the device
+     * changes, the command fails or after 10 s.
+     */
+    val pendingCommands: StateFlow<Map<String, DeviceCommand>>
+
     /** Outlines of all devices by name; empty while no session is active. */
     fun observeStructure(): Flow<Map<String, DeviceOutline>>
+
+    /** Rooms and groups as FHEMWEB shows them. */
+    fun observeHome(): Flow<HomeStructure>
 
     /** Live state of [name]; null while the device is unknown. */
     fun observeDevice(name: String): Flow<Device?>
 
-    /** Sends `set <device> <command> <arguments>`. */
-    suspend fun set(device: String, command: String, vararg arguments: String): CommandResult
+    /** How [name] appears in a row of [room]; null while the device is unknown. */
+    fun observePresentation(name: String, room: String?): Flow<DevicePresentation?>
 
-    /** Sends `set <device> <value>` for a command without a name. */
-    suspend fun setValue(device: String, value: String): CommandResult
+    /** Sends [command] and marks it pending until the device reports a change. */
+    suspend fun send(command: DeviceCommand): CommandResult
 
     /** Sends `get <device> <command> <arguments>`; [CommandResult.Message] carries the answer. */
     suspend fun get(device: String, command: String, vararg arguments: String): CommandResult
+
+    /** The `get` commands of [device] as FHEM lists them for `get <device> ?`. */
+    suspend fun getCommands(device: String): List<SetCommand>
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @Singleton
 class SessionDeviceRepository @Inject constructor(
     private val sessions: SessionManager,
+    @param:ApplicationScope private val scope: CoroutineScope,
 ) : DeviceRepository {
 
     override val connectionState: StateFlow<ConnectionState> = sessions.connectionState
 
+    private val pending = MutableStateFlow<Map<String, DeviceCommand>>(emptyMap())
+    override val pendingCommands: StateFlow<Map<String, DeviceCommand>> = pending.asStateFlow()
+
     override fun observeStructure(): Flow<Map<String, DeviceOutline>> =
         sessions.session.flatMapLatest { it?.devices?.structure ?: flowOf(emptyMap()) }
 
-    override fun observeDevice(name: String): Flow<Device?> =
+    override fun observeHome(): Flow<HomeStructure> =
         sessions.session.flatMapLatest { session ->
-            val store = session?.devices ?: return@flatMapLatest flowOf(null)
-            // A structural change can replace the device's flow (deleted and defined
-            // again), so the flow is looked up again on each one.
-            store.structure
-                .map { if (name in it) store.device(name) else null }
-                .flatMapLatest { it ?: flowOf(null) }
-        }.distinctUntilChanged()
+            if (session == null) {
+                flowOf(HomeStructure.EMPTY)
+            } else {
+                combine(session.devices.structure, webInstance(session)) { structure, web ->
+                    StructureBuilder.build(structure.values, web?.outline())
+                }
+            }
+        }.distinctUntilChanged().flowOn(Dispatchers.Default)
 
-    override suspend fun set(device: String, command: String, vararg arguments: String): CommandResult =
-        command { it.set(device, command, *arguments) }
+    override fun observeDevice(name: String): Flow<Device?> =
+        sessions.session.flatMapLatest { session -> session?.let { deviceIn(it, name) } ?: flowOf(null) }
+            .distinctUntilChanged()
 
-    override suspend fun setValue(device: String, value: String): CommandResult =
-        command { it.setValue(device, value) }
+    override fun observePresentation(name: String, room: String?): Flow<DevicePresentation?> =
+        sessions.session.flatMapLatest { session ->
+            if (session == null) {
+                flowOf(null)
+            } else {
+                combine(deviceIn(session, name), webInstance(session)) { device, web ->
+                    device?.let { DevicePresentationResolver.resolve(it, room, web) }
+                }
+            }
+        }.distinctUntilChanged().flowOn(Dispatchers.Default)
+
+    override suspend fun send(command: DeviceCommand): CommandResult {
+        val before = observeDevice(command.device).first()
+        pending.update { it + (command.device to command) }
+        val result = command { client ->
+            if (command.name.isEmpty()) {
+                client.setValue(command.device, command.arguments.joinToString(" "))
+            } else {
+                client.set(command.device, command.name, *command.arguments.toTypedArray())
+            }
+        }
+        if (result != CommandResult.Done) {
+            clearPending(command)
+            return result
+        }
+        scope.launch {
+            withTimeoutOrNull(CONFIRMATION_TIMEOUT) { observeDevice(command.device).first { it != before } }
+            clearPending(command)
+        }
+        return result
+    }
 
     override suspend fun get(device: String, command: String, vararg arguments: String): CommandResult =
         command { it.get(device, command, *arguments).trim().ifEmpty { null } }
+
+    override suspend fun getCommands(device: String): List<SetCommand> {
+        val answer = command { it.execute(CommandBuilder.getChoices(device)) } as? CommandResult.Message
+            ?: return emptyList()
+        return WidgetSpecParser.parseChoices(answer.text)
+    }
+
+    /** Only the command that is still pending is cleared; a newer one stays. */
+    private fun clearPending(command: DeviceCommand) {
+        pending.update { if (it[command.device] == command) it - command.device else it }
+    }
+
+    private fun deviceIn(session: FhemSession, name: String): Flow<Device?> {
+        val store = session.devices
+        // A structural change can replace the device's flow (deleted and defined
+        // again), so the flow is looked up again on each one.
+        return store.structure
+            .map { if (name in it) store.device(name) else null }
+            .distinctUntilChanged()
+            .flatMapLatest { it ?: flowOf(null) }
+    }
+
+    /** The FHEMWEB device the app talks to; its attributes shape the presentation. */
+    private fun webInstance(session: FhemSession): Flow<Device?> =
+        combine(session.devices.structure, sessions.activeInstance) { structure, instance ->
+            val candidates = structure.values.filter { it.type == "FHEMWEB" }
+                .mapNotNull { session.devices.device(it.name)?.value }
+            StructureBuilder.findWebInstance(
+                candidates = candidates,
+                configured = instance?.fhemWebName,
+                csrfToken = session.csrfToken,
+                port = session.endpoint.value?.baseUrl?.port,
+            )
+        }.distinctUntilChanged()
 
     private suspend fun command(block: suspend (FhemHttpClient) -> String?): CommandResult {
         val session = sessions.session.value ?: return CommandResult.NotConnected
@@ -99,5 +203,9 @@ class SessionDeviceRepository @Inject constructor(
             // CommandBuilder refused a name or value that could break the command.
             CommandResult.Failed(e)
         }
+    }
+
+    private companion object {
+        val CONFIRMATION_TIMEOUT = 10.seconds
     }
 }

@@ -38,6 +38,9 @@ object CommandBuilder {
         return "set $device ${escapeValue(value)}"
     }
 
+    /** `get <device> ?`: FHEM answers with the list of the device's get commands. */
+    fun getChoices(device: String): String = "get ${requireDeviceName(device)} ?"
+
     /** `jsonlist2` for all devices, or for a single device after a structural change. */
     fun jsonList2(device: String? = null): String =
         if (device == null) "jsonlist2" else "jsonlist2 ${requireDeviceName(device)}"

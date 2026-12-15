@@ -1,0 +1,110 @@
+package de.kail3.fhem.app.core.fhem.presentation
+
+import de.kail3.fhem.app.core.model.Device
+import de.kail3.fhem.app.core.model.DeviceOutline
+import de.kail3.fhem.app.core.model.GroupOutline
+import de.kail3.fhem.app.core.model.HomeStructure
+import de.kail3.fhem.app.core.model.RoomOutline
+
+/**
+ * Builds rooms and groups the way FHEMWEB does (`FW_updateHashes`,
+ * `FW_showRoom`, `FW_sortIndex`, `FW_roomIdx`; docs/03-architecture.md, 3.9).
+ */
+object StructureBuilder {
+
+    /** Types without a control value; without an explicit group they go to the "System" section. */
+    private val SYSTEM_TYPES = setOf(
+        "FHEMWEB", "allowed", "telnet", "FileLog", "DbLog", "notify", "at", "watchdog", "Global",
+        "eventTypes", "SVG", "weblink", "autocreate", "FHEM2FHEM", "MQTT2_SERVER", "DbRep", "logProxy",
+        "HMinfo", "HMUARTLGW", "CUL", "HMLAN", "deCONZ", "HUEBridge", "SIGNALduino", "update",
+    )
+
+    private const val HIDDEN_ROOM = "hidden"
+
+    /**
+     * @param web the FHEMWEB instance the app talks to; its `hiddenroom`,
+     *   `hiddengroup` and `sortRooms` apply.
+     */
+    fun build(devices: Collection<DeviceOutline>, web: DeviceOutline?): HomeStructure {
+        val hiddenRooms = web?.attributes?.get("hiddenroom").splitList() + HIDDEN_ROOM
+        val hiddenGroups = web?.attributes?.get("hiddengroup").splitList().toSet()
+        val hiddenGroupPattern = web?.attributes?.get("hiddengroupRegexp")?.toAnchoredRegex()
+
+        val byRoom = linkedMapOf<String, MutableList<DeviceOutline>>()
+        for (device in devices) {
+            val rooms = device.rooms.ifEmpty { listOf(RoomOutline.UNSORTED) }
+            for (room in rooms) {
+                if (room in hiddenRooms) continue
+                byRoom.getOrPut(room) { mutableListOf() } += device
+            }
+        }
+
+        val roomOrder = roomComparator(web?.attributes?.get("sortRooms"))
+        val rooms = byRoom.keys.sortedWith(roomOrder).map { room ->
+            val members = byRoom.getValue(room)
+            val charts = members.filter { it.type == "SVG" }.sortedWith(deviceOrder(room)).map { it.name }
+            val system = members
+                .filter { it.type in SYSTEM_TYPES && it.type != "SVG" && it.groups.isEmpty() }
+                .sortedWith(deviceOrder(room))
+                .map { it.name }
+            val groups = sortedMapOf<String, MutableList<DeviceOutline>>()
+            for (device in members) {
+                if (device.type == "SVG" || device.name in system) continue
+                for (group in device.groups.ifEmpty { listOf(device.type) }) {
+                    if (group in hiddenGroups || hiddenGroupPattern?.matches(group) == true) continue
+                    groups.getOrPut(group) { mutableListOf() } += device
+                }
+            }
+            RoomOutline(
+                name = room,
+                groups = groups.map { (name, list) -> GroupOutline(name, list.sortedWith(deviceOrder(room)).map { it.name }) },
+                charts = charts,
+                system = system,
+            )
+        }
+        return HomeStructure(rooms)
+    }
+
+    /**
+     * The FHEMWEB device the app is connected through (docs/02-fhem-interface.md,
+     * 2.5): the one whose CSRF token matches, otherwise the one on the port of
+     * the URL, otherwise the only one.
+     *
+     * @param configured name chosen by the user, e.g. behind a proxy without CSRF token.
+     */
+    fun findWebInstance(candidates: Collection<Device>, configured: String?, csrfToken: String?, port: Int?): Device? {
+        val servers = candidates.filter { it.type == "FHEMWEB" && it.internals["PORT"] != null }
+        return servers.firstOrNull { it.name == configured }
+            ?: csrfToken?.let { token -> servers.firstOrNull { it.internals["CSRFTOKEN"] == token } }
+            ?: port?.let { p -> servers.singleOrNull { it.internals["PORT"]?.substringAfterLast(':')?.toIntOrNull() == p } }
+            ?: servers.singleOrNull()
+    }
+
+    /** `sortby` (Perl form ignored) › `alias_<room>` › `alias` › name, ignoring case. */
+    fun sortKey(device: DeviceOutline, room: String?): String {
+        device.sortBy?.takeUnless { it.startsWith("{") }?.let { return it.lowercase() }
+        val name = room?.let { device.attributes["alias_$it"] } ?: device.alias ?: device.name
+        return name.lowercase()
+    }
+
+    private fun deviceOrder(room: String): Comparator<DeviceOutline> =
+        compareBy<DeviceOutline> { sortKey(it, room) }.thenBy { it.name }
+
+    /** `sortRooms`: regexes; listed rooms first in that order, the others alphabetically. */
+    private fun roomComparator(sortRooms: String?): Comparator<String> {
+        val patterns = sortRooms?.trim()?.split(Regex("\\s+"))?.filter { it.isNotEmpty() }
+            ?.map { it.toAnchoredRegex() }
+            .orEmpty()
+        fun index(room: String): Int = patterns.indexOfFirst { it?.matches(room) == true }.let { if (it < 0) Int.MAX_VALUE else it }
+        return compareBy<String> { index(it) }.thenBy { it }
+    }
+
+    private fun String?.splitList(): List<String> =
+        this?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+
+    private fun String.toAnchoredRegex(): Regex? = try {
+        Regex("^(?:$this)$")
+    } catch (e: IllegalArgumentException) {
+        null
+    }
+}

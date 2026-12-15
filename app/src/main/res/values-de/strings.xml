@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="nav_home">Start</string>
   <string name="nav_rooms">Räume</string>
   <string name="nav_charts">Diagramme</string>
-  <string name="nav_events">Ereignisse</string>
   <string name="nav_instances">Instanzen</string>
-  <string name="nav_search">Suche</string>
   <string name="nav_settings">Einstellungen</string>
-  <string name="no_instance">Keine Instanz</string>
   <string name="action_back">Zurück</string>
+  <string name="instance_add">Instanz hinzufügen</string>
+  <string name="instance_edit">Instanz bearbeiten</string>
+  <string name="instance_switch">Instanz wechseln</string>
+  <string name="banner_retry">Erneut versuchen</string>
+  <string name="banner_edit">Prüfen</string>
 </resources>
