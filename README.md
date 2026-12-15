@@ -78,7 +78,7 @@ Package and `applicationId`: `de.kail3.fhem.app` (debug build:
 | `core:security` | Android library | `CredentialVault`, `KeystoreCredentialVault` (AES-256-GCM, StrongBox if available) |
 | `core:data` | Android library | Room databases `app.db`, `cache.db`, `secrets.db`; `SessionManager`, repositories for instances, devices, icons and charts, connection test |
 | `core:designsystem` | Android library | `FhemTheme`, symbols, device tiles and controls (`FhemSlider` …), shared components |
-| `core:charts` | Android library | Chart renderer for Compose: panels per y axis, M4 reduction, gestures, legend, statistics |
+| `core:charts` | Android library | Chart renderer for Compose: second y axis on the right or one panel per axis, M4 reduction, gestures, legend with line samples, statistics |
 | `feature:instances` | Feature | Instance list, editor with connection test, switcher, certificate dialog |
 | `feature:rooms` | Feature | Room overview and room with groups |
 | `feature:device` | Feature | Device detail |
@@ -115,6 +115,9 @@ Best updated as a whole with Android Studio's *AGP Upgrade Assistant*. Kotlin
 and the Compose compiler plugin must always have the same version.
 
 ## Conventions
+
+Rules for coding agents and contributors, including which document to update
+for which change, are in [AGENTS.md](AGENTS.md).
 
 - Code identifiers, code comments and all documentation (this README,
   `docs/`, mockups) are in English.
