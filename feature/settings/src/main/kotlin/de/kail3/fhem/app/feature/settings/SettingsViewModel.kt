@@ -14,7 +14,11 @@ class SettingsViewModel @Inject constructor(private val settings: AppSettings) :
 
     val dynamicColor: StateFlow<Boolean> = settings.dynamicColor
 
+    val chartAxisPanels: StateFlow<Boolean> = settings.chartAxisPanels
+
     fun setShowHiddenDevices(show: Boolean) = settings.setShowHiddenDevices(show)
 
     fun setDynamicColor(enabled: Boolean) = settings.setDynamicColor(enabled)
+
+    fun setChartAxisPanels(enabled: Boolean) = settings.setChartAxisPanels(enabled)
 }

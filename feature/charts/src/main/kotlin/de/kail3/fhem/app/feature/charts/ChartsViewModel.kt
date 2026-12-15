@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.kail3.fhem.app.core.data.chart.ChartRepository
 import de.kail3.fhem.app.core.data.chart.ChartResult
 import de.kail3.fhem.app.core.data.device.DeviceRepository
+import de.kail3.fhem.app.core.data.settings.AppSettings
 import de.kail3.fhem.app.core.model.ChartEntry
 import de.kail3.fhem.app.core.model.ConnectionState
 import de.kail3.fhem.app.core.model.PlotZoom
@@ -37,9 +38,13 @@ data class ChartUiState(
 class ChartsViewModel @Inject constructor(
     devices: DeviceRepository,
     private val charts: ChartRepository,
+    settings: AppSettings,
 ) : ViewModel() {
 
     val connectionState: StateFlow<ConnectionState> = devices.connectionState
+
+    /** Each y axis in a panel of its own instead of the second axis on the right. */
+    val axisPanels: StateFlow<Boolean> = settings.chartAxisPanels
 
     /** SVG plots grouped by room in FHEMWEB's order; null until the structure is known. */
     val overview: StateFlow<List<ChartGroup>?> = combine(devices.observeHome(), devices.observeStructure()) { home, structure ->

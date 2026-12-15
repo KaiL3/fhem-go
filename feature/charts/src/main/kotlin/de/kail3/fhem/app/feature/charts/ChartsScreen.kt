@@ -103,6 +103,7 @@ fun ChartScreen(
 ) {
     val uiState by remember(name) { viewModel.state(name) }.collectAsStateWithLifecycle()
     val connection by viewModel.connectionState.collectAsStateWithLifecycle()
+    val axisPanels by viewModel.axisPanels.collectAsStateWithLifecycle()
     var opened by rememberSaveable(name) { mutableStateOf(false) }
     LaunchedEffect(name) {
         if (!opened) viewModel.open(name) else viewModel.load(name)
@@ -145,6 +146,7 @@ fun ChartScreen(
                 data != null -> ChartContent(
                     data = data,
                     hidden = uiState.hidden,
+                    axisPanels = axisPanels,
                     onToggle = { viewModel.toggleLine(name, it) },
                     onSolo = { viewModel.soloLine(name, it) },
                     modifier = Modifier.graphicsLayer { alpha = if (uiState.loading) 0.5f else 1f },
@@ -161,13 +163,14 @@ fun ChartScreen(
 private fun ChartContent(
     data: ChartData,
     hidden: Set<Int>,
+    axisPanels: Boolean,
     onToggle: (Int) -> Unit,
     onSolo: (Int) -> Unit,
     modifier: Modifier,
 ) {
     val chartState = rememberFhemChartState(data)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        FhemChart(data, hidden, chartState)
+        FhemChart(data, hidden, chartState, axisPanels = axisPanels)
         if (chartState.isZoomed) {
             TextButton(onClick = chartState::reset) { Text(stringResource(R.string.feature_charts_reset_zoom)) }
         }

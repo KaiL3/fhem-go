@@ -58,7 +58,7 @@ data class PlotZoom(val unit: Unit, val count: Int = 1) {
 data class PlotDefinition(
     /** Title from `set title`, placeholders already replaced where possible. */
     val title: String?,
-    /** One panel per y axis, in the order of the first line using it. */
+    /** The y axes, in the order of the first line using each. */
     val axes: List<PlotAxis>,
     val lines: List<PlotLine>,
     /** Data requests, one per source device. */

@@ -101,7 +101,7 @@ Priority: **M** = must (MVP), **S** = should (version 1.x), **C** = could (later
 | CHT-01 | List all SVG plots of an instance (grouped by room) and render them natively. | M |
 | CHT-02 | Time ranges as in FHEM: hour, 6 hours, day, week, month, year; page forwards and backwards. | M |
 | CHT-03 | Pinch zoom, panning, crosshair with value display, legend to show/hide single lines. | M |
-| CHT-04 | `.gplot` definitions with two y axes (`x1y1`/`x1y2`) as stacked panels with a shared time axis; drawn as line, steps, bars, points or area as given in the `.gplot`. | M |
+| CHT-04 | `.gplot` definitions with two y axes (`x1y1`/`x1y2`): second axis on the right as in FHEM, optionally as stacked panels with a shared time axis; drawn as line, steps, bars, points or area as given in the `.gplot`. | M |
 | CHT-05 | Charts in the device detail (plots that contain the device) and as a dashboard tile. | S |
 | CHT-06 | Automatic refresh on matching live events. | S |
 | CHT-07 | Fallback: FHEM SVG rendered on the server if the definition cannot be rendered natively. | S |

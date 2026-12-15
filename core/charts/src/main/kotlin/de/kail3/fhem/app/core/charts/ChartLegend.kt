@@ -1,10 +1,8 @@
 package de.kail3.fhem.app.core.charts
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -13,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,10 +57,10 @@ fun ChartLegend(
                     .padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    Modifier
-                        .size(10.dp)
-                        .background(if (visible) palette.color(line.colorSlot) else colors.outlineVariant, CircleShape),
+                LineSwatch(
+                    line,
+                    if (visible) palette.color(line.colorSlot) else colors.outlineVariant,
+                    Modifier.size(width = 18.dp, height = 10.dp),
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
@@ -115,7 +112,7 @@ fun ChartStatistics(
             val axis = data.definition.axes.firstOrNull { it.id == line.axis }
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1.6f), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(8.dp).background(palette.color(line.colorSlot), CircleShape))
+                    LineSwatch(line, palette.color(line.colorSlot), Modifier.size(width = 16.dp, height = 8.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(lineTitle(data, index), style = cellStyle, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }

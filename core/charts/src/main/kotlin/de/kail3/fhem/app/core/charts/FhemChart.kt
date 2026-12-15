@@ -2,7 +2,6 @@ package de.kail3.fhem.app.core.charts
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroid
@@ -21,7 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,10 +47,12 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -62,6 +62,8 @@ import de.kail3.fhem.app.core.model.ChartData
 import de.kail3.fhem.app.core.model.LineStyle
 import de.kail3.fhem.app.core.model.LineType
 import de.kail3.fhem.app.core.model.PlotAxis
+import de.kail3.fhem.app.core.model.PlotDefinition
+import de.kail3.fhem.app.core.model.PlotLine
 import java.text.DecimalFormat
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -112,9 +114,37 @@ fun rememberFhemChartState(data: ChartData): FhemChartState =
 /** Geometry shared by all panels, so that their time axes line up. */
 private class ChartFrame(val gutter: Float, val endPadding: Float)
 
+/** A y axis and its visible lines. */
+internal class AxisLines(val axis: PlotAxis, val lines: List<Int>)
+
+/** A plot area: the axis on the left and, when the second axis shares the area, the one on the right. */
+internal class ChartPanelAxes(val left: AxisLines, val right: AxisLines?)
+
 /**
- * A plot rendered natively (docs/06-charts.md, 6.5 and 6.6): one panel per
- * y axis with a shared time axis, drag for the crosshair, pinch to zoom, two
+ * The plot areas of [definition] (docs/06-charts.md, 6.5): by default `y1`
+ * on the left and `y2` on the right of one area, as FHEM draws them; with
+ * [separate], and for any further axis, one panel per axis. An area without
+ * visible lines is left out.
+ */
+internal fun chartPanels(definition: PlotDefinition, hidden: Set<Int>, separate: Boolean): List<ChartPanelAxes> {
+    fun linesOf(axis: PlotAxis) = definition.lines.indices.filter { definition.lines[it].axis == axis.id && it !in hidden }
+    val second = definition.sharedSecondAxis(separate)
+    return definition.axes.mapNotNull { axis ->
+        if (axis.id == second?.id) return@mapNotNull null
+        val left = AxisLines(axis, linesOf(axis))
+        val right = if (second != null && axis.id == FIRST_AXIS) AxisLines(second, linesOf(second)) else null
+        ChartPanelAxes(left, right).takeIf { left.lines.isNotEmpty() || right?.lines?.isNotEmpty() == true }
+    }
+}
+
+/** The axis drawn on the right of `y1`; null when every axis has a panel of its own. */
+private fun PlotDefinition.sharedSecondAxis(separate: Boolean): PlotAxis? =
+    if (separate || axes.none { it.id == FIRST_AXIS }) null else axes.firstOrNull { it.id == SECOND_AXIS }
+
+/**
+ * A plot rendered natively (docs/06-charts.md, 6.5 and 6.6): the second y
+ * axis on the right as in FHEM, or with [axisPanels] one panel per y axis,
+ * always with a shared time axis; drag for the crosshair, pinch to zoom, two
  * fingers to pan and double tap to reset.
  */
 @Composable
@@ -123,18 +153,18 @@ fun FhemChart(
     hidden: Set<Int>,
     state: FhemChartState,
     modifier: Modifier = Modifier,
+    axisPanels: Boolean = false,
     panelHeight: Dp = 180.dp,
 ) {
     val colors = MaterialTheme.colorScheme
     val palette = if (colors.surface.luminance() < 0.5f) ChartPalette.DARK else ChartPalette.LIGHT
     val density = LocalDensity.current
-    val frame = remember(density) { with(density) { ChartFrame(gutter = 48.dp.toPx(), endPadding = 12.dp.toPx()) } }
-    val panels = remember(data, hidden) {
-        data.definition.axes.mapNotNull { axis ->
-            val lines = data.definition.lines.indices.filter { data.definition.lines[it].axis == axis.id && it !in hidden }
-            if (lines.isEmpty()) null else axis to lines
-        }
+    // Taken from the definition, not from the visible lines: hiding a line must not move the time axis.
+    val rightAxis = data.definition.sharedSecondAxis(axisPanels) != null
+    val frame = remember(density, rightAxis) {
+        with(density) { ChartFrame(gutter = AXIS_GUTTER.toPx(), endPadding = (if (rightAxis) AXIS_GUTTER else END_PADDING).toPx()) }
     }
+    val panels = remember(data, hidden, axisPanels) { chartPanels(data.definition, hidden, axisPanels) }
     val measurer = rememberTextMeasurer()
     val summary = chartSummary(data, hidden)
     Column(
@@ -143,16 +173,16 @@ fun FhemChart(
             .chartGestures(state, frame),
     ) {
         val height = if (panels.size <= 1) panelHeight else (panelHeight * 0.8f).coerceAtLeast(120.dp)
-        for ((axis, lines) in panels) {
-            PanelHeader(data, axis, lines, state, palette)
-            ChartPanel(data, axis, lines, state, frame, palette, measurer, Modifier.fillMaxWidth().height(height))
+        for (panel in panels) {
+            PanelHeader(data, panel, state, palette)
+            ChartPanel(data, panel, state, frame, palette, measurer, Modifier.fillMaxWidth().height(height))
         }
         TimeAxis(state, frame, measurer, Modifier.fillMaxWidth().height(32.dp))
     }
 }
 
 private fun Modifier.chartGestures(state: FhemChartState, frame: ChartFrame): Modifier = this
-    .pointerInput(state) {
+    .pointerInput(state, frame) {
         fun timeAt(x: Float): Long {
             val width = (size.width - frame.gutter - frame.endPadding).coerceAtLeast(1f)
             val ratio = ((x - frame.gutter) / width).coerceIn(0f, 1f)
@@ -166,7 +196,7 @@ private fun Modifier.chartGestures(state: FhemChartState, frame: ChartFrame): Mo
             },
         )
     }
-    .pointerInput(state) {
+    .pointerInput(state, frame) {
         val slop = viewConfiguration.touchSlop
         fun timeAt(x: Float): Long {
             val width = (size.width - frame.gutter - frame.endPadding).coerceAtLeast(1f)
@@ -213,49 +243,105 @@ private fun Modifier.chartGestures(state: FhemChartState, frame: ChartFrame): Mo
     }
 
 @Composable
-private fun PanelHeader(data: ChartData, axis: PlotAxis, lines: List<Int>, state: FhemChartState, palette: ChartPalette) {
+private fun PanelHeader(data: ChartData, panel: ChartPanelAxes, state: FhemChartState, palette: ChartPalette) {
     val crosshair = state.crosshair
+    val right = panel.right
     Row(
         Modifier
             .fillMaxWidth()
             .padding(top = 8.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = if (right == null) Alignment.CenterVertically else Alignment.Top,
     ) {
-        Text(
-            axis.label.orEmpty(),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
-        )
-        Spacer(Modifier.weight(0.01f))
-        if (crosshair != null) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                for (index in lines) {
-                    val line = data.definition.lines[index]
-                    val series = data.series[index]
-                    val point = series.indexAt(crosshair, line.type.isStepped()) ?: continue
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier
-                                .size(8.dp)
-                                .background(palette.color(line.colorSlot), CircleShape),
-                        )
-                        Spacer(Modifier.width(4.dp))
-                        Text(formatValue(series.values[point], axis), style = MaterialTheme.typography.labelLarge)
-                    }
-                }
+        if (right == null) {
+            AxisTitle(panel.left, TextAlign.Start, Modifier.weight(1f, fill = false))
+            Spacer(Modifier.weight(0.01f))
+            CrosshairValues(data, panel.left, crosshair, palette, Alignment.End)
+        } else {
+            // Title and crosshair values of each axis stay on the side of its scale.
+            Column(Modifier.weight(1f)) {
+                AxisTitle(panel.left, TextAlign.Start)
+                CrosshairValues(data, panel.left, crosshair, palette, Alignment.Start)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                AxisTitle(right, TextAlign.End)
+                CrosshairValues(data, right, crosshair, palette, Alignment.End)
             }
         }
     }
 }
 
 @Composable
+private fun AxisTitle(axis: AxisLines, align: TextAlign, modifier: Modifier = Modifier) {
+    val label = axis.axis.label?.takeIf { axis.lines.isNotEmpty() } ?: return
+    Text(
+        label,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        textAlign = align,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun CrosshairValues(data: ChartData, axis: AxisLines, crosshair: Long?, palette: ChartPalette, alignment: Alignment.Horizontal) {
+    if (crosshair == null) return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, alignment)) {
+        for (index in axis.lines) {
+            val line = data.definition.lines[index]
+            val series = data.series[index]
+            val point = series.indexAt(crosshair, line.type.isStepped()) ?: continue
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                LineSwatch(line, palette.color(line.colorSlot), Modifier.size(width = 14.dp, height = 8.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(formatValue(series.values[point], axis.axis), style = MaterialTheme.typography.labelLarge)
+            }
+        }
+    }
+}
+
+/** The value scale of one axis over the visible points of its lines. */
+private class AxisScale(val axis: PlotAxis, val lines: List<Int>, val ticks: ChartScale.ValueTicks, val hasData: Boolean) {
+    private val range = (ticks.max - ticks.min).takeIf { it > 0 } ?: 1.0
+
+    fun y(value: Double, top: Float, bottom: Float): Float = (bottom - (value - ticks.min) / range * (bottom - top)).toFloat()
+
+    /** The values to label: the text tics of the axis, else the nice steps. */
+    fun labels(): List<Pair<Double, String>> = if (axis.tics.isNotEmpty()) {
+        axis.tics.filter { it.value in ticks.min..ticks.max }.map { it.value to it.label }
+    } else {
+        ticks.values.map { it to formatValue(it, axis) }
+    }
+}
+
+/** Null for an axis whose lines are all hidden: it gets no scale. */
+private fun axisScale(data: ChartData, axis: AxisLines, start: Long, end: Long): AxisScale? {
+    if (axis.lines.isEmpty()) return null
+    var min = Double.POSITIVE_INFINITY
+    var max = Double.NEGATIVE_INFINITY
+    for (index in axis.lines) {
+        val series = data.series[index]
+        for (i in series.visibleRange(start, end)) {
+            val v = series.values[i]
+            if (v < min) min = v
+            if (v > max) max = v
+        }
+    }
+    axis.axis.tics.forEach {
+        if (it.value < min) min = it.value
+        if (it.value > max) max = it.value
+    }
+    val hasData = min <= max
+    val ticks = ChartScale.valueTicks(if (hasData) min else 0.0, if (hasData) max else 1.0, axis.axis.min, axis.axis.max)
+    return AxisScale(axis.axis, axis.lines, ticks, hasData)
+}
+
+@Composable
 private fun ChartPanel(
     data: ChartData,
-    axis: PlotAxis,
-    lines: List<Int>,
+    panel: ChartPanelAxes,
     state: FhemChartState,
     frame: ChartFrame,
     palette: ChartPalette,
@@ -275,74 +361,57 @@ private fun ChartPanel(
                 .drawWithCache {
                     val start = state.viewStart
                     val end = state.viewEnd
-                    val left = frame.gutter
-                    val right = size.width - frame.endPadding
+                    val plotLeft = frame.gutter
+                    val plotRight = size.width - frame.endPadding
                     val top = 4.dp.toPx()
                     val bottom = size.height - 2.dp.toPx()
-                    val width = (right - left).coerceAtLeast(1f)
+                    val width = (plotRight - plotLeft).coerceAtLeast(1f)
                     val span = (end - start).coerceAtLeast(1).toFloat()
-                    val xOf = { time: Long -> left + (time - start) / span * width }
+                    val xOf = { time: Long -> plotLeft + (time - start) / span * width }
 
-                    // Value range of the visible points of all lines in this panel.
-                    var min = Double.POSITIVE_INFINITY
-                    var max = Double.NEGATIVE_INFINITY
-                    for (index in lines) {
-                        val series = data.series[index]
-                        for (i in series.visibleRange(start, end)) {
-                            val v = series.values[i]
-                            if (v < min) min = v
-                            if (v > max) max = v
-                        }
-                    }
-                    axis.tics.forEach {
-                        if (it.value < min) min = it.value
-                        if (it.value > max) max = it.value
-                    }
-                    val hasData = min <= max
-                    val ticks = ChartScale.valueTicks(
-                        if (hasData) min else 0.0,
-                        if (hasData) max else 1.0,
-                        axis.min,
-                        axis.max,
-                    )
-                    val range = (ticks.max - ticks.min).takeIf { it > 0 } ?: 1.0
-                    val yOf = { value: Double -> (bottom - (value - ticks.min) / range * (bottom - top)).toFloat() }
-
-                    val tickLabels = if (axis.tics.isNotEmpty()) {
-                        axis.tics.filter { it.value in ticks.min..ticks.max }.map { it.value to it.label }
-                    } else {
-                        ticks.values.map { it to formatValue(it, axis) }
-                    }.map { (value, label) -> yOf(value) to measurer.measure(label, labelStyle, maxLines = 1) }
+                    val leftScale = axisScale(data, panel.left, start, end)
+                    val rightScale = panel.right?.let { axisScale(data, it, start, end) }
+                    val scales = listOfNotNull(leftScale, rightScale)
+                    fun labelsOf(scale: AxisScale?): List<Pair<Float, TextLayoutResult>> =
+                        scale?.labels()?.map { (value, label) -> scale.y(value, top, bottom) to measurer.measure(label, labelStyle, maxLines = 1) }.orEmpty()
+                    val leftLabels = labelsOf(leftScale)
+                    val rightLabels = labelsOf(rightScale)
+                    // One grid only, from the first axis that asks for it: two would not line up.
+                    val gridScale = scales.firstOrNull { it.axis.grid }
+                    val gridLines = gridScale?.labels()?.map { gridScale.y(it.first, top, bottom) }.orEmpty()
 
                     val timeTicks = ChartScale.timeTicks(start, end, (width / 80.dp.toPx()).toInt().coerceAtLeast(2))
-                    val geometries = lines.map { index ->
-                        val line = data.definition.lines[index]
-                        val series = data.series[index]
-                        val points = reduceToPixels(series, series.visibleRange(start, end), xOf, yOf)
-                        Triple(line, points, palette.color(line.colorSlot))
+                    val geometries = scales.flatMap { scale ->
+                        scale.lines.map { index ->
+                            val line = data.definition.lines[index]
+                            val series = data.series[index]
+                            val points = reduceToPixels(series, series.visibleRange(start, end), xOf) { scale.y(it, top, bottom) }
+                            Triple(line, points, palette.color(line.colorSlot))
+                        }
                     }
-                    val noDataLayout = if (hasData) null else measurer.measure(noData, labelStyle)
+                    val noDataLayout = if (scales.any { it.hasData }) null else measurer.measure(noData, labelStyle)
 
                     onDrawBehind {
                         // Grid: hairlines, recessive.
-                        for ((y, _) in tickLabels) {
-                            if (axis.grid) drawLine(gridColor, Offset(left, y), Offset(right, y), strokeWidth = 1f)
-                        }
+                        for (y in gridLines) drawLine(gridColor, Offset(plotLeft, y), Offset(plotRight, y), strokeWidth = 1f)
                         for (time in timeTicks.values) {
                             val x = xOf(time)
                             drawLine(gridColor, Offset(x, top), Offset(x, bottom), strokeWidth = 1f)
                         }
-                        for ((y, layout) in tickLabels) {
-                            drawText(
-                                layout,
-                                topLeft = Offset(left - layout.size.width - 6.dp.toPx(), (y - layout.size.height / 2f).coerceIn(0f, size.height - layout.size.height)),
-                            )
+                        val gap = 6.dp.toPx()
+                        fun labelTop(y: Float, layout: TextLayoutResult) = (y - layout.size.height / 2f).coerceIn(0f, size.height - layout.size.height)
+                        for ((y, layout) in leftLabels) {
+                            drawText(layout, topLeft = Offset(plotLeft - layout.size.width - gap, labelTop(y, layout)))
                         }
-                        clipRect(left, 0f, right, size.height) {
+                        for ((y, layout) in rightLabels) {
+                            val x = (plotRight + gap).coerceAtMost(size.width - layout.size.width)
+                            drawText(layout, topLeft = Offset(x, labelTop(y, layout)))
+                        }
+                        clipRect(plotLeft, 0f, plotRight, size.height) {
                             for ((line, points, color) in geometries) drawLine(line, points, color, bottom, density.density)
                         }
                         noDataLayout?.let {
-                            drawText(it, topLeft = Offset(left + (width - it.size.width) / 2, (top + bottom - it.size.height) / 2))
+                            drawText(it, topLeft = Offset(plotLeft + (width - it.size.width) / 2, (top + bottom - it.size.height) / 2))
                         }
                     }
                 },
@@ -359,14 +428,14 @@ private fun ChartPanel(
 }
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLine(
-    line: de.kail3.fhem.app.core.model.PlotLine,
+    line: PlotLine,
     points: PixelPoints,
     color: Color,
     bottom: Float,
     density: Float,
 ) {
     if (points.size == 0) return
-    val strokeWidth = ((line.width ?: DEFAULT_LW) * LW_SCALE).coerceIn(1f, 6f) * density
+    val strokeWidth = line.strokeWidthDp() * density
     when (line.type) {
         LineType.Points -> drawPoints(pointOffsets(points), PointMode.Points, color, strokeWidth = 5f * density, cap = StrokeCap.Round)
         LineType.Needles -> for (i in 0 until points.size) {
@@ -394,7 +463,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLine(
                     width = strokeWidth,
                     cap = StrokeCap.Round,
                     join = StrokeJoin.Round,
-                    pathEffect = if (line.style == LineStyle.Dotted) PathEffect.dashPathEffect(floatArrayOf(2f * density, 4f * density)) else null,
+                    pathEffect = if (line.style == LineStyle.Dotted) dotPattern(density) else null,
                 ),
             )
         }
@@ -497,6 +566,16 @@ fun formatValue(value: Double, axis: PlotAxis? = null): String {
     return format.format(value)
 }
 
+/** Stroke width of the line in dp: FHEM's `lw`, scaled for phone screens. */
+internal fun PlotLine.strokeWidthDp(): Float = ((width ?: DEFAULT_LW) * LW_SCALE).coerceIn(1f, 6f)
+
+/** The dash pattern of dotted lines (`l0dot` …), [density] in pixels per dp. */
+internal fun dotPattern(density: Float): PathEffect = PathEffect.dashPathEffect(floatArrayOf(2f * density, 4f * density))
+
 private const val DEFAULT_LW = 1.33f
 private const val LW_SCALE = 1.5f
-private const val FILL_ALPHA = 0.12f
+internal const val FILL_ALPHA = 0.12f
+private const val FIRST_AXIS = "y1"
+private const val SECOND_AXIS = "y2"
+private val AXIS_GUTTER = 48.dp
+private val END_PADDING = 12.dp

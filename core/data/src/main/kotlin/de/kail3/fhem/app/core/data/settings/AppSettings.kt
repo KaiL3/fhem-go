@@ -18,9 +18,17 @@ interface AppSettings {
     /** Colours from the wallpaper (Dynamic Color) instead of the app's own scheme. */
     val dynamicColor: StateFlow<Boolean>
 
+    /**
+     * Draw each y axis of a plot in a panel of its own instead of one chart
+     * with the second axis on the right (docs/06-charts.md, 6.5).
+     */
+    val chartAxisPanels: StateFlow<Boolean>
+
     fun setShowHiddenDevices(show: Boolean)
 
     fun setDynamicColor(enabled: Boolean)
+
+    fun setChartAxisPanels(enabled: Boolean)
 }
 
 /** Kept in plain preferences: nothing secret, and part of the backup. */
@@ -32,9 +40,11 @@ class PreferencesAppSettings @Inject constructor(
     private val preferences = context.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE)
     private val hidden = MutableStateFlow(preferences.getBoolean(KEY_SHOW_HIDDEN, false))
     private val dynamic = MutableStateFlow(preferences.getBoolean(KEY_DYNAMIC_COLOR, true))
+    private val axisPanels = MutableStateFlow(preferences.getBoolean(KEY_CHART_AXIS_PANELS, false))
 
     override val showHiddenDevices: StateFlow<Boolean> = hidden.asStateFlow()
     override val dynamicColor: StateFlow<Boolean> = dynamic.asStateFlow()
+    override val chartAxisPanels: StateFlow<Boolean> = axisPanels.asStateFlow()
 
     override fun setShowHiddenDevices(show: Boolean) {
         hidden.value = show
@@ -46,10 +56,16 @@ class PreferencesAppSettings @Inject constructor(
         preferences.edit { putBoolean(KEY_DYNAMIC_COLOR, enabled) }
     }
 
+    override fun setChartAxisPanels(enabled: Boolean) {
+        axisPanels.value = enabled
+        preferences.edit { putBoolean(KEY_CHART_AXIS_PANELS, enabled) }
+    }
+
     companion object {
         /** Also referenced by the backup rules in the app module. */
         const val FILE_NAME = "settings"
         private const val KEY_SHOW_HIDDEN = "show_hidden_devices"
         private const val KEY_DYNAMIC_COLOR = "dynamic_color"
+        private const val KEY_CHART_AXIS_PANELS = "chart_axis_panels"
     }
 }

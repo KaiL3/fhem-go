@@ -155,15 +155,19 @@ value.*
   <img src="images/chart-dark.png" width="260" alt="Chart, dark">
 </p>
 
-- **One panel per y axis** of the `.gplot` definition (here temperature and
-  humidity), all with the same time axis. There are deliberately no two
-  scales in one chart: they invite wrong comparisons ("the curves cross")
-  although the scales have nothing to do with each other.
+- **Two y axes as in FHEM:** `y1` on the left, `y2` on the right of one
+  chart. The option "Chart axes in separate panels" instead draws **one panel
+  per y axis** (as in the mockup: temperature and humidity), all with the
+  same time axis. Two scales in one chart invite wrong comparisons ("the
+  curves cross") although the scales have nothing to do with each other;
+  FHEM users know the shared chart, so it is the default.
 - The **crosshair** moves in sync in all panels. The values at the crosshair
-  are shown on the right of each panel's header, the time as a marker on the
-  time axis. This way the finger hides nothing.
+  are shown in the header above the chart, on the side of the axis they
+  belong to, the time as a marker on the time axis. This way the finger hides
+  nothing.
 - Legend as chips (tappable); below, min, max, average and last value as a
-  table.
+  table. Legend and table show a short sample of each line (colour, dotted,
+  width), so that `l0` and `l0dot` stay apart.
 
 Details in [Charts](06-charts.md). In landscape, full screen with all tools.
 
@@ -184,7 +188,8 @@ Details in [Charts](06-charts.md). In landscape, full screen with all tools.
 - **Appearance:** colour source (system/instance colour), light/dark/system,
   pure black, tile or list view, show/hide the "System" section, show
   hidden devices (room `hidden`). Version 0.1.0 offers "Show hidden
-  devices" and "Colours from the wallpaper" (off: the app's teal scheme).
+  devices", "Colours from the wallpaper" (off: the app's teal scheme) and
+  "Chart axes in separate panels" (off: second axis on the right).
 - **Control:** default send behaviour for sliders (on release / live),
   haptics on/off.
 - **Security:** app lock, lock timeout, prevent screenshots, trust user CAs.

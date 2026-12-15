@@ -419,7 +419,7 @@ unambiguous answers and status codes.
 
 **ADR-2: Own chart renderer instead of a library.**
 Needed are gnuplot-like presentations (`steps`, `fsteps`, `histeps`, areas,
-stacked panels for two y axes with a synchronised crosshair), large amounts of
+two y axes in one chart or as stacked panels with a synchronised crosshair), large amounts of
 data with reduction, scrubbing and zoom with FHEM time ranges. Libraries such
 as Vico cover this only partly and would have to be adapted. A Canvas renderer
 stays manageable and fits the design system exactly. Vico remains a fallback

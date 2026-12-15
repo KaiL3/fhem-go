@@ -35,6 +35,7 @@ fun SettingsScreen(
     val version = remember(context) { versionOf(context) }
     val showHidden by viewModel.showHiddenDevices.collectAsStateWithLifecycle()
     val dynamicColor by viewModel.dynamicColor.collectAsStateWithLifecycle()
+    val axisPanels by viewModel.chartAxisPanels.collectAsStateWithLifecycle()
     Column(
         modifier
             .fillMaxSize()
@@ -61,6 +62,12 @@ fun SettingsScreen(
             description = stringResource(R.string.feature_settings_dynamic_color_description),
             checked = dynamicColor,
             onCheckedChange = viewModel::setDynamicColor,
+        )
+        SwitchItem(
+            title = stringResource(R.string.feature_settings_axis_panels),
+            description = stringResource(R.string.feature_settings_axis_panels_description),
+            checked = axisPanels,
+            onCheckedChange = viewModel::setChartAxisPanels,
         )
 
         SectionHeader(stringResource(R.string.feature_settings_about))

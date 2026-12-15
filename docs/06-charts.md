@@ -14,8 +14,10 @@ colours. The user does not have to create anything new.
   <img src="images/chart-dark.png" width="260" alt="Chart, dark">
 </p>
 
-*Mockup: `temp4hum4.gplot` with two y axes is shown as two stacked panels
-with a shared time axis; crosshair at 19:40.*
+*Mockup: `temp4hum4.gplot` with two y axes, drawn with the option "Chart
+axes in separate panels" as two stacked panels with a shared time axis;
+crosshair at 19:40. By default the second axis is on the right of one chart,
+as in FHEM.*
 
 ```mermaid
 flowchart LR
@@ -98,17 +100,17 @@ plot \
 3. **Plot statement:** from the line starting with `plot` to the end; lines
    separated by `,` (continuations with `\`). The n-th line belongs to the
    n-th data source spec.
-4. **Per line**, the parser reads: `axes x1y1|x1y2` (determines the panel,
+4. **Per line**, the parser reads: `axes x1y1|x1y2` (determines the axis,
    see 6.5), `title '…'`, `ls <class>`, `lw <width>`, `with <type>`.
 5. **Global settings:**
 
 | Statement | Use |
 |-----------|-----|
 | `set title '…'` | Chart title; `<L1>`… from the attribute `label` (separated by `::`) |
-| `set ylabel` / `set y2label` | Title of the respective panel; the unit is extracted for the value display ("Temperature in C" → °C, if recognisable) |
-| `set yrange [min:max]` / `set y2range` | Fixed limits of the respective panel, an empty side = automatic |
-| `set ytics` / `set y2tics` | Show the panel's scale; lists such as `("off" 0, "on" 1)` become text labels |
-| `set grid …` | Grid lines in the named panels |
+| `set ylabel` / `set y2label` | Title of the respective axis; the unit is extracted for the value display ("Temperature in C" → °C, if recognisable) |
+| `set yrange [min:max]` / `set y2range` | Fixed limits of the respective axis, an empty side = automatic |
+| `set ytics` / `set y2tics` | Show the axis's scale; lists such as `("off" 0, "on" 1)` become text labels |
+| `set grid …` | Grid lines of the named axes; in a chart with two axes only those of the first axis that asks for them, because the two scales do not line up |
 | `set terminal`, `set output`, `set xdata`, `set timefmt`, `set readonly` | ignored |
 
 ### Title and label
@@ -243,7 +245,10 @@ stepped separately for each mode:
 - The assignment follows the line, not its position: if a line is hidden, the
   others keep their colour.
 - Colour is never the only feature: legend with names, values in the text
-  colour. Some light tones (e.g. yellow, aqua) do not reach full contrast
+  colour. Legend, table and crosshair values show a short sample of the line
+  instead of a colour dot: dotted, thick, filled, points or bars as drawn.
+  FHEM files often give two lines the same colour (`l0` and `l0dot`); the
+  sample keeps them apart. Some light tones (e.g. yellow, aqua) do not reach full contrast
   against the area in light mode; legend, value display and table view cover
   this.
 - The colours of the FHEM classes (`l0` = red in `svg_style.css`) are
@@ -254,13 +259,23 @@ stepped separately for each mode:
 
 - X axis: time with an adaptive grid (hour → 10 min, day → 3 h, week →
   weekdays, month → days, year → months); dates in the device language.
-- **No second y axis.** If the definition uses `x1y1` and `x1y2`, **two
-  stacked panels** are created – one per axis, each with its own title and
-  unit, but with the same time axis and a shared crosshair. Two scales in one
-  picture suggest relationships (crossings, distances) that only result from
-  the choice of scales.
-- Lines on the same axis share a panel; height per panel at least 120 dp, in
-  landscape divided by their number.
+- **Two y axes as in FHEM (default):** if the definition uses `x1y1` and
+  `x1y2`, `y1` is drawn on the left and `y2` on the right of one chart. Each
+  axis keeps its title and its crosshair values on its own side of the
+  header. A definition with only one axis (also only `y2`) has its scale on
+  the left.
+- **Option "Chart axes in separate panels"** (settings, display): **one
+  stacked panel per axis**, each with its own title and unit, but with the
+  same time axis and a shared crosshair. Two scales in one picture suggest
+  relationships (crossings, distances) that only result from the choice of
+  scales: with `yrange [-10:30]` on the left and `y2range [10:60]` on the
+  right, an outside temperature of 8 °C is drawn at the height of 32.5 °C.
+  The option avoids this; it is off by default because FHEM users know the
+  shared chart.
+- Further axes (`y3` …) always get a panel of their own.
+- Height per panel at least 120 dp, in landscape divided by their number.
+- The right gutter depends on the definition, not on the visible lines:
+  hiding all lines of one axis does not move the time axis.
 - Automatic "nice" division (1-2-5 grid) unless a `yrange` is set.
 - Grid lines as hairlines (1 px, `outlineVariant` with 30 % opacity); axis
   labels in the text colour, never in a line colour.
@@ -279,7 +294,7 @@ stepped separately for each mode:
 
 | Gesture | Effect |
 |---------|--------|
-| One-finger drag (horizontal) | Crosshair: vertical line through all panels; the values are shown on the right of each panel's header, the time as a marker on the time axis (nothing lies under the finger); light tick when snapping to data points |
+| One-finger drag (horizontal) | Crosshair: vertical line through all panels; the values are shown in the header above the chart, on the side of their axis, the time as a marker on the time axis (nothing lies under the finger); light tick when snapping to data points |
 | Two fingers (pinch) | Zoom on the time axis (within the loaded data) |
 | Two-finger drag | Pan within the zoomed range |
 | Double tap | Reset zoom |
