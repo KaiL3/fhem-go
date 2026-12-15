@@ -1,0 +1,42 @@
+# Submits the resolved Gradle dependencies to GitHub's dependency graph after
+# every push to develop and main. GitHub raises security alerts for the
+# default branch (develop), which Renovate turns into pull requests
+# (docs/03-architecture.md, 3.14).
+name: Dependency graph
+
+on:
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  submit:
+    name: Submit Gradle dependencies
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      # Required by the dependency submission API.
+      contents: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Submit dependency graph
+        uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic

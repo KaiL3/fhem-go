@@ -1,0 +1,45 @@
+// Renovate keeps libraries, Gradle plugins, the Gradle wrapper, GitHub
+// Actions and runner images up to date (docs/03-architecture.md, 3.14).
+// It only opens pull requests: nothing is merged automatically, every update
+// is reviewed, and the CI build checks it (FreeDependencyGuard rejects
+// non-free libraries that an update might bring in).
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    // config:recommended plus pinning GitHub Actions to commit SHAs and
+    // migrating this file when Renovate's options change.
+    'config:best-practices',
+  ],
+  // Development happens on develop; main only receives develop for a
+  // release (AGENTS.md), so Renovate never touches main.
+  baseBranchPatterns: ['develop'],
+  timezone: 'Europe/Berlin',
+  schedule: ['before 6am on monday'],
+  labels: ['dependencies'],
+  // Commit subjects in the style of the repository: "Update dependency …".
+  semanticCommits: 'disabled',
+  // Security fixes do not wait for the weekly schedule.
+  vulnerabilityAlerts: {
+    labels: ['security'],
+    schedule: ['at any time'],
+  },
+  osvVulnerabilityAlerts: true,
+  packageRules: [
+    {
+      description: 'Kotlin, its compiler plugins and KSP have to fit together',
+      groupName: 'Kotlin and KSP',
+      matchPackageNames: ['/^org\\.jetbrains\\.kotlin[.:]/', '/^com\\.google\\.devtools\\.ksp[.:]/'],
+    },
+    {
+      description: 'AndroidX libraries in one pull request',
+      groupName: 'AndroidX',
+      matchPackageNames: ['/^androidx\\./'],
+    },
+    {
+      description: 'Minor and patch updates of GitHub Actions and runner images in one pull request',
+      groupName: 'GitHub Actions',
+      matchManagers: ['github-actions'],
+      matchUpdateTypes: ['minor', 'patch', 'digest', 'pinDigest'],
+    },
+  ],
+}

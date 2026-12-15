@@ -9,7 +9,7 @@ commitment.
 
 | Package | Contents | Size |
 |---------|----------|------|
-| Project setup | Gradle modules as in the [architecture](03-architecture.md#33-module-structure), version catalog, convention plugins, Detekt/ktlint, CI. **Skeleton created** ([project README](../README.md)), Gradle wrapper generated, first build with unit tests successful; open: Detekt/ktlint, CI | M |
+| Project setup | Gradle modules as in the [architecture](03-architecture.md#33-module-structure), version catalog, convention plugins, Detekt/ktlint, CI. **Skeleton created** ([project README](../README.md)), Gradle wrapper generated, first build with unit tests successful; CI with GitHub Actions and Renovate set up ([architecture 3.14](03-architecture.md#314-build-and-ci)); open: Detekt/ktlint | M |
 | Test data | Save `jsonlist2` responses, event recordings and log data as fixtures. **Done for `jsonlist2` and events:** recorded read-only from a real installation and anonymised (`core/testing`, see its fixture README); open: log data and `.gplot` files for the charts | S |
 | `core:fhem` parsers | `JsonList2Parser`, `EventLineParser`, `WidgetSpecParser`, `CommandBuilder` with unit tests. **Done**, tested against the recorded fixtures | M |
 | `FakeFhemServer` | MockWebServer-based FHEM simulator (HTTP, CSRF, WebSocket) for tests and demo mode. **Done for the tests** (`core/testing`: Basic Auth, redirect, CSRF in header or page, `jsonlist2` from the fixture, WebSocket and long poll); open: demo mode | M |

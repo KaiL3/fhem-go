@@ -212,4 +212,6 @@ The app shows a copyable recommendation in the setup wizard
 - [ ] No exported activities/services/providers except the launcher and the
       intended shortcuts/widgets.
 - [ ] `;` in text input is escaped (unit test in the `CommandBuilder`).
-- [ ] Dependencies without known vulnerabilities (dependency check in CI).
+- [ ] Dependencies without known vulnerabilities: no open security alerts of
+      the dependency graph and no open Renovate security pull requests
+      ([architecture 3.14](03-architecture.md#314-build-and-ci)).

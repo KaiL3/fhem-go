@@ -444,13 +444,39 @@ locally by the app, per instance.
 
 - Gradle Kotlin DSL, version catalog (`gradle/libs.versions.toml`),
   convention plugins in `build-logic`.
-- GitHub Actions: build, unit and screenshot tests, Lint/Detekt, integration
-  test against FHEM from `fhem-mirror` (Linux runner with Perl).
+- **Branches:** all development happens on `develop`, the default branch;
+  `main` holds the released state and only receives `develop` through a pull
+  request with a merge commit, tagged per release
+  ([README](../README.md#branches)).
+- **GitHub Actions** (`.github/workflows/`), on the runner image
+  `ubuntu-26.04`, which already contains the Android platform and build
+  tools:
+  - `ci.yml` – for every push to `develop` and `main` and every pull request:
+    unit tests, Android Lint, debug and release build (R8, unsigned), the
+    same Gradle command as locally. Test and lint reports and the APKs are
+    kept as artifacts for 14 days. A second job checks all links between the
+    Markdown files and their anchors (lychee, offline). For pull requests
+    into `main`, a third job fails unless they come from `develop` of the
+    repository.
+  - `dependency-graph.yml` – after every push to `develop` and `main`:
+    submits the resolved Gradle dependencies to GitHub's dependency graph;
+    GitHub raises security alerts for the default branch.
+  - Actions are pinned to commit SHAs with the version as a comment, the
+    workflows only get the permissions they need (`contents: read`, `write`
+    only for the dependency submission), and `setup-gradle` validates the
+    wrapper and uses its open-source (MIT) cache provider.
+- **Renovate** (`.github/renovate.json5`): works on `develop` only
+  (`baseBranchPatterns`); weekly pull requests (Monday morning) for libraries, Gradle plugins, the Gradle wrapper, GitHub Actions
+  and runner images; security fixes at any time. Kotlin with KSP, AndroidX and
+  the minor updates of GitHub Actions come as one pull request each. Nothing
+  is merged automatically. Renovate runs as the GitHub app *Mend Renovate*,
+  which has to be installed for the repository.
+- Planned: screenshot tests, Detekt/ktlint, integration test against FHEM from
+  `fhem-mirror` (Linux runner with Perl).
 - R8 in release builds, reproducible builds (a prerequisite for F-Droid).
 - F-Droid: no dependency metadata in the APK (`dependenciesInfo`), checksum of
   the Gradle distribution in the wrapper, store texts under
   `fastlane/metadata/android/` (English and German).
-- Automated dependency updates (Renovate or Dependabot).
 
 ## 3.15 State of the implementation (version 0.1.0)
 
@@ -468,4 +494,4 @@ layers around it.
 | `plot_definition_cache` in Room | In-memory cache for 10 minutes per instance | Room table with the live updates of charts (CHT-06) |
 | LTTB for chart data | M4 per pixel column (see [Charts 6.5](06-charts.md#65-rendering)) | Exact peaks and steps, cheap enough for every frame |
 
-Still open from phase 0: Detekt/ktlint, CI and screenshot tests.
+Still open from phase 0: Detekt/ktlint and screenshot tests.

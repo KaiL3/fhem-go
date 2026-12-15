@@ -50,10 +50,12 @@ These rules apply to every change, however small.
 7. **No secrets.** Never commit, print or copy `keystore.properties`, key
    stores (`*.jks`, `*.keystore`) or `local.properties`. All are in
    `.gitignore`; keep it that way.
-8. **Git.** Ask the maintainer before every commit and commit only after an
-   explicit yes. Never push, force-push, rewrite published history or change
-   the author; the git settings of the machine stay in effect. One logical
-   change per commit.
+8. **Git.** Work on the branch `develop`; never commit to `main`. `main`
+   only receives `develop` through a pull request when the maintainer makes
+   a release ([branches](README.md#branches)). Ask the maintainer before
+   every commit and commit only after an explicit yes. Never push,
+   force-push, rewrite published history or change the author; the git
+   settings of the machine stay in effect. One logical change per commit.
 9. **Install nothing.** Do not install SDK packages, tools or runtimes
    without the maintainer's approval. Build with
    `-Pandroid.builder.sdkDownload=false`, so that the Android Gradle Plugin
@@ -121,6 +123,17 @@ Studio. On Windows use `gradlew.bat` or run `./gradlew` from Git Bash.
   a migration; `cache.db` is rebuilt from FHEM and may be dropped.
 - **Devices:** there is no automated UI or screenshot test yet. Say so when
   you hand over a UI change that was not tried on an emulator or device.
+- **CI:** GitHub Actions run the same Gradle command for every push and pull
+  request, plus an offline check of all links and anchors in the Markdown
+  files ([architecture 3.14](docs/03-architecture.md#314-build-and-ci)).
+  When you change a workflow, pin every action to a commit SHA with the
+  version as a comment (`uses: owner/action@<sha> # v1.2.3`), use an explicit
+  runner label such as `ubuntu-26.04` instead of `ubuntu-latest`, and grant
+  only the permissions the job needs. Renovate updates these pins.
+- **Renovate pull requests** change only the version files. Before one is
+  merged, the CI must pass; if it changes a version listed in the
+  [README versions table](README.md#versions), update the table in the same
+  pull request.
 
 ## Conventions
 
@@ -158,6 +171,7 @@ are the fallback.
 | screens, tiles, controls, colours, settings | [05 UI/UX design](docs/05-ui-ux.md) |
 | charts | [06 Charts](docs/06-charts.md) |
 | toolchain, SDK levels, library versions | [08 Development setup](docs/08-development-setup.md) and the [README versions table](README.md#versions) |
+| CI workflows, Renovate, branches | [architecture 3.14](docs/03-architecture.md#314-build-and-ci) and the README ([branches](README.md#branches), [continuous integration](README.md#continuous-integration)) |
 | something a user notices, in a release | `fastlane/metadata/android/{en-US,de-DE}/changelogs/<versionCode>.txt` |
 | how a mockup screen should look | the mockup in `docs/mockups/` and its image; if you do not regenerate the image, say in the caption what differs |
 | these rules or the workflow | this file |
@@ -174,6 +188,8 @@ are the fallback.
 
 ## Release
 
+- A release is prepared on `develop`, then `develop` is merged into `main`
+  through a pull request (merge commit) and tagged there (`v0.1.0` …).
 - `versionCode` and `versionName` are set in `app/build.gradle.kts`. A new
   release needs a new `versionCode` and changelogs for it in both store
   languages.

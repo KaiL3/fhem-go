@@ -63,6 +63,45 @@ Without the file the APK stays unsigned, which is what F-Droid builds. Keep
 the key store and its password outside the repository and back them up: an
 installed release can only be updated with an APK signed by the same key.
 
+## Branches
+
+| Branch | Purpose |
+|--------|---------|
+| `develop` | All development: features, fixes, documentation and Renovate's updates. Default branch on GitHub; pull requests go here. |
+| `main` | The released state only. It receives `develop` through a pull request when a release is made; the release is tagged on `main` (`v0.1.0` …). |
+
+Nobody commits to `main` directly. A CI check rejects pull requests into
+`main` that do not come from `develop` of this repository. Merge them with a
+**merge commit**, never squash or rebase: otherwise `main` and `develop`
+drift apart and the next release pull request shows old commits again.
+
+## Continuous integration
+
+GitHub Actions build every push to `develop` and `main` and every pull
+request: unit tests, lint, debug and release build, plus a check of the links
+in the documentation. Renovate opens weekly pull requests against `develop`
+for new versions of libraries, plugins, the Gradle wrapper, actions and runner
+images. Details in
+[architecture 3.14](docs/03-architecture.md#314-build-and-ci).
+
+Setting up the repository on GitHub:
+
+1. Push `main` and `develop`, then make `develop` the default branch
+   (*Settings → General → Default branch*): pull requests target it, and
+   Renovate reads its configuration there.
+2. Install the GitHub app [Mend Renovate](https://github.com/apps/renovate)
+   for the repository; it reads `.github/renovate.json5` and only works on
+   `develop`.
+3. In the repository's security settings (*Settings*, section *Security*),
+   switch on the dependency graph and Dependabot alerts (public repositories
+   have the graph already). Dependabot version updates stay off, Renovate
+   does them.
+4. Protect the branches with rulesets (*Settings → Rules → Rulesets*):
+   - `main`: pull request required, merge method *merge commit* only,
+     required status checks `Branch policy`, `Build, test, lint` and
+     `Documentation links`, no force push, no deletion.
+   - `develop`: no force push, no deletion.
+
 ## Modules
 
 Package and `applicationId`: `de.kail3.fhem.app` (debug build:
@@ -93,8 +132,9 @@ Android dependency.
 ## Versions
 
 All versions are kept in one place in
-[gradle/libs.versions.toml](gradle/libs.versions.toml). As of December 2026,
-matched to each other:
+[gradle/libs.versions.toml](gradle/libs.versions.toml); Renovate proposes
+updates. When a merged update changes a version in this table, update the
+table as well. As of December 2026, matched to each other:
 
 | Component | Version |
 |-----------|---------|
