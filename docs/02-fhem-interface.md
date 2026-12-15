@@ -270,6 +270,35 @@ Splitting rules:
   `"`. A raw line break therefore always separates two event lines.
 - Unknown patterns are logged and ignored.
 
+**One notification, one message:** `FW_Notify` writes all lines of one FHEM
+notification with a single `FW_addToWritebuffer` call, i.e. in one WebSocket
+message (or one write of the long poll). `FhemEventStream` therefore delivers
+the lines as a batch (`StreamUpdate.Events`) and reports with
+`StreamUpdate.Opened` the moment FHEMWEB has registered the stream; the
+`SyncEngine` fetches the snapshot only after that.
+
+**Attribute changes borrow `global`'s state:** for the `global` events `ATTR`
+and `MODIFIED`, `FW_Notify` redirects the lines to the affected device, but
+sends the state line with the `STATE` of `global`, which is the text
+`no definition`:
+
+```
+["Light_LR","no definition","<html of global>"]
+["Light_LR-a-room","LivingRoom","LivingRoom"]
+["Light_LR-a-room-ts","2026-12-14 15:30:12","2026-12-14 15:30:12"]
+```
+
+`MODIFIED` arrives as `["Light_LR-MODIFIED","Light_LR","Light_LR"]`, where the
+value repeats the device name. The app handles this as follows:
+
+- `<dev>-a-<attr>-ts` is dropped: it is the time of the attribute change, not
+  of a reading.
+- `<dev>-MODIFIED` with the device name as value becomes a `GlobalEvent`
+  `MODIFIED` (a reading called `MODIFIED` with another value stays a reading).
+- Within one batch, the state line of a device that also has an attribute
+  line or a `MODIFIED` is ignored; the device is reloaded with
+  `jsonlist2 <dev>` instead.
+
 **Important – the device list is fixed:** FHEMWEB determines the watched
 devices only once when the connection is opened (`FW_initInform` stores the
 result of `devspec2array(filter)`; `FW_Notify` discards events of other

@@ -27,6 +27,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.concurrent.thread
 
 /**
  * An HTTP server that answers like FHEMWEB (`FHEM/01_FHEMWEB.pm`), for tests
@@ -103,6 +104,13 @@ class FakeFhemServer(
     @Volatile
     var commandHandler: (String) -> String = { "" }
 
+    /**
+     * Called with every accepted command, `jsonlist2` included, before it is
+     * answered; lets a test change state while FHEM "executes" a command.
+     */
+    @Volatile
+    var onCommand: (String) -> Unit = {}
+
     /** Every command received with a valid token, in order. */
     val commands: List<String> get() = recordedCommands.toList()
 
@@ -132,7 +140,10 @@ class FakeFhemServer(
         closeEventStreams()
     }
 
-    /** Sends event lines (`["key","value","html"]`) to every open stream. */
+    /**
+     * Sends the event lines (`["key","value","html"]`) of one FHEM notification
+     * to every open stream, in one WebSocket message or one write, as FW_Notify does.
+     */
     fun pushEvents(vararg lines: String) {
         streams.forEach { it.send(lines.toList()) }
     }
@@ -183,6 +194,7 @@ class FakeFhemServer(
                     .build()
             }
             recordedCommands += command
+            onCommand(command)
             return response(200)
                 .setHeader("Content-Type", "text/plain; charset=UTF-8")
                 .body(answer(command))
@@ -222,6 +234,15 @@ class FakeFhemServer(
                         override fun handle(socket: Socket) {
                             val stream = LongPollEventStream()
                             streams += stream
+                            // The client sends nothing after its request: end of input means it left.
+                            thread(isDaemon = true, name = "FakeFhemServer long-poll watcher") {
+                                try {
+                                    socket.source.buffer().exhausted()
+                                } catch (e: IOException) {
+                                    // Closed from this side.
+                                }
+                                stream.close()
+                            }
                             try {
                                 socket.sink.buffer().use { sink -> stream.pump(sink) }
                             } catch (e: IOException) {
@@ -263,7 +284,7 @@ class FakeFhemServer(
         fun close()
     }
 
-    /** FHEMWEB sends the initial block as one frame and every later event as its own frame. */
+    /** FHEMWEB sends the initial block as one frame and every later notification as its own frame. */
     private inner class WebSocketEventStream : WebSocketListener(), EventStream {
         @Volatile
         private var socket: WebSocket? = null
@@ -290,7 +311,7 @@ class FakeFhemServer(
         }
 
         override fun send(lines: List<String>) {
-            lines.forEach { socket?.send("$it\n") }
+            if (lines.isNotEmpty()) socket?.send(lines.joinToString("") { "$it\n" })
         }
 
         override fun close() {
@@ -323,6 +344,7 @@ class FakeFhemServer(
         }
 
         override fun close() {
+            streams -= this
             ended = true
         }
     }

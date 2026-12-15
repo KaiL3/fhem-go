@@ -45,7 +45,8 @@ class FhemEventStreamTest {
         server.initialEventLines = listOf(LIGHT_ON)
 
         stream().events(filter = "room=LivingRoom", since = 1_797_285_000).test {
-            assertEquals(lightOn, awaitItem())
+            assertEquals(StreamUpdate.Opened, awaitItem())
+            assertEquals(batch(lightOn), awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
 
@@ -61,11 +62,9 @@ class FhemEventStreamTest {
     }
 
     @Test
-    fun `leaves since out unless it is given`() = runTest {
-        server.initialEventLines = listOf(LIGHT_ON)
-
+    fun `reports the opened stream even without initial lines`() = runTest {
         stream().events().test {
-            awaitItem()
+            assertEquals(StreamUpdate.Opened, awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
 
@@ -73,26 +72,34 @@ class FhemEventStreamTest {
     }
 
     @Test
-    fun `splits the initial block and delivers later events`() = runTest {
+    fun `delivers the initial block and every notification as one batch`() = runTest {
         server.initialEventLines = listOf(LIGHT_ON, LIGHT_STATE, LIGHT_STATE_TS)
 
         stream().events().test {
-            assertEquals(lightOn, awaitItem())
-            assertEquals(FhemEvent.ReadingChanged("Light_LR", "state", "on"), awaitItem())
-            assertEquals(FhemEvent.ReadingTimestamp("Light_LR", "state", "2026-12-14 15:30:12"), awaitItem())
+            assertEquals(StreamUpdate.Opened, awaitItem())
+            assertEquals(
+                batch(
+                    lightOn,
+                    FhemEvent.ReadingChanged("Light_LR", "state", "on"),
+                    FhemEvent.ReadingTimestamp("Light_LR", "state", "2026-12-14 15:30:12"),
+                ),
+                awaitItem(),
+            )
 
             server.pushEvents(TEMPERATURE)
-            assertEquals(temperature, awaitItem())
+            assertEquals(batch(temperature), awaitItem())
+
+            server.pushEvents(*ATTRIBUTE_NOTIFICATION)
+            assertEquals(batch(*attributeNotification), awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
     }
 
     @Test
     fun `fails with EventStreamClosedException when FHEMWEB closes the WebSocket`() = runTest {
-        server.initialEventLines = listOf(LIGHT_ON)
-
         stream().events().test {
-            awaitItem()
+            assertEquals(StreamUpdate.Opened, awaitItem())
+            assertTrue(eventually { server.openEventStreams == 1 })
             server.restart()
             assertInstanceOf(EventStreamClosedException::class.java, awaitError())
         }
@@ -100,11 +107,9 @@ class FhemEventStreamTest {
 
     @Test
     fun `closes the WebSocket when the collector stops`() = runTest {
-        server.initialEventLines = listOf(LIGHT_ON)
-
         stream().events().test {
-            awaitItem()
-            assertEquals(1, server.openEventStreams)
+            assertEquals(StreamUpdate.Opened, awaitItem())
+            assertTrue(eventually { server.openEventStreams == 1 })
             cancelAndIgnoreRemainingEvents()
         }
 
@@ -118,13 +123,15 @@ class FhemEventStreamTest {
         val stream = stream()
 
         stream.events().test {
-            assertEquals(lightOn, awaitItem())
-            server.pushEvents(TEMPERATURE)
-            assertEquals(temperature, awaitItem())
+            assertEquals(StreamUpdate.Opened, awaitItem())
+            assertEquals(batch(lightOn), awaitItem())
+            server.pushEvents(*ATTRIBUTE_NOTIFICATION)
+            assertEquals(batch(*attributeNotification), awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
         stream.events().test {
-            assertEquals(lightOn, awaitItem())
+            assertEquals(StreamUpdate.Opened, awaitItem())
+            assertEquals(batch(lightOn), awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
 
@@ -135,10 +142,10 @@ class FhemEventStreamTest {
     @Test
     fun `fails with EventStreamClosedException when FHEMWEB ends the long poll`() = runTest {
         server.webSocketSupported = false
-        server.initialEventLines = listOf(LIGHT_ON)
 
         stream().events().test {
-            awaitItem()
+            assertEquals(StreamUpdate.Opened, awaitItem())
+            assertTrue(eventually { server.openEventStreams == 1 })
             server.closeEventStreams()
             assertInstanceOf(EventStreamClosedException::class.java, awaitError())
         }
@@ -150,13 +157,14 @@ class FhemEventStreamTest {
         server.initialEventLines = listOf(LIGHT_ON)
 
         stream(rolloverBytes = 200).events().test {
-            assertEquals(lightOn, awaitItem())
+            assertEquals(StreamUpdate.Opened, awaitItem())
+            assertEquals(batch(lightOn), awaitItem())
             server.pushEvents(LONG_EVENT)
-            assertEquals(FhemEvent.ReadingChanged("Display", "text", "x".repeat(200)), awaitItem())
+            assertEquals(batch(FhemEvent.ReadingChanged("Display", "text", "x".repeat(200))), awaitItem())
             // The successor opened before the old request was closed; its initial state arrives again.
-            assertEquals(lightOn, awaitItem())
+            assertEquals(batch(lightOn), awaitItem())
             server.pushEvents(TEMPERATURE)
-            assertEquals(temperature, awaitItem())
+            assertEquals(batch(temperature), awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
 
@@ -172,8 +180,9 @@ class FhemEventStreamTest {
         server.initialEventLines = listOf(LIGHT_ON)
 
         stream(idleTimeout = 300.milliseconds).events().test {
-            assertEquals(lightOn, awaitItem())
-            assertEquals(lightOn, awaitItem())
+            assertEquals(StreamUpdate.Opened, awaitItem())
+            assertEquals(batch(lightOn), awaitItem())
+            assertEquals(batch(lightOn), awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
 
@@ -193,10 +202,9 @@ class FhemEventStreamTest {
     @Test
     fun `authenticates the WebSocket handshake`() = runTest {
         server.login = FakeFhemServer.Login("app", "secret")
-        server.initialEventLines = listOf(LIGHT_ON)
 
         stream(FhemCredentials("app", "secret")).events().test {
-            assertEquals(lightOn, awaitItem())
+            assertEquals(StreamUpdate.Opened, awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
 
@@ -219,6 +227,8 @@ class FhemEventStreamTest {
         return condition()
     }
 
+    private fun batch(vararg events: FhemEvent) = StreamUpdate.Events(events.toList())
+
     private companion object {
         const val NOW_MILLIS = 1_797_285_720_000L
 
@@ -228,7 +238,20 @@ class FhemEventStreamTest {
         const val TEMPERATURE = """["Thermo_LR-measured-temp","21.4","21.4"]"""
         val LONG_EVENT = """["Display-text","${"x".repeat(200)}",""]"""
 
+        /** What FW_Notify writes for `attr Light_LR room Garden`: note the `STATE` of global. */
+        val ATTRIBUTE_NOTIFICATION = arrayOf(
+            """["#FHEMWEB:WEB","$('#saveCheck').css('visibility','visible')",""]""",
+            """["Light_LR","no definition","<div>on</div>"]""",
+            """["Light_LR-a-room","Garden","Garden"]""",
+            """["Light_LR-a-room-ts","2026-12-14 15:31:00","2026-12-14 15:31:00"]""",
+        )
+
         val lightOn = FhemEvent.StateChanged("Light_LR", "on", "<div>on</div>")
         val temperature = FhemEvent.ReadingChanged("Thermo_LR", "measured-temp", "21.4")
+        val attributeNotification = arrayOf(
+            FhemEvent.BrowserScript("WEB"),
+            FhemEvent.StateChanged("Light_LR", "no definition", "<div>on</div>"),
+            FhemEvent.AttributeChanged("Light_LR", "room", "Garden"),
+        )
     }
 }

@@ -1,0 +1,230 @@
+package de.kail3.fhem.app.core.fhem.session
+
+import de.kail3.fhem.app.core.fhem.FhemAuthException
+import de.kail3.fhem.app.core.fhem.FhemCredentials
+import de.kail3.fhem.app.core.fhem.FhemEndpoint
+import de.kail3.fhem.app.core.fhem.FhemRedirectException
+import de.kail3.fhem.app.core.model.ConnectionState
+import de.kail3.fhem.app.core.testing.FakeFhemServer
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import okhttp3.HttpUrl
+import okhttp3.OkHttpClient
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertInstanceOf
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Timeout
+import org.junit.jupiter.api.assertThrows
+import java.io.IOException
+import java.net.ServerSocket
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.concurrent.thread
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+
+@Timeout(30)
+class FhemSessionTest {
+
+    private val server = FakeFhemServer()
+    private val okHttp = OkHttpClient()
+
+    private val timings = SessionTimings(
+        probeTimeout = 2.seconds,
+        staggerDelay = 100.milliseconds,
+        initialBackoff = 50.milliseconds,
+        maxBackoff = 200.milliseconds,
+        jitter = 0.0,
+    )
+
+    @AfterEach
+    fun tearDown() {
+        server.close()
+        okHttp.dispatcher.executorService.shutdown()
+        okHttp.connectionPool.evictAll()
+    }
+
+    private fun session(vararg endpoints: FhemEndpoint = arrayOf(FhemEndpoint(server.baseUrl))) =
+        FhemSession(endpoints.toList(), okHttp, timings)
+
+    /** Runs the session in the background of [block] and stops it, and any helper [block] launched, afterwards. */
+    private fun withRunning(session: FhemSession, block: suspend CoroutineScope.() -> Unit) = runBlocking<Unit> {
+        val job = launch(Dispatchers.Default) { session.run() }
+        try {
+            block()
+        } finally {
+            job.cancelAndJoin()
+            coroutineContext.cancelChildren()
+        }
+    }
+
+    private suspend fun <T> Flow<T>.await(predicate: (T) -> Boolean): T = withTimeout(5.seconds) { first(predicate) }
+
+    /** Records every state, including short-lived ones a later `first` would miss. */
+    private fun CoroutineScope.recordStates(session: FhemSession): List<ConnectionState> {
+        val states = CopyOnWriteArrayList<ConnectionState>()
+        launch(Dispatchers.Unconfined) { session.state.collect { states += it } }
+        return states
+    }
+
+    private suspend fun eventually(condition: () -> Boolean) = withTimeout(5.seconds) {
+        while (!condition()) delay(20.milliseconds)
+    }
+
+    @Test
+    fun `connects, loads all devices and goes live`() {
+        val session = session()
+        withRunning(session) {
+            session.state.await { it == ConnectionState.Live }
+
+            assertEquals(18, session.devices.structure.value.size)
+            assertEquals(server.baseUrl, session.endpoint.value?.baseUrl)
+            assertNull(session.lastError.value)
+            val kinds = server.requests.map {
+                when {
+                    it.isWebSocket -> "stream"
+                    it.method == "POST" -> it.parameters["cmd"]
+                    else -> it.method
+                }
+            }
+            assertEquals(listOf("GET", "stream", "jsonlist2"), kinds)
+        }
+    }
+
+    @Test
+    fun `applies events and sends commands while live`() {
+        val session = session()
+        withRunning(session) {
+            session.state.await { it == ConnectionState.Live }
+
+            server.pushEvents("""["Radio_Volume","42","<div>42</div>"]""")
+            session.devices.device("Radio_Volume")!!.await { it.state == "42" }
+
+            assertNull(session.withConnection { it.setValue("Radio_Volume", "40") })
+            assertEquals("set Radio_Volume 40", server.commands.last())
+        }
+    }
+
+    @Test
+    fun `refuses commands without a connection`() = runBlocking<Unit> {
+        assertThrows<NotConnectedException> { session().withConnection { it.set("Lamp", "on") } }
+        Unit
+    }
+
+    @Test
+    fun `reconnects after the stream drops and keeps the devices`() {
+        val session = session()
+        withRunning(session) {
+            session.state.await { it == ConnectionState.Live }
+            val volume = session.devices.device("Radio_Volume")!!
+            val states = recordStates(session)
+
+            server.restart()
+            eventually { server.commands.count { it == "jsonlist2" } == 2 }
+            session.state.await { it == ConnectionState.Live }
+
+            assertEquals(ConnectionState.Reconnecting, states.first { it != ConnectionState.Live })
+            assertEquals(volume.value, session.devices.device("Radio_Volume")!!.value)
+        }
+    }
+
+    @Test
+    fun `waits after a rejected login until asked to retry`() {
+        server.login = FakeFhemServer.Login("app", "secret")
+        val session = session(FhemEndpoint(server.baseUrl, FhemCredentials("app", "wrong")))
+        withRunning(session) {
+            session.state.await { it == ConnectionState.AuthFailed }
+            assertInstanceOf(FhemAuthException::class.java, session.lastError.value)
+            val attempts = server.requests.size
+            delay(500.milliseconds)
+            assertEquals(attempts, server.requests.size)
+
+            // The administrator removes the login requirement.
+            server.login = null
+            session.reconnectNow()
+            session.state.await { it == ConnectionState.Live }
+            assertNull(session.lastError.value)
+        }
+    }
+
+    @Test
+    fun `is offline and keeps trying while no endpoint answers`() {
+        // Accepts connections and closes them at once, counting the attempts.
+        val attempts = AtomicInteger()
+        ServerSocket(0).use { socket ->
+            thread(isDaemon = true) {
+                while (!socket.isClosed) {
+                    runCatching { socket.accept().close() }.onSuccess { attempts.incrementAndGet() }
+                }
+            }
+            val session = session(FhemEndpoint.parse("http://127.0.0.1:${socket.localPort}/fhem"))
+            withRunning(session) {
+                session.state.await { it == ConnectionState.Offline }
+                assertInstanceOf(IOException::class.java, session.lastError.value)
+                eventually { attempts.get() >= 3 }
+            }
+        }
+    }
+
+    @Test
+    fun `reports a wrong webname as configuration error`() {
+        val session = session(FhemEndpoint(server.baseUrl.resolve("/fhemweb")!!))
+        withRunning(session) {
+            session.state.await { it == ConnectionState.ConfigurationError }
+            assertInstanceOf(FhemRedirectException::class.java, session.lastError.value)
+        }
+    }
+
+    @Test
+    fun `falls back to the next endpoint`() {
+        val session = session(FhemEndpoint(unreachable()), FhemEndpoint(server.baseUrl))
+        withRunning(session) {
+            session.state.await { it == ConnectionState.Live }
+            assertEquals(server.baseUrl, session.endpoint.value?.baseUrl)
+        }
+    }
+
+    @Test
+    fun `replaces a live connection on request`() {
+        val session = session()
+        withRunning(session) {
+            session.state.await { it == ConnectionState.Live }
+
+            session.reconnectNow()
+            eventually { server.requests.count { it.isWebSocket } == 2 }
+            session.state.await { it == ConnectionState.Live }
+
+            assertEquals(2, server.requests.count { it.method == "GET" && !it.isWebSocket })
+        }
+    }
+
+    @Test
+    fun `pauses when stopped`() {
+        val session = session()
+        withRunning(session) {
+            session.state.await { it == ConnectionState.Live }
+        }
+
+        assertEquals(ConnectionState.Paused, session.state.value)
+        assertNull(session.endpoint.value)
+        assertEquals(18, session.devices.structure.value.size)
+    }
+
+    /** An address where nobody listens: connecting fails at once. */
+    private fun unreachable(): HttpUrl {
+        val closed = FakeFhemServer()
+        val url = closed.baseUrl
+        closed.close()
+        return url
+    }
+}

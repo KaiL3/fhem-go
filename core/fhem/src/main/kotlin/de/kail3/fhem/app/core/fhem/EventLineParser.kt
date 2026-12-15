@@ -18,6 +18,7 @@ object EventLineParser {
     private const val ATTRIBUTE_PREFIX = "a-"
     private const val TIMESTAMP_SUFFIX = "-ts"
     private const val BROWSER_SCRIPT_PREFIX = "#FHEMWEB:"
+    private const val MODIFIED = "MODIFIED"
 
     /** Reading names may end in `-ts` themselves; only this value marks a timestamp line. */
     private val timestampPattern = Regex("""^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$""")
@@ -30,7 +31,10 @@ object EventLineParser {
             .mapNotNull { parseLine(it) }
             .toList()
 
-    /** Parses a single line, or returns null if it is not a valid event line. */
+    /**
+     * Parses a single line, or returns null if it is not a valid event line or
+     * carries nothing the app uses (the timestamp of an attribute change).
+     */
     fun parseLine(line: String): FhemEvent? {
         val fields = parseFields(line) ?: return null
         if (fields.size == 1) return FhemEvent.AsyncOutput(fields[0])
@@ -55,15 +59,24 @@ object EventLineParser {
         val rest = key.substring(dash + 1)
         if (rest.isEmpty()) return null
 
+        val isTimestamp = rest.endsWith(TIMESTAMP_SUFFIX) && rest.length > TIMESTAMP_SUFFIX.length &&
+            timestampPattern.matches(value)
+
         return when {
+            // FW_Notify turns `global` ATTR events into `<dev>-a-<attr>` plus a `-ts` line.
+            rest.startsWith(ATTRIBUTE_PREFIX) && isTimestamp -> null
+
             rest.startsWith(ATTRIBUTE_PREFIX) && rest.length > ATTRIBUTE_PREFIX.length ->
                 FhemEvent.AttributeChanged(device, rest.removePrefix(ATTRIBUTE_PREFIX), value)
+
+            // FW_Notify sends `global` MODIFIED events as `<dev>-MODIFIED` with the device as value.
+            rest == MODIFIED && value == device ->
+                FhemEvent.GlobalEvent(type = MODIFIED, argument = device)
 
             device == GLOBAL_DEVICE ->
                 FhemEvent.GlobalEvent(type = rest, argument = value)
 
-            rest.endsWith(TIMESTAMP_SUFFIX) && rest.length > TIMESTAMP_SUFFIX.length &&
-                timestampPattern.matches(value) ->
+            isTimestamp ->
                 FhemEvent.ReadingTimestamp(device, rest.removeSuffix(TIMESTAMP_SUFFIX), value)
 
             else ->

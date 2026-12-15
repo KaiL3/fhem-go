@@ -9,9 +9,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeParseException
 
 /**
  * Parses the response of `jsonlist2` (docs/02-fhem-interface.md, section 2.5).
@@ -22,8 +19,6 @@ import java.time.format.DateTimeParseException
  * take down the room view.
  */
 object JsonList2Parser {
-
-    private val readingTimeFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
 
     /**
      * Parses a complete `jsonlist2` response.
@@ -67,17 +62,8 @@ object JsonList2Parser {
         return buildMap {
             for ((name, value) in readings) {
                 val reading = value as? JsonObject ?: continue
-                put(name, Reading(name, reading.string("Value").orEmpty(), parseTime(reading.string("Time"))))
+                put(name, Reading(name, reading.string("Value").orEmpty(), FhemTime.parse(reading.string("Time"))))
             }
-        }
-    }
-
-    private fun parseTime(text: String?): LocalDateTime? {
-        if (text.isNullOrEmpty()) return null
-        return try {
-            LocalDateTime.parse(text, readingTimeFormat)
-        } catch (e: DateTimeParseException) {
-            null
         }
     }
 

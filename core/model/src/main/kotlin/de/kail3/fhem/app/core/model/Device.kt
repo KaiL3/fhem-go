@@ -36,3 +36,31 @@ data class SetCommand(
     val name: String,
     val widget: WidgetSpec,
 )
+
+/**
+ * The fields of a [Device] that lists, rooms and groups are built from
+ * (docs/03-architecture.md, 3.9). They change only when the device is
+ * defined, deleted or reloaded after an attribute change, never with its state
+ * or readings, so lists do not have to be rebuilt for every event.
+ */
+data class DeviceOutline(
+    val name: String,
+    val type: String,
+    val alias: String?,
+    val rooms: List<String>,
+    val groups: List<String>,
+    val sortBy: String?,
+    val icon: String?,
+    val attributes: Map<String, String>,
+)
+
+fun Device.outline(): DeviceOutline = DeviceOutline(
+    name = name,
+    type = type,
+    alias = alias,
+    rooms = rooms,
+    groups = groups,
+    sortBy = sortBy,
+    icon = icon,
+    attributes = attributes,
+)

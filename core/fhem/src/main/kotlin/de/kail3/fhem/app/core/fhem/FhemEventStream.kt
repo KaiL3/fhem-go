@@ -68,8 +68,13 @@ class FhemEventStream internal constructor(
     @Volatile
     private var webSocketRefused = false
 
+    /** True once FHEMWEB refused the WebSocket and the stream uses long polling instead. */
+    val usesLongPoll: Boolean
+        get() = webSocketRefused
+
     /**
-     * Opens the stream and emits its events until the collector cancels.
+     * Opens the stream: emits [StreamUpdate.Opened] once FHEMWEB has registered
+     * it, then one [StreamUpdate.Events] per message, until the collector cancels.
      *
      * The flow does not reconnect after an error: it fails with an
      * [IOException] (including [EventStreamClosedException] when FHEMWEB ends
@@ -84,7 +89,7 @@ class FhemEventStream internal constructor(
      * @param filter devspec of the watched devices; FHEMWEB evaluates it once when the stream opens.
      * @param since Unix time in seconds; FHEMWEB first sends the `STATE` of every device changed since then.
      */
-    fun events(filter: String = ".*", since: Long? = null): Flow<FhemEvent> {
+    fun events(filter: String = ".*", since: Long? = null): Flow<StreamUpdate> {
         require(filter.isNotBlank() && ';' !in filter) { "Invalid inform filter: '$filter'" }
         return flow {
             if (!webSocketRefused) {
@@ -117,18 +122,21 @@ class FhemEventStream internal constructor(
 
     // ---------------------------------------------------------------- WebSocket
 
-    private fun webSocketEvents(url: HttpUrl): Flow<FhemEvent> = callbackFlow {
+    private fun webSocketEvents(url: HttpUrl): Flow<StreamUpdate> = callbackFlow {
         val listener = object : WebSocketListener() {
             @Volatile
             private var opened = false
 
             override fun onOpen(webSocket: WebSocket, response: Response) {
+                // FW_Read registers the stream right after writing the 101 answer.
                 opened = true
+                trySendBlocking(StreamUpdate.Opened)
             }
 
             override fun onMessage(webSocket: WebSocket, text: String) {
                 // Blocking here pauses reading, which is the back pressure we want.
-                EventLineParser.parseMessage(text).forEach { trySendBlocking(it) }
+                val events = EventLineParser.parseMessage(text)
+                if (events.isNotEmpty()) trySendBlocking(StreamUpdate.Events(events))
             }
 
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
@@ -164,9 +172,11 @@ class FhemEventStream internal constructor(
      * values. Without data for the idle timeout the connection counts as dead
      * and is replaced.
      */
-    private fun longPollEvents(filter: String, since: Long?): Flow<FhemEvent> = channelFlow {
+    private fun longPollEvents(filter: String, since: Long?): Flow<StreamUpdate> = channelFlow {
         var connection = openLongPoll(filter, since)
         try {
+            // FW_initInform registers the stream before it writes the response header.
+            send(StreamUpdate.Opened)
             while (true) {
                 val current = connection
                 connection = coroutineScope {
@@ -214,7 +224,7 @@ class FhemEventStream internal constructor(
      */
     private suspend fun pump(
         connection: LongPollConnection,
-        events: SendChannel<FhemEvent>,
+        updates: SendChannel<StreamUpdate>,
         limitReached: CompletableDeferred<Unit>,
     ): LongPollEnd = coroutineScope {
         val watchdog = launch(start = CoroutineStart.UNDISPATCHED) {
@@ -227,7 +237,7 @@ class FhemEventStream internal constructor(
         try {
             withContext(ioDispatcher) {
                 try {
-                    readLines(connection.response.body.source(), events, limitReached)
+                    readLines(connection.response.body.source(), updates, limitReached)
                 } catch (e: IOException) {
                     // A read aborted by cancelling the call is a cancellation, not a failure.
                     ensureActive()
@@ -239,20 +249,30 @@ class FhemEventStream internal constructor(
         }
     }
 
+    /**
+     * Reads line by line; lines that are already buffered together with the
+     * first one form a batch, which approximates FHEMWEB's single write per
+     * notification (a TCP segment boundary can still split one).
+     */
     private suspend fun readLines(
         source: BufferedSource,
-        events: SendChannel<FhemEvent>,
+        updates: SendChannel<StreamUpdate>,
         limitReached: CompletableDeferred<Unit>,
     ): LongPollEnd {
         var received = 0L
         while (true) {
-            val line = try {
+            val first = try {
                 source.readUtf8Line()
             } catch (e: SocketTimeoutException) {
                 return LongPollEnd.IDLE
             } ?: return LongPollEnd.SERVER_CLOSED
-            received += line.utf8Size() + 1
-            EventLineParser.parseMessage(line).forEach { events.send(it) }
+            val lines = mutableListOf(first)
+            while (source.buffer.indexOf(NEWLINE) >= 0) {
+                lines += source.readUtf8LineStrict()
+            }
+            received += lines.sumOf { it.utf8Size() + 1 }
+            val events = lines.flatMap { EventLineParser.parseMessage(it) }
+            if (events.isNotEmpty()) updates.send(StreamUpdate.Events(events))
             if (received >= rolloverBytes) limitReached.complete(Unit)
         }
     }
@@ -281,6 +301,7 @@ class FhemEventStream internal constructor(
 
         private const val MILLIS_PER_SECOND = 1000L
         private const val NORMAL_CLOSURE = 1000
+        private const val NEWLINE: Byte = 0x0A
         private val HTTP_SUCCESS = 200..299
     }
 }

@@ -11,5 +11,11 @@ enum class ConnectionState {
     Offline,
     AuthFailed,
     CertificateUntrusted,
+
+    /**
+     * The server answers, but not as the configured FHEMWEB instance (e.g. a
+     * wrong webname). Only a changed configuration helps; no automatic retry.
+     */
+    ConfigurationError,
     Paused,
 }

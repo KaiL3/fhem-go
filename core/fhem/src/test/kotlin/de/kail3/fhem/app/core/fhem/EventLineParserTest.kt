@@ -84,6 +84,27 @@ class EventLineParserTest {
     }
 
     @Test
+    fun `drops the timestamp line of an attribute change`() {
+        assertEquals(
+            FhemEvent.AttributeChanged("Light_LR", "room", "Garden"),
+            EventLineParser.parseLine("[\"Light_LR-a-room\",\"Garden\",\"Garden\"]"),
+        )
+        assertNull(EventLineParser.parseLine("[\"Light_LR-a-room-ts\",\"2026-12-14 15:31:00\",\"2026-12-14 15:31:00\"]"))
+    }
+
+    @Test
+    fun `maps the MODIFIED line of a device to a global event`() {
+        assertEquals(
+            FhemEvent.GlobalEvent("MODIFIED", "Light_LR"),
+            EventLineParser.parseLine("[\"Light_LR-MODIFIED\",\"Light_LR\",\"Light_LR\"]"),
+        )
+        assertEquals(
+            FhemEvent.ReadingChanged("Counter", "MODIFIED", "3"),
+            EventLineParser.parseLine("[\"Counter-MODIFIED\",\"3\",\"3\"]"),
+        )
+    }
+
+    @Test
     fun `decodes FHEMWEB's unicode escapes in state and html`() {
         val events = EventLineParser.parseMessage(Fixtures.read(Fixtures.EVENTS_SAMPLE))
 

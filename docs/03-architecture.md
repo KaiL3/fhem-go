@@ -50,9 +50,11 @@ fhem-android/
 │   ├── model/              Domain model (pure Kotlin)
 │   ├── fhem/               FHEMWEB protocol: client, auth, CSRF, jsonlist2 parser,
 │   │                       event parser, widget parser, CommandBuilder,
-│   │                       gplot and log data parsers (pure Kotlin + OkHttp)
+│   │                       gplot and log data parsers; session package with
+│   │                       FhemSession, EndpointSelector, SyncEngine, DeviceStore
+│   │                       (pure Kotlin + OkHttp)
 │   ├── security/           CredentialVault, TrustStore (pins), biometrics
-│   ├── data/               Room, repositories, SessionManager, SyncEngine
+│   ├── data/               Room, repositories, SessionManager, CredentialStore
 │   ├── designsystem/       Theme, colours, typography, basic components (FhemSlider …)
 │   ├── charts/             Chart renderer (Compose Canvas)
 │   └── testing/            Fakes, FakeFhemServer, test data
@@ -82,7 +84,13 @@ flowchart TD
 ```
 
 Rules: `feature` modules do not know each other; navigation connects them in
-`app`. `core:fhem` and `core:model` have no Android dependency.
+`app`. `core:fhem` and `core:model` have no Android dependency. `core:data`
+uses `core:fhem` only internally (`implementation`): feature modules see
+repositories and `core:model` types, never `FhemSession` or OkHttp.
+
+The session logic lives in `core:fhem` and not in `core:data` because it is
+pure Kotlin: there it is tested on the JVM with JUnit 5 and the
+`FakeFhemServer`, without an Android runtime.
 
 ## 3.4 Central components
 
@@ -100,12 +108,17 @@ Rules: `feature` modules do not know each other; navigation connects them in
 | `GplotParser`, `LogDataParser` | core:fhem | Plot definition and log data, see [Charts](06-charts.md) |
 | `CredentialVault` | core:security | Encrypts/decrypts passwords with a Keystore key |
 | `TrustStore` | core:security | Certificate pins per endpoint, checked in the `X509TrustManager` |
-| `InstanceRepository` | core:data | CRUD for instances, order, last active instance |
-| `SessionManager` | core:data | Holds the active `FhemSession`, starts/stops it on instance switches and with the app lifecycle |
-| `FhemSession` | core:data | Runtime object of a connected instance: endpoint selection, connection state, `DeviceStore`, `SyncEngine`, `CommandDispatcher` |
-| `DeviceStore` | core:data | In-memory state of all devices; one `StateFlow` per device plus a structure flow for lists |
-| `SyncEngine` | core:data | Merges snapshot and events, reloads structural changes, writes the cache |
-| `CommandDispatcher` | core:data | Sends, coalesces and throttles commands, manages optimistic states |
+| `InstanceRepository` | core:data | CRUD for instances and their order; deleting an instance also deletes its credentials |
+| `ActiveInstanceStore` | core:data | Remembers the last active instance (plain preferences, part of the backup) |
+| `CredentialStore` | core:data | Encrypted passwords in `secrets.db` via the `CredentialVault`; hands them out as `CharArray` |
+| `SessionManager` | core:data | Holds the active `FhemSession`, creates a new one when the instance, its endpoints, user name or password change, runs it while the app is in the foreground and reconnects on network changes |
+| `ConnectionTester` | core:data | Connection test of the instance wizard: connect (reachability, TLS, login, CSRF), `jsonlist2`, event stream |
+| `DeviceRepository` | core:data | Devices and commands of the active instance for the feature modules; follows instance switches |
+| `FhemSession` | core:fhem | Runtime object of a connected instance: endpoint selection, connection state, backoff, `DeviceStore`, `SyncEngine` |
+| `EndpointSelector` | core:fhem | "Happy Eyeballs" over the endpoints of an instance |
+| `DeviceStore` | core:fhem | In-memory state of all devices; one `StateFlow` per device plus a structure flow (`DeviceOutline`) for lists |
+| `SyncEngine` | core:fhem | Merges snapshot and events, reloads structural changes, rebuilds the stream for new devices |
+| `CommandDispatcher` | core:data | Sends commands, manages optimistic states |
 
 ## 3.5 Instance management and switching
 
@@ -193,7 +206,10 @@ sequenceDiagram
 2. Fetch the **snapshot** with `jsonlist2` and apply it.
 3. **Replay the buffer:** a reading event is only taken over if its timestamp
    (`…-ts`) is not older than the one in the snapshot. `STATE` lines without
-   a timestamp are always taken over (they are at most equally old).
+   a timestamp are always taken over (they are at most equally old). The
+   rule applies only to the replay: FHEM's timestamps are local time, which
+   runs backwards by an hour at the end of daylight saving time, so live
+   events are always applied.
 4. **Ongoing operation:** events go directly into the `DeviceStore`.
 5. **Structural changes** (`global-*`, `…-a-<attr>`): reload the affected
    devices with `jsonlist2 <name>`; for new or renamed devices also rebuild

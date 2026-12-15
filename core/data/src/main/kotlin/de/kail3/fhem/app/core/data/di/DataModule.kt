@@ -8,10 +8,25 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import de.kail3.fhem.app.core.data.credential.CredentialStore
+import de.kail3.fhem.app.core.data.credential.VaultCredentialStore
 import de.kail3.fhem.app.core.data.database.AppDatabase
+import de.kail3.fhem.app.core.data.database.CredentialDao
 import de.kail3.fhem.app.core.data.database.InstanceDao
+import de.kail3.fhem.app.core.data.database.SecretsDatabase
+import de.kail3.fhem.app.core.data.device.DeviceRepository
+import de.kail3.fhem.app.core.data.device.SessionDeviceRepository
+import de.kail3.fhem.app.core.data.instance.ActiveInstanceStore
 import de.kail3.fhem.app.core.data.instance.InstanceRepository
+import de.kail3.fhem.app.core.data.instance.PreferencesActiveInstanceStore
 import de.kail3.fhem.app.core.data.instance.RoomInstanceRepository
+import de.kail3.fhem.app.core.data.session.ConnectivityNetworkMonitor
+import de.kail3.fhem.app.core.data.session.NetworkMonitor
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import okhttp3.OkHttpClient
 import javax.inject.Singleton
 
 @Module
@@ -25,6 +40,41 @@ object DatabaseModule {
 
     @Provides
     fun provideInstanceDao(database: AppDatabase): InstanceDao = database.instanceDao()
+
+    @Provides
+    @Singleton
+    fun provideSecretsDatabase(@ApplicationContext context: Context): SecretsDatabase =
+        Room.databaseBuilder(context, SecretsDatabase::class.java, SecretsDatabase.FILE_NAME).build()
+
+    @Provides
+    fun provideCredentialDao(database: SecretsDatabase): CredentialDao = database.credentialDao()
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+object CoroutinesModule {
+
+    @Provides
+    @IoDispatcher
+    fun provideIoDispatcher(): CoroutineDispatcher = Dispatchers.IO
+
+    @Provides
+    @Singleton
+    @ApplicationScope
+    fun provideApplicationScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+object NetworkModule {
+
+    /**
+     * The app-wide client; FHEM clients derive their own from it, so they share
+     * connection pool and threads.
+     */
+    @Provides
+    @Singleton
+    fun provideOkHttpClient(): OkHttpClient = OkHttpClient.Builder().build()
 }
 
 @Module
@@ -33,4 +83,16 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindInstanceRepository(impl: RoomInstanceRepository): InstanceRepository
+
+    @Binds
+    abstract fun bindActiveInstanceStore(impl: PreferencesActiveInstanceStore): ActiveInstanceStore
+
+    @Binds
+    abstract fun bindCredentialStore(impl: VaultCredentialStore): CredentialStore
+
+    @Binds
+    abstract fun bindDeviceRepository(impl: SessionDeviceRepository): DeviceRepository
+
+    @Binds
+    abstract fun bindNetworkMonitor(impl: ConnectivityNetworkMonitor): NetworkMonitor
 }

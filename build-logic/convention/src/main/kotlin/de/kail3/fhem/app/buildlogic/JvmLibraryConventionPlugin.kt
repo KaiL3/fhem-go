@@ -23,6 +23,10 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
             configureKotlinJvm()
             tasks.withType<Test>().configureEach {
                 useJUnitPlatform()
+                // Jupiter skips a @Test method that returns a value (for example
+                // `= runBlocking { assertIs<...>(...) }`) and only warns about it.
+                // Treat such discovery warnings as errors so no test is lost silently.
+                systemProperty("junit.platform.discovery.issue.severity.critical", "WARNING")
             }
             dependencies {
                 add("testImplementation", platform(libs.library("junit-bom")))
