@@ -102,6 +102,75 @@ Setting up the repository on GitHub:
      `Documentation links`, no force push, no deletion.
    - `develop`: no force push, no deletion.
 
+## Releases
+
+The workflow `release.yml` builds, signs and publishes a GitHub release when a
+version tag is pushed. F-Droid will later build the final tags itself from
+the source code; betas are only published on GitHub.
+
+| Tag | Lies on | GitHub release |
+|-----|---------|----------------|
+| `vX.Y.Z-beta.N`, e.g. `v0.2.0-beta.1` | `develop` | pre-release |
+| `vX.Y.Z`, e.g. `v0.2.0` | `main` | release, marked as the latest |
+
+**Beta:**
+
+1. On `develop`: set `versionName` in `app/build.gradle.kts` to the beta
+   version (`0.2.0-beta.1`), raise `versionCode` by 1, add
+   `changelogs/<versionCode>.txt` in `fastlane/metadata/android/en-US/` and
+   `de-DE/`. Commit and push.
+2. Tag and push the tag:
+   `git tag -a v0.2.0-beta.1 -m "fhem-android 0.2.0-beta.1"`,
+   `git push origin v0.2.0-beta.1`.
+3. Approve the run in *Actions* (environment `release`).
+
+**Final release:**
+
+1. On `develop`: `versionName` `0.2.0`, `versionCode` + 1, changelogs as
+   above. Commit and push.
+2. Pull request `develop` → `main`, merged with a merge commit.
+3. Tag the merge commit on `main`: `git switch main`, `git pull`,
+   `git tag -a v0.2.0 -m "fhem-android 0.2.0"`, `git push origin v0.2.0`.
+4. Approve the run in *Actions*.
+
+Before anything is built, `.github/scripts/check-release.sh` checks the tag:
+its format, the branch it lies on, `versionName` equal to the tag,
+`versionCode` higher than in every earlier release (otherwise Android refuses
+the update) and the changelogs in both languages. It can be run locally
+before pushing a tag: `bash .github/scripts/check-release.sh v0.2.0`. The
+workflow then runs the unit tests and the signed release build without any
+Gradle cache, compares the signing certificate with the expected one and
+publishes the APK with its SHA-256 checksum; the changelogs become the
+release notes. Beta testers can install and update the app from the GitHub
+releases with [Obtainium](https://github.com/ImranR98/Obtainium) (with
+pre-releases switched on).
+
+Setting up once on GitHub:
+
+1. *Settings → Environments → New environment* `release`:
+   - *Required reviewers:* the maintainer, so that every release needs an
+     approval.
+   - *Deployment branches and tags:* selected tags only, pattern `v*`.
+   - Secrets `RELEASE_KEYSTORE_BASE64` (the key store, Base64-encoded),
+     `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`.
+   - Variable `RELEASE_CERT_SHA256`: the SHA-256 fingerprint of the signing
+     certificate (`keytool -list -v -keystore …` or
+     `apksigner verify --print-certs …`); colons are allowed.
+
+   With the GitHub CLI in Git Bash, the key store does not pass through the
+   clipboard and the passwords are asked for interactively:
+
+   ```bash
+   base64 -w0 /path/to/release.jks | gh secret set RELEASE_KEYSTORE_BASE64 --env release
+   gh secret set RELEASE_STORE_PASSWORD --env release
+   gh secret set RELEASE_KEY_ALIAS --env release
+   gh secret set RELEASE_KEY_PASSWORD --env release
+   gh variable set RELEASE_CERT_SHA256 --env release --body "<fingerprint>"
+   ```
+2. *Settings → Rules → Rulesets → New tag ruleset* for `v*`: restrict
+   creation, update and deletion, with only the maintainer allowed to
+   bypass.
+
 ## Modules
 
 Package and `applicationId`: `de.kail3.fhem.app` (debug build:

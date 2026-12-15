@@ -171,7 +171,7 @@ are the fallback.
 | screens, tiles, controls, colours, settings | [05 UI/UX design](docs/05-ui-ux.md) |
 | charts | [06 Charts](docs/06-charts.md) |
 | toolchain, SDK levels, library versions | [08 Development setup](docs/08-development-setup.md) and the [README versions table](README.md#versions) |
-| CI workflows, Renovate, branches | [architecture 3.14](docs/03-architecture.md#314-build-and-ci) and the README ([branches](README.md#branches), [continuous integration](README.md#continuous-integration)) |
+| CI and release workflows, Renovate, branches | [architecture 3.14](docs/03-architecture.md#314-build-and-ci) and the README ([branches](README.md#branches), [continuous integration](README.md#continuous-integration), [releases](README.md#releases)) |
 | something a user notices, in a release | `fastlane/metadata/android/{en-US,de-DE}/changelogs/<versionCode>.txt` |
 | how a mockup screen should look | the mockup in `docs/mockups/` and its image; if you do not regenerate the image, say in the caption what differs |
 | these rules or the workflow | this file |
@@ -188,13 +188,18 @@ are the fallback.
 
 ## Release
 
-- A release is prepared on `develop`, then `develop` is merged into `main`
-  through a pull request (merge commit) and tagged there (`v0.1.0` …).
-- `versionCode` and `versionName` are set in `app/build.gradle.kts`. A new
-  release needs a new `versionCode` and changelogs for it in both store
-  languages.
-- The release build is signed when `keystore.properties` exists in the
+- Releases are published by the workflow `release.yml` from a version tag:
+  betas (`vX.Y.Z-beta.N`) from `develop` as pre-releases, final releases
+  (`vX.Y.Z`) from `main` after `develop` was merged into it. The steps are in
+  the [README](README.md#releases).
+- Agents prepare a release on `develop`: `versionName` equal to the planned
+  tag without `v`, `versionCode` raised by 1 (betas count too), changelogs
+  `fastlane/metadata/android/{en-US,de-DE}/changelogs/<versionCode>.txt`.
+  `bash .github/scripts/check-release.sh <tag>` checks this once the tag
+  exists locally. Agents never create or push tags; the maintainer does.
+- Local release builds are signed when `keystore.properties` exists in the
   project root (see the [README](README.md#release-build)). The key store and
-  its password stay outside the repository.
+  its password stay outside the repository; on GitHub they are secrets of
+  the protected environment `release`.
 - Go through the [release checklist](docs/04-security.md#49-release-checklist)
   before a release.

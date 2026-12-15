@@ -215,3 +215,7 @@ The app shows a copyable recommendation in the setup wizard
 - [ ] Dependencies without known vulnerabilities: no open security alerts of
       the dependency graph and no open Renovate security pull requests
       ([architecture 3.14](03-architecture.md#314-build-and-ci)).
+- [ ] Published only through `release.yml`: the run was approved in the
+      environment `release`, and the workflow confirmed the certificate
+      fingerprint of the signing key. The key store and its passwords exist
+      only as secrets of that environment and outside the repository.

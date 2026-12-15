@@ -30,7 +30,7 @@ data.
 | Controls including sliders, optimistic display | DEV-05, DEV-07. **Done**; sliders send when released, the choice of continuous sending per device comes with the overrides (DEV-09) | L |
 | Device detail | DEV-06. **Done** | M |
 | Charts: gplot parser, data retrieval, renderer, time ranges, crosshair/zoom | CHT-01…04. **Done**; the time range calculation is checked against 900 values computed by FHEM's own `SVG_calcOffsets` | L |
-| Publication on F-Droid: store texts under `fastlane/metadata/android/`, reproducible release build, signing key, request in `fdroiddata` | **Prepared:** store texts (English, German), release build with R8 and optional signing from `keystore.properties`, no dependency metadata in the APK; open: screenshots, public repository, request in `fdroiddata` | M |
+| Publication on F-Droid: store texts under `fastlane/metadata/android/`, reproducible release build, signing key, request in `fdroiddata` | **Prepared:** store texts (English, German), release build with R8 and optional signing from `keystore.properties`, no dependency metadata in the APK, GitHub releases from version tags with betas as pre-releases ([README](../README.md#releases)); open: screenshots, public repository, request in `fdroiddata` after talking to the F-Droid team | M |
 
 **Result:** the first published version – first as a beta via GitHub
 releases, then on F-Droid. **Status:** version 0.1.0 is feature complete for

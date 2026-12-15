@@ -461,6 +461,15 @@ locally by the app, per instance.
   - `dependency-graph.yml` – after every push to `develop` and `main`:
     submits the resolved Gradle dependencies to GitHub's dependency graph;
     GitHub raises security alerts for the default branch.
+  - `release.yml` – for a pushed version tag (`vX.Y.Z` on `main`,
+    `vX.Y.Z-beta.N` on `develop`): checks tag, branch, version, `versionCode`
+    and changelogs (`.github/scripts/check-release.sh`), builds and signs the
+    release APK without Gradle cache in the protected environment `release`
+    (approval by the maintainer, signing key as its secrets), checks the
+    signing certificate and creates the GitHub release, for betas as a
+    pre-release. Signing and publishing are separate jobs: the one with the
+    key cannot write to the repository, the one that writes never sees the
+    key ([README](../README.md#releases)).
   - Actions are pinned to commit SHAs with the version as a comment, the
     workflows only get the permissions they need (`contents: read`, `write`
     only for the dependency submission), and `setup-gradle` validates the
