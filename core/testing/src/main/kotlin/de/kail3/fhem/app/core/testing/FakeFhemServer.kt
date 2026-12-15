@@ -124,7 +124,16 @@ class FakeFhemServer(
     /** Event streams currently open, WebSocket and long poll. */
     val openEventStreams: Int get() = streams.size
 
-    /** `http://127.0.0.1:<port>/<webname>`; starts the server if needed. */
+    /**
+     * Serves HTTPS with the self-signed certificate of [Fixtures.SELF_SIGNED_KEYSTORE],
+     * like FHEMWEB with `attr <web> HTTPS 1`. Call before the server starts.
+     */
+    fun useHttps() {
+        check(!server.started) { "useHttps must be called before the server starts" }
+        server.useHttps(Fixtures.selfSignedServerContext().socketFactory)
+    }
+
+    /** `http(s)://<host>:<port>/<webname>`; starts the server if needed. */
     val baseUrl: HttpUrl
         get() {
             start()

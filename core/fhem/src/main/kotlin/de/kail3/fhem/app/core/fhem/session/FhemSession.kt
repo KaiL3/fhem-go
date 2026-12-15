@@ -7,6 +7,7 @@ import de.kail3.fhem.app.core.fhem.FhemHttpClient
 import de.kail3.fhem.app.core.fhem.FhemHttpException
 import de.kail3.fhem.app.core.fhem.FhemProtocolException
 import de.kail3.fhem.app.core.fhem.FhemRedirectException
+import de.kail3.fhem.app.core.fhem.tls.untrustedCertificate
 import de.kail3.fhem.app.core.model.ConnectionState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -94,6 +95,8 @@ class FhemSession(
                 failure.value = (error as? EndpointUnreachable)?.cause as? Exception ?: error
                 when {
                     error is FhemAuthException -> waitForRequest(ConnectionState.AuthFailed)
+                    // Only the user can decide to trust the certificate; retrying would not help.
+                    error.untrustedCertificate() != null -> waitForRequest(ConnectionState.CertificateUntrusted)
                     error.isConfigurationError() -> waitForRequest(ConnectionState.ConfigurationError)
                     else -> {
                         connectionState.value =

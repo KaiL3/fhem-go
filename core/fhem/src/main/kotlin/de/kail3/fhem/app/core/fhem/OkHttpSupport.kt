@@ -1,5 +1,6 @@
 package de.kail3.fhem.app.core.fhem
 
+import de.kail3.fhem.app.core.fhem.tls.EndpointTrust
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call
 import okhttp3.Callback
@@ -15,8 +16,9 @@ import kotlin.coroutines.resumeWithException
 internal const val CSRF_HEADER = "X-FHEM-csrfToken"
 
 /**
- * Derives a client for [endpoint] from the app-wide [base] client, which
- * carries the TLS configuration. Redirects are not followed: FHEMWEB only
+ * Derives a client for [endpoint] from the app-wide client. HTTPS endpoints
+ * get their own trust: system CAs with host name check, or a pinned public
+ * key (see [EndpointTrust]). Redirects are not followed: FHEMWEB only
  * redirects when the webname is wrong, and that must be reported.
  * [configure] adds settings such as timeouts.
  */
@@ -25,6 +27,10 @@ internal fun OkHttpClient.forEndpoint(
     configure: OkHttpClient.Builder.() -> Unit = {},
 ): OkHttpClient {
     val builder = newBuilder().followRedirects(false).followSslRedirects(false)
+    if (endpoint.baseUrl.isHttps) {
+        val trust = EndpointTrust(endpoint.baseUrl.host, endpoint.baseUrl.port, endpoint.certificatePins)
+        builder.sslSocketFactory(trust.socketFactory, trust.trustManager).hostnameVerifier(trust.hostnameVerifier)
+    }
     endpoint.credentials?.let { builder.addInterceptor(PreemptiveBasicAuth(it)) }
     builder.configure()
     return builder.build()

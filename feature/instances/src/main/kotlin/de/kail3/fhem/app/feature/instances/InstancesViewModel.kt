@@ -25,6 +25,8 @@ data class InstanceDraft(
     val username: String = "",
     val color: Long = INSTANCE_COLORS.first(),
     val hasStoredPassword: Boolean = false,
+    /** Public keys the user trusted for a self-signed certificate (SEC-03). */
+    val certificatePins: List<String> = emptyList(),
 )
 
 /** Colours offered for an instance; the instance colour marks which house the app shows. */
@@ -65,13 +67,15 @@ class InstancesViewModel @Inject constructor(
         val password = credentials.loadPassword(instance.id)
         val hasPassword = password != null
         password?.fill('\u0000')
+        val endpoint = instance.endpoints.minByOrNull { it.priority }
         return InstanceDraft(
             id = instance.id.value,
             name = instance.name,
-            url = instance.endpoints.minByOrNull { it.priority }?.url.orEmpty(),
+            url = endpoint?.url.orEmpty(),
             username = instance.username.orEmpty(),
             color = instance.color,
             hasStoredPassword = hasPassword,
+            certificatePins = endpoint?.certificatePins.orEmpty(),
         )
     }
 
@@ -82,7 +86,7 @@ class InstancesViewModel @Inject constructor(
     suspend fun test(draft: InstanceDraft, password: CharArray?): ConnectionTestResult {
         val effective = password ?: draft.id?.let { credentials.loadPassword(InstanceId(it)) }
         return try {
-            tester.test(normalizeUrl(draft.url), draft.username.ifBlank { null }, effective)
+            tester.test(normalizeUrl(draft.url), draft.username.ifBlank { null }, effective, draft.certificatePins)
         } finally {
             if (password == null) effective?.fill('\u0000')
         }
@@ -98,7 +102,7 @@ class InstancesViewModel @Inject constructor(
             name = draft.name.trim().ifEmpty { hostOf(draft.url) },
             color = draft.color,
             icon = existing?.icon ?: "home",
-            endpoints = listOf(Endpoint(url = normalizeUrl(draft.url), priority = 0, certificatePins = existing?.endpoints?.firstOrNull()?.certificatePins.orEmpty())),
+            endpoints = listOf(Endpoint(url = normalizeUrl(draft.url), priority = 0, certificatePins = draft.certificatePins)),
             username = username,
             fhemWebName = existing?.fhemWebName,
         )

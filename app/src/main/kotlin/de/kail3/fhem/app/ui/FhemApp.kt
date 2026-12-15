@@ -34,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.kail3.fhem.app.R
+import de.kail3.fhem.app.core.data.session.ConnectionProblem
 import de.kail3.fhem.app.core.designsystem.component.LocalSnackbarHostState
 import de.kail3.fhem.app.core.designsystem.icon.FhemIcons
 import de.kail3.fhem.app.core.designsystem.icon.LocalFhemIconLoader
@@ -41,6 +42,7 @@ import de.kail3.fhem.app.core.model.FhemIconImage
 import de.kail3.fhem.app.feature.charts.ChartScreen
 import de.kail3.fhem.app.feature.charts.ChartsScreen
 import de.kail3.fhem.app.feature.device.DeviceScreen
+import de.kail3.fhem.app.feature.instances.CertificateDialog
 import de.kail3.fhem.app.feature.instances.InstanceEditorScreen
 import de.kail3.fhem.app.feature.instances.InstanceSwitcherSheet
 import de.kail3.fhem.app.feature.instances.InstancesScreen
@@ -65,6 +67,7 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
     val state by viewModel.connectionState.collectAsStateWithLifecycle()
     val problem by viewModel.problem.collectAsStateWithLifecycle()
     var switcherOpen by rememberSaveable { mutableStateOf(false) }
+    var certificateOpen by rememberSaveable { mutableStateOf(false) }
     var shownInstance by rememberSaveable { mutableStateOf<String?>(null) }
 
     fun forget(closed: List<Screen>) = closed.forEach { saveableState.removeState(it.key) }
@@ -131,7 +134,14 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
                             state = state,
                             problem = problem,
                             onRetry = viewModel::reconnectNow,
-                            onEdit = { activeId?.let { open(Screen.InstanceEditor(it)) } },
+                            onEdit = {
+                                // An unknown certificate is answered right here; everything else needs the editor.
+                                if (problem?.certificate != null) {
+                                    certificateOpen = true
+                                } else {
+                                    activeId?.let { open(Screen.InstanceEditor(it)) }
+                                }
+                            },
                         )
                     }
                     AnimatedContent(
@@ -153,6 +163,18 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
             InstanceSwitcherSheet(
                 onDismiss = { switcherOpen = false },
                 onManage = { open(Screen.Instances) },
+            )
+        }
+        val certificate = problem?.certificate
+        if (certificateOpen && certificate != null) {
+            CertificateDialog(
+                certificate = certificate,
+                changed = problem?.kind == ConnectionProblem.Kind.CertificateChanged,
+                onTrust = {
+                    certificateOpen = false
+                    viewModel.trustCertificate(certificate)
+                },
+                onDismiss = { certificateOpen = false },
             )
         }
     }

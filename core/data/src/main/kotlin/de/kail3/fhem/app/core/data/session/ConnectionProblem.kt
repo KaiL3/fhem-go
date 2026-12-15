@@ -4,6 +4,8 @@ import de.kail3.fhem.app.core.fhem.FhemAuthException
 import de.kail3.fhem.app.core.fhem.FhemHttpException
 import de.kail3.fhem.app.core.fhem.FhemProtocolException
 import de.kail3.fhem.app.core.fhem.FhemRedirectException
+import de.kail3.fhem.app.core.fhem.tls.untrustedCertificate
+import de.kail3.fhem.app.core.model.CertificateInfo
 import java.io.IOException
 import java.net.ConnectException
 import java.net.SocketTimeoutException
@@ -16,8 +18,14 @@ import javax.net.ssl.SSLException
  *
  * @property detail technical detail for the expert, e.g. the HTTP status or
  *   the redirect target; never contains credentials.
+ * @property certificate the certificate the user can decide to trust, for
+ *   [Kind.Certificate] and [Kind.CertificateChanged] (SEC-03).
  */
-data class ConnectionProblem(val kind: Kind, val detail: String? = null) {
+data class ConnectionProblem(
+    val kind: Kind,
+    val detail: String? = null,
+    val certificate: CertificateInfo? = null,
+) {
 
     enum class Kind {
         /** Host unknown or the port does not answer. */
@@ -26,6 +34,9 @@ data class ConnectionProblem(val kind: Kind, val detail: String? = null) {
 
         /** HTTPS failed: certificate not trusted, name mismatch, protocol error. */
         Certificate,
+
+        /** The certificate's public key is not the pinned one: renewed with a new key, or an attack. */
+        CertificateChanged,
 
         /** FHEM's `allowed` device rejected user name or password. */
         LoginRejected,
@@ -42,7 +53,15 @@ data class ConnectionProblem(val kind: Kind, val detail: String? = null) {
     }
 
     companion object {
-        fun of(error: Throwable): ConnectionProblem = when (error) {
+        fun of(error: Throwable): ConnectionProblem {
+            error.untrustedCertificate()?.let { untrusted ->
+                val kind = if (untrusted.pinMismatch) Kind.CertificateChanged else Kind.Certificate
+                return ConnectionProblem(kind, untrusted.cause?.message, untrusted.certificate)
+            }
+            return classify(error)
+        }
+
+        private fun classify(error: Throwable): ConnectionProblem = when (error) {
             is FhemAuthException -> ConnectionProblem(Kind.LoginRejected, error.realm)
             is FhemRedirectException -> ConnectionProblem(Kind.WrongPath, error.location)
             is FhemHttpException -> ConnectionProblem(Kind.HttpError, "HTTP ${error.code}")
@@ -53,7 +72,7 @@ data class ConnectionProblem(val kind: Kind, val detail: String? = null) {
             is IOException -> when (val cause = error.cause) {
                 is CertificateException, is SSLException -> ConnectionProblem(Kind.Certificate, cause.message)
                 null -> ConnectionProblem(Kind.Unreachable, error.message)
-                else -> of(cause)
+                else -> classify(cause)
             }
             else -> ConnectionProblem(Kind.Other, error.javaClass.simpleName)
         }

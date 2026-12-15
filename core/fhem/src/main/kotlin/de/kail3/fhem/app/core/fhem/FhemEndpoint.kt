@@ -13,6 +13,8 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 data class FhemEndpoint(
     val baseUrl: HttpUrl,
     val credentials: FhemCredentials? = null,
+    /** Trusted public keys (`sha256/<base64>`) for self-signed certificates (docs/04-security.md, 4.3). */
+    val certificatePins: Set<String> = emptySet(),
 ) {
     init {
         require(baseUrl.query == null && baseUrl.fragment == null) {
@@ -30,13 +32,13 @@ data class FhemEndpoint(
          *
          * @throws IllegalArgumentException if [url] is not a valid HTTP(S) URL.
          */
-        fun parse(url: String, credentials: FhemCredentials? = null): FhemEndpoint {
+        fun parse(url: String, credentials: FhemCredentials? = null, certificatePins: Set<String> = emptySet()): FhemEndpoint {
             val parsed = requireNotNull(url.trim().toHttpUrlOrNull()) { "Not an http(s) URL: $url" }
             val builder = parsed.newBuilder().query(null).fragment(null)
             if (parsed.pathSegments.size > 1 && parsed.pathSegments.last().isEmpty()) {
                 builder.removePathSegment(parsed.pathSegments.lastIndex)
             }
-            return FhemEndpoint(builder.build(), credentials)
+            return FhemEndpoint(builder.build(), credentials, certificatePins)
         }
     }
 }

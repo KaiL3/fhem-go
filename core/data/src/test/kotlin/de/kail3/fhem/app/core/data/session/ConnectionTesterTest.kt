@@ -5,6 +5,7 @@ import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Test
 
 class ConnectionTesterTest {
@@ -78,5 +79,23 @@ class ConnectionTesterTest {
         val result = tester.test("http://127.0.0.1:$port/fhem", username = null, password = null)
 
         assertEquals(ConnectionProblem.Kind.Unreachable, (result as ConnectionTestResult.Failure).problem.kind)
+    }
+
+    @Test
+    fun `offers a self-signed certificate and connects once it is pinned`() = runBlocking<Unit> {
+        FakeFhemServer().apply { useHttps() }.use { secure ->
+            val url = secure.baseUrl.toString()
+
+            val failure = tester.test(url, username = null, password = null) as ConnectionTestResult.Failure
+            assertEquals(ConnectionProblem.Kind.Certificate, failure.problem.kind)
+            val certificate = failure.problem.certificate
+            assertNotNull(certificate)
+
+            val result = tester.test(url, username = null, password = null, certificatePins = listOf(certificate!!.pin))
+            assertEquals(18, (result as ConnectionTestResult.Success).deviceCount)
+
+            val changed = tester.test(url, null, null, listOf("sha256/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="))
+            assertEquals(ConnectionProblem.Kind.CertificateChanged, (changed as ConnectionTestResult.Failure).problem.kind)
+        }
     }
 }

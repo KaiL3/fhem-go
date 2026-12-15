@@ -5,6 +5,7 @@ import de.kail3.fhem.app.core.fhem.FhemEndpoint
 import de.kail3.fhem.app.core.fhem.FhemException
 import de.kail3.fhem.app.core.fhem.FhemHttpClient
 import de.kail3.fhem.app.core.fhem.FhemRedirectException
+import de.kail3.fhem.app.core.fhem.tls.untrustedCertificate
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.channels.Channel
@@ -39,8 +40,8 @@ internal class EndpointSelector(
 
     /**
      * @throws Exception the most telling failure if no candidate answers: a
-     *   rejected login before a wrong address before other FHEM errors before
-     *   network errors.
+     *   rejected login before an untrusted certificate before a wrong address
+     *   before other FHEM errors before network errors.
      */
     suspend fun select(candidates: List<FhemEndpoint>): Selected = coroutineScope {
         require(candidates.isNotEmpty()) { "No endpoint to connect to" }
@@ -101,6 +102,7 @@ internal class EndpointSelector(
 
     private fun mostTelling(failures: List<Exception>): Exception =
         failures.firstOrNull { it is FhemAuthException }
+            ?: failures.firstOrNull { it.untrustedCertificate() != null }
             ?: failures.firstOrNull { it is FhemRedirectException }
             ?: failures.firstOrNull { it is FhemException }
             ?: failures.first()

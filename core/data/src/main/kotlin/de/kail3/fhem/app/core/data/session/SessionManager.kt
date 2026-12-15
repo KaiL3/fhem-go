@@ -8,6 +8,7 @@ import de.kail3.fhem.app.core.fhem.FhemCredentials
 import de.kail3.fhem.app.core.fhem.FhemEndpoint
 import de.kail3.fhem.app.core.fhem.session.FhemSession
 import de.kail3.fhem.app.core.fhem.session.SessionTimings
+import de.kail3.fhem.app.core.model.CertificateInfo
 import de.kail3.fhem.app.core.model.ConnectionState
 import de.kail3.fhem.app.core.model.Endpoint
 import de.kail3.fhem.app.core.model.Instance
@@ -34,6 +35,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import java.security.GeneralSecurityException
 import javax.inject.Inject
@@ -55,7 +57,7 @@ import kotlin.time.Duration.Companion.seconds
 @OptIn(ExperimentalCoroutinesApi::class)
 @Singleton
 class SessionManager internal constructor(
-    instances: InstanceRepository,
+    private val repository: InstanceRepository,
     private val activeInstanceStore: ActiveInstanceStore,
     private val credentials: CredentialStore,
     private val httpClient: OkHttpClient,
@@ -66,14 +68,14 @@ class SessionManager internal constructor(
 ) {
     @Inject
     constructor(
-        instances: InstanceRepository,
+        repository: InstanceRepository,
         activeInstanceStore: ActiveInstanceStore,
         credentials: CredentialStore,
         httpClient: OkHttpClient,
         networkMonitor: NetworkMonitor,
         @ApplicationScope scope: CoroutineScope,
     ) : this(
-        instances, activeInstanceStore, credentials, httpClient, networkMonitor, scope,
+        repository, activeInstanceStore, credentials, httpClient, networkMonitor, scope,
         pauseGrace = PAUSE_GRACE,
         timings = SessionTimings(),
     )
@@ -85,7 +87,7 @@ class SessionManager internal constructor(
     private val idleState = MutableStateFlow(ConnectionState.Paused)
 
     /** All configured instances, in the user's order. */
-    val instances: StateFlow<List<Instance>?> = instances.observeInstances()
+    val instances: StateFlow<List<Instance>?> = repository.observeInstances()
         .stateIn(scope, SharingStarted.Eagerly, null)
 
     /** The instance the app shows: the one picked last, otherwise the first one. */
@@ -123,6 +125,27 @@ class SessionManager internal constructor(
     /** The app went to the background; the connection ends after a grace period. */
     fun pause() {
         foreground.value = false
+    }
+
+    /**
+     * Trusts [certificate] for the endpoints of the active instance at its
+     * address (SEC-03). The pin replaces earlier ones: a changed certificate
+     * the user accepted means the old key is no longer used. Saving changes
+     * the connection settings, so a new session starts with the pin.
+     */
+    suspend fun trustCertificate(certificate: CertificateInfo) {
+        val instance = activeInstance.value ?: return
+        val endpoints = instance.endpoints.map { endpoint ->
+            val url = endpoint.url.toHttpUrlOrNull()
+            if (url != null && url.isHttps && url.host == certificate.host && url.port == certificate.port) {
+                endpoint.copy(certificatePins = listOf(certificate.pin))
+            } else {
+                endpoint
+            }
+        }
+        if (endpoints == instance.endpoints) return
+        val order = instances.value?.indexOfFirst { it.id == instance.id }?.takeIf { it >= 0 } ?: 0
+        repository.save(instance.copy(endpoints = endpoints), order)
     }
 
     /** Connects again right away, e.g. after the user tapped "retry". */
@@ -191,7 +214,9 @@ class SessionManager internal constructor(
         val login = config.username?.let { user -> FhemCredentials(user, loadPassword(config.id)) }
         val endpoints = config.endpoints
             .sortedBy { it.priority }
-            .mapNotNull { endpoint -> runCatching { FhemEndpoint.parse(endpoint.url, login) }.getOrNull() }
+            .mapNotNull { endpoint ->
+                runCatching { FhemEndpoint.parse(endpoint.url, login, endpoint.certificatePins.toSet()) }.getOrNull()
+            }
         if (endpoints.isEmpty()) return null
         return FhemSession(endpoints, httpClient, timings)
     }

@@ -35,7 +35,7 @@ class ChartRepositoryTest {
     private val okHttp = OkHttpClient()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val manager = SessionManager(
-        instances = FakeInstanceRepository(testInstance("home", server.baseUrl.toString())),
+        repository = FakeInstanceRepository(testInstance("home", server.baseUrl.toString())),
         activeInstanceStore = FakeActiveInstanceStore(),
         credentials = FakeCredentialStore(),
         httpClient = okHttp,

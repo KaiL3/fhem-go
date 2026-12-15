@@ -35,6 +35,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -82,6 +83,7 @@ fun InstanceEditorScreen(
     var showPassword by rememberSaveable { mutableStateOf(false) }
     var testing by rememberSaveable { mutableStateOf(false) }
     var result by remember { mutableStateOf<ConnectionTestResult?>(null) }
+    var certificateProblem by remember { mutableStateOf<ConnectionProblem?>(null) }
     var httpAccepted by rememberSaveable { mutableStateOf(false) }
     var saving by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -100,6 +102,17 @@ fun InstanceEditorScreen(
     val insecure = normalized.startsWith("http://") && !isPrivateHost(hostAndPort(normalized))
     val canSave = current.url.isNotBlank() && !saving && (!insecure || httpAccepted)
     fun enteredPassword(): CharArray? = if (passwordChanged || !current.hasStoredPassword) password.text.toString().toCharArray() else null
+    fun runTest(settings: InstanceDraftState) {
+        testing = true
+        result = null
+        scope.launch {
+            val outcome = viewModel.test(settings.toDraft(), enteredPassword())
+            result = outcome
+            testing = false
+            // A certificate nobody vouches for is a question for the user, not a dead end (SEC-03).
+            certificateProblem = (outcome as? ConnectionTestResult.Failure)?.problem?.takeIf { it.certificate != null }
+        }
+    }
 
     Column(
         modifier
@@ -200,14 +213,7 @@ fun InstanceEditorScreen(
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(
-                onClick = {
-                    testing = true
-                    result = null
-                    scope.launch {
-                        result = viewModel.test(current.toDraft(), enteredPassword())
-                        testing = false
-                    }
-                },
+                onClick = { runTest(current) },
                 enabled = current.url.isNotBlank() && !testing,
             ) { Text(stringResource(R.string.feature_instances_test)) }
             Button(
@@ -224,13 +230,28 @@ fun InstanceEditorScreen(
             ) { Text(stringResource(R.string.feature_instances_save)) }
             if (testing || saving) CircularProgressIndicator(Modifier.size(24.dp))
         }
-        result?.let { TestResult(it) }
+        result?.let { TestResult(it, onShowCertificate = { problem -> certificateProblem = problem }) }
         Spacer(Modifier.height(32.dp))
+    }
+
+    certificateProblem?.let { problem ->
+        val certificate = problem.certificate ?: return@let
+        CertificateDialog(
+            certificate = certificate,
+            changed = problem.kind == ConnectionProblem.Kind.CertificateChanged,
+            onTrust = {
+                certificateProblem = null
+                val trusted = current.withPins(listOf(certificate.pin))
+                draft = trusted
+                runTest(trusted)
+            },
+            onDismiss = { certificateProblem = null },
+        )
     }
 }
 
 @Composable
-private fun TestResult(result: ConnectionTestResult) {
+private fun TestResult(result: ConnectionTestResult, onShowCertificate: (ConnectionProblem) -> Unit) {
     val steps = ConnectionTestResult.Step.entries
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -253,6 +274,11 @@ private fun TestResult(result: ConnectionTestResult) {
                                 StepLine(ok = false, text = stepLabel(step))
                                 Text(problemText(result.problem), style = MaterialTheme.typography.bodyMedium)
                                 result.problem.detail?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                                if (result.problem.certificate != null) {
+                                    TextButton(onClick = { onShowCertificate(result.problem) }) {
+                                        Text(stringResource(R.string.feature_instances_certificate_show))
+                                    }
+                                }
                             }
                         }
                     }
@@ -291,6 +317,7 @@ fun problemText(problem: ConnectionProblem): String = stringResource(
         ConnectionProblem.Kind.Unreachable -> R.string.feature_instances_problem_unreachable
         ConnectionProblem.Kind.Timeout -> R.string.feature_instances_problem_timeout
         ConnectionProblem.Kind.Certificate -> R.string.feature_instances_problem_certificate
+        ConnectionProblem.Kind.CertificateChanged -> R.string.feature_instances_problem_certificate_changed
         ConnectionProblem.Kind.LoginRejected -> R.string.feature_instances_problem_login
         ConnectionProblem.Kind.WrongPath -> R.string.feature_instances_problem_path
         ConnectionProblem.Kind.HttpError -> R.string.feature_instances_problem_http
@@ -309,10 +336,16 @@ private data class InstanceDraftState(
     val username: String,
     val color: Long,
     val hasStoredPassword: Boolean,
+    /** Kept as an ArrayList so the state stays serializable. */
+    val certificatePins: ArrayList<String>,
 ) : java.io.Serializable {
-    fun toDraft() = InstanceDraft(id, name, url, username, color, hasStoredPassword)
+    fun toDraft() = InstanceDraft(id, name, url, username, color, hasStoredPassword, certificatePins.toList())
+
+    fun withPins(pins: List<String>) = copy(certificatePins = ArrayList(pins))
 
     companion object {
-        fun of(draft: InstanceDraft) = InstanceDraftState(draft.id, draft.name, draft.url, draft.username, draft.color, draft.hasStoredPassword)
+        fun of(draft: InstanceDraft) = InstanceDraftState(
+            draft.id, draft.name, draft.url, draft.username, draft.color, draft.hasStoredPassword, ArrayList(draft.certificatePins),
+        )
     }
 }

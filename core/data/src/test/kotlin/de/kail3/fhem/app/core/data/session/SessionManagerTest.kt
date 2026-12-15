@@ -47,7 +47,7 @@ class SessionManagerTest {
     private val network = FakeNetworkMonitor()
 
     private val manager = SessionManager(
-        instances = instances,
+        repository = instances,
         activeInstanceStore = active,
         credentials = credentials,
         httpClient = okHttp,
@@ -197,5 +197,22 @@ class SessionManagerTest {
 
         manager.connectionState.await { it == ConnectionState.ConfigurationError }
         assertNotNull(manager.activeInstance.value)
+    }
+
+    @Test
+    fun `connects to a self-signed server once the user trusts its certificate`() = runBlocking<Unit> {
+        FakeFhemServer().apply { useHttps() }.use { secure ->
+            instances.instances.value = listOf(testInstance("secure", secure.baseUrl.toString()))
+            manager.resume()
+
+            manager.connectionState.await { it == ConnectionState.CertificateUntrusted }
+            val certificate = manager.problem.await { it?.certificate != null }!!.certificate!!
+            assertEquals(ConnectionProblem.Kind.Certificate, manager.problem.value?.kind)
+
+            manager.trustCertificate(certificate)
+
+            manager.connectionState.await { it == ConnectionState.Live }
+            assertEquals(listOf(certificate.pin), instances.instances.value.single().endpoints.single().certificatePins)
+        }
     }
 }
