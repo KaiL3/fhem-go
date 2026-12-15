@@ -135,18 +135,27 @@ warning colour, chart tile.*
 *Left, a dimmer: main slider with − / +, send behaviour, commands as a button
 group, live readings (the row that just changed lights up). Right, a
 thermostat with a circular slider: handle = target value, outer mark = actual
-value.*
+value. The mockup shows "More commands" collapsed; the app shows the command
+picker described below.*
 
 - Title bar and header show the display name (`alias_<room>` › `alias` ›
   device name, [2.8.6](02-fhem-interface.md#286-display-name-sorting-and-room-icons));
   header with icon and state; shared element transition from the tile.
 - Main control (first `webCmd` or detected tile type) large at the top.
-- "More commands": all `PossibleSets` with the matching widget,
-  alphabetically, with search when there are many entries. "Gets" likewise,
-  with result display. Each command shows its current value as FHEMWEB's
-  device detail does (`ReadingsVal(<device>, <command>, "")`): the reading of
-  the same name, otherwise nothing – never `STATE`, which with `stateFormat`
-  holds other readings and HTML.
+- **Commands (set)** as in FHEMWEB's device detail
+  (`set <device> [command] [value]`): commands without a value (`noArg`) as a
+  group of buttons. All other commands from `PossibleSets` share one
+  **command picker**: a list to choose the command, alphabetically, that
+  filters as you type when there are more than 12; below it the control for
+  the chosen command's widget ([5.5](#55-sliders),
+  [5.6](#56-mapping-fhem-widgets)). Single-line text is entered in
+  place and sent with "Send"; the other widgets look as on the tiles. The
+  control starts at the command's current value as FHEMWEB's device detail
+  shows it (`ReadingsVal(<device>, <command>, "")`): the reading of the same
+  name, otherwise nothing – never `STATE`, which with `stateFormat` holds
+  other readings and HTML.
+- "Queries (get)", collapsed: a button or the matching control per command;
+  the answer appears in a dialog.
 - Live readings; changed values light up briefly.
 - Below, collapsible: charts (plots that contain the device), attributes,
   internals.
@@ -346,7 +355,8 @@ Further rules:
 - **Tiles on the dashboard** use the same sources but show at most one widget
   and three buttons; the rest is in the device detail.
 - **Device detail:** the row is shown large at the top, below it all commands
-  from `PossibleSets` ("More commands") – including those not in `webCmd`.
+  from `PossibleSets` – including those not in `webCmd` – as buttons and in
+  the command picker ([5.3.5](#535-device-detail)).
 
 ## 5.7 Connection status
 

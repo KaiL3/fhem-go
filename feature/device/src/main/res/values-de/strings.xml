@@ -4,6 +4,8 @@
   <string name="feature_device_missing">FHEM kennt dieses Gerät nicht (mehr).</string>
   <string name="feature_device_commands">Befehle</string>
   <string name="feature_device_filter">Befehle filtern</string>
+  <string name="feature_device_command">Befehl</string>
+  <string name="feature_device_value">Wert</string>
   <string name="feature_device_gets">Abfragen (get)</string>
   <string name="feature_device_no_gets">Dieses Gerät bietet keine Abfragen.</string>
   <string name="feature_device_readings">Readings (%1$d)</string>

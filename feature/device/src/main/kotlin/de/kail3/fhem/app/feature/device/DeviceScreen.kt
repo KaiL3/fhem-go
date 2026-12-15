@@ -25,7 +25,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -54,7 +53,6 @@ import de.kail3.fhem.app.core.designsystem.device.DeviceRow
 import de.kail3.fhem.app.core.designsystem.device.WidgetControl
 import de.kail3.fhem.app.core.designsystem.device.readableCommand
 import de.kail3.fhem.app.core.model.ConnectionState
-import de.kail3.fhem.app.core.model.Device
 import de.kail3.fhem.app.core.model.DeviceCommand
 import de.kail3.fhem.app.core.model.Reading
 import de.kail3.fhem.app.core.model.SetCommand
@@ -68,7 +66,8 @@ import java.time.format.FormatStyle
 
 /**
  * Device detail (DEV-06, docs/05-ui-ux.md 5.3.5): the row as in the room view
- * on top, then every set and get command, the live readings with their time
+ * on top, then the set commands (those without a value as buttons, the others
+ * in a [CommandPicker]), the get commands, the live readings with their time
  * and, collapsed, attributes and internals (read-only).
  */
 @Composable
@@ -83,7 +82,6 @@ fun DeviceScreen(
     val pending by viewModel.pendingCommands.collectAsStateWithLifecycle()
     val state by viewModel.connectionState.collectAsStateWithLifecycle()
     val enabled = state == ConnectionState.Live
-    var filter by rememberSaveable(name) { mutableStateOf("") }
     var showGets by rememberSaveable(name) { mutableStateOf(false) }
     var showReadings by rememberSaveable(name) { mutableStateOf(true) }
     var showAttributes by rememberSaveable(name) { mutableStateOf(false) }
@@ -127,22 +125,29 @@ fun DeviceScreen(
         val sets = current.setCommands.sortedBy { it.name.lowercase() }
         if (sets.isNotEmpty()) {
             item(key = "sets") { SectionHeader(stringResource(R.string.feature_device_commands)) }
-            if (sets.size > FILTER_THRESHOLD) {
-                item(key = "filter") {
-                    OutlinedTextField(
-                        value = filter,
-                        onValueChange = { filter = it },
-                        label = { Text(stringResource(R.string.feature_device_filter)) },
-                        singleLine = true,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 8.dp),
-                    )
+            val buttons = sets.filter { it.widget == WidgetSpec.NoArg }
+            if (buttons.isNotEmpty()) {
+                item(key = "set:buttons") {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
+                        for (command in buttons) {
+                            OutlinedButton(onClick = { viewModel.send(DeviceCommand(name, command.name)) }, enabled = enabled) {
+                                Text(readableCommand(command.name), maxLines = 1)
+                            }
+                        }
+                    }
                 }
             }
-            val shown = sets.filter { filter.isBlank() || it.name.contains(filter.trim(), ignoreCase = true) }
-            commandItems("set", shown, current, enabled) { command, value ->
-                viewModel.send(DeviceCommand(name, command, listOf(value)))
+            val withValue = sets.filter { it.widget != WidgetSpec.NoArg }
+            if (withValue.isNotEmpty()) {
+                item(key = "set:picker") {
+                    CommandPicker(
+                        device = current,
+                        commands = withValue,
+                        enabled = enabled,
+                        onSend = { command, value -> viewModel.send(DeviceCommand(name, command, listOf(value))) },
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                }
             }
         }
 
@@ -187,47 +192,6 @@ fun DeviceScreen(
 
     getAnswer?.let { (title, text) -> AnswerDialog(title, text, onDismiss = { getAnswer = null }) }
 }
-
-/** Commands without arguments as a group of buttons, the others with their widget. */
-private fun LazyListScope.commandItems(
-    prefix: String,
-    commands: List<SetCommand>,
-    device: Device,
-    enabled: Boolean,
-    onSend: (command: String, value: String) -> Unit,
-) {
-    val buttons = commands.filter { it.widget == WidgetSpec.NoArg }
-    if (buttons.isNotEmpty()) {
-        item(key = "$prefix:buttons") {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
-                for (command in buttons) {
-                    OutlinedButton(onClick = { onSend(command.name, "") }, enabled = enabled) {
-                        Text(readableCommand(command.name), maxLines = 1)
-                    }
-                }
-            }
-        }
-    }
-    items(commands.filter { it.widget != WidgetSpec.NoArg }, key = { "$prefix:${it.name}" }) { command ->
-        WidgetControl(
-            label = command.name.ifEmpty { "state" },
-            spec = if (command.widget == WidgetSpec.FreeText) WidgetSpec.TextField(isMultiline = false) else command.widget,
-            value = commandValue(device, command.name),
-            enabled = enabled,
-            onSend = { onSend(command.name, it) },
-            modifier = Modifier.padding(bottom = 8.dp),
-        )
-    }
-}
-
-/**
- * The current value of a set command, as FHEMWEB's device detail shows it
- * (`ReadingsVal(<device>, <command>, "")`): the reading of the same name, the
- * `state` reading for `set <device> <value>`, otherwise none. Never `STATE`:
- * with `stateFormat` it holds other readings and HTML such as `<br>`.
- */
-internal fun commandValue(device: Device, command: String): String? =
-    device.readings[command.ifEmpty { "state" }]?.value
 
 /** The `get` commands, loaded when the section is opened. */
 @Composable
@@ -355,5 +319,4 @@ private fun formatTime(time: LocalDateTime): String =
         time.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT, FormatStyle.MEDIUM))
     }
 
-private const val FILTER_THRESHOLD = 12
 private const val HIGHLIGHT_MS = 1_500L

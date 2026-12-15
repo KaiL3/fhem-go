@@ -4,6 +4,8 @@
   <string name="feature_device_missing">FHEM does not know this device (any more).</string>
   <string name="feature_device_commands">Commands</string>
   <string name="feature_device_filter">Filter commands</string>
+  <string name="feature_device_command">Command</string>
+  <string name="feature_device_value">Value</string>
   <string name="feature_device_gets">Queries (get)</string>
   <string name="feature_device_no_gets">This device offers no queries.</string>
   <string name="feature_device_readings">Readings (%1$d)</string>
