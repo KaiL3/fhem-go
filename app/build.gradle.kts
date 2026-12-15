@@ -1,7 +1,19 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.fhem.android.application)
     alias(libs.plugins.fhem.hilt)
 }
+
+/**
+ * Signing data for local release builds, read from `keystore.properties` in
+ * the project root (ignored by git): `storeFile`, `storePassword`, `keyAlias`,
+ * `keyPassword`. Without the file the release build stays unsigned, which is
+ * what F-Droid expects (README, section "Release build").
+ */
+val releaseSigning: Properties? = rootProject.file("keystore.properties")
+    .takeIf { it.isFile }
+    ?.let { file -> Properties().apply { file.inputStream().use(::load) } }
 
 android {
     namespace = "de.kail3.fhem.app"
@@ -18,6 +30,23 @@ android {
         generateLocaleConfig = true
     }
 
+    signingConfigs {
+        if (releaseSigning != null) {
+            create("release") {
+                storeFile = rootProject.file(releaseSigning.getProperty("storeFile"))
+                storePassword = releaseSigning.getProperty("storePassword")
+                keyAlias = releaseSigning.getProperty("keyAlias")
+                keyPassword = releaseSigning.getProperty("keyPassword")
+            }
+        }
+    }
+
+    dependenciesInfo {
+        // The dependency block is encrypted for Google Play; F-Droid rejects what it cannot read.
+        includeInApk = false
+        includeInBundle = false
+    }
+
     buildTypes {
         debug {
             // Lets a debug build live next to a release build on the same phone.
@@ -27,6 +56,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 }

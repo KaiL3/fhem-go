@@ -62,6 +62,14 @@ object FhemSymbols {
     val Clock = symbol("clock", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z", "M12 7v5l3 2")
     val Chart = symbol("chart", "M4 4v16h16", "M7 15l4-5 3 3 5-6")
     val Room = symbol("room", "M4 21V10l8-6 8 6v11", "M9 21v-6h6v6")
+    val Building = symbol("building", "M5 21V4h10v17", "M15 9h4v12", "M3 21h18", "M8.5 8h3", "M8.5 12h3", "M8.5 16h3")
+    val Sun = symbol(
+        "sun",
+        "M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9z",
+        "M12 2v2", "M12 20v2", "M2 12h2", "M20 12h2",
+        "M4.9 4.9l1.4 1.4", "M17.7 17.7l1.4 1.4", "M4.9 19.1l1.4-1.4", "M17.7 6.3l1.4-1.4",
+    )
+    val Tree = symbol("tree", "M12 3l5.5 7h-11z", "M12 8l6.5 9h-13z", "M12 17v4")
 
     /** The symbol shown for a device whose FHEM icon is unknown or cannot be loaded. */
     fun forTile(type: TileType): ImageVector = when (type) {

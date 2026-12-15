@@ -113,14 +113,19 @@ Dialog on first contact ("trust on first use"):
 </p>
 
 - **Changed certificate** (pin present, does not match, not trusted by the
-  system): warning dialog with old and new fingerprint and a note about a
-  possible attack. Only after a deliberate confirmation is the new pin stored.
+  system): warning dialog with the new certificate and a note about a
+  possible attack. Only after a deliberate confirmation (a checkbox) is the
+  new pin stored; it replaces the old one.
+- The dialog appears after the connection test in the editor and from the
+  connection banner ("Check"); the session waits in the state
+  `CertificateUntrusted` and does not retry on its own.
 - Pins on the public key survive a certificate renewal with the same key.
 - CA certificates installed by the user (own home PKI) are only trusted if
-  the user enables this in the settings (default: off).
+  the user enables this in the settings (default: off). Version 0.1.0 has no such
+  setting yet: user CAs are never trusted.
 - At least TLS 1.2.
-- HTTP client, WebSocket and icon loader (Coil) use **the same** OkHttp
-  client per endpoint and therefore the same checks.
+- HTTP client, WebSocket, icon loader and chart requests use **the same**
+  OkHttp client per endpoint and therefore the same checks.
 
 ### Reverse proxy and additional features (phase 3)
 

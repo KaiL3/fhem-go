@@ -9,6 +9,7 @@ then anonymised. They are loaded with
 | `jsonlist2-sample.json` | 18 devices, complete `jsonlist2` entries | `GET /fhem?cmd=jsonlist2&XHR=1` |
 | `events-sample.txt` | 111 lines of the event stream, two minutes, 8 devices | `GET /fhem?XHR=1&inform=type=status;filter=.*;fmt=JSON` (long polling) |
 | `events-initial-states.txt` | The state line of 10 devices, sent right after opening | as above with `filter=<devices>;since=1` |
+| `self-signed.p12` | Self-signed EC certificate for `CN=fhem.example` with its key, password `fhem-test`; test material only, not recorded | `keytool -genkeypair -keyalg EC -storetype PKCS12 -validity 36500` |
 
 ## Anonymisation
 

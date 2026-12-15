@@ -23,17 +23,18 @@ data.
 
 | Package | Requirements | Size |
 |---------|--------------|------|
-| Instance management + wizard | INS-01…05 | M |
-| Secure credentials, TLS with pinning | SEC-01…04 | M |
-| Session, endpoint, CSRF, event stream, synchronisation (connection layer from phase 0 already done) | EVT-01…04 | L |
-| Rooms, groups, devices, tile types, FHEMWEB presentation (`webCmd`, `devStateIcon` …) | DEV-01…04, DEV-12 | L |
-| Controls including sliders, optimistic display | DEV-05, DEV-07 | L |
-| Device detail | DEV-06 | M |
-| Charts: gplot parser, data retrieval, renderer, time ranges, crosshair/zoom | CHT-01…04 | L |
-| Publication on F-Droid: store texts under `fastlane/metadata/android/`, reproducible release build, signing key, request in `fdroiddata` | – | M |
+| Instance management + wizard | INS-01…05. **Done** as a single editor screen with connection test instead of a multi-step wizard; cache per instance in `cache.db` | M |
+| Secure credentials, TLS with pinning | SEC-01…04. **Done**; open: the setting for user-installed CAs (they are never trusted for now) | M |
+| Session, endpoint, CSRF, event stream, synchronisation (connection layer from phase 0 already done) | EVT-01…04. **Done** | L |
+| Rooms, groups, devices, tile types, FHEMWEB presentation (`webCmd`, `devStateIcon` …) | DEV-01…04, DEV-12. **Done** | L |
+| Controls including sliders, optimistic display | DEV-05, DEV-07. **Done**; sliders send when released, the choice of continuous sending per device comes with the overrides (DEV-09) | L |
+| Device detail | DEV-06. **Done** | M |
+| Charts: gplot parser, data retrieval, renderer, time ranges, crosshair/zoom | CHT-01…04. **Done**; the time range calculation is checked against 900 values computed by FHEM's own `SVG_calcOffsets` | L |
+| Publication on F-Droid: store texts under `fastlane/metadata/android/`, reproducible release build, signing key, request in `fdroiddata` | **Prepared:** store texts (English, German), release build with R8 and optional signing from `keystore.properties`, no dependency metadata in the APK; open: screenshots, public repository, request in `fdroiddata` | M |
 
 **Result:** the first published version – first as a beta via GitHub
-releases, then on F-Droid.
+releases, then on F-Droid. **Status:** version 0.1.0 is feature complete for
+this phase; it has not been published yet.
 
 ## Phase 2 – Convenience
 

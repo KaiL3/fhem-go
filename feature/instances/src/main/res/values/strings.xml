@@ -24,6 +24,12 @@
   <string name="feature_instances_hide_password">Hide password</string>
   <string name="feature_instances_name">Name</string>
   <string name="feature_instances_color">Colour</string>
+  <string name="feature_instances_icon">Symbol</string>
+  <string name="feature_instances_icon_letter">First letter</string>
+  <string name="feature_instances_icon_home">Home</string>
+  <string name="feature_instances_icon_office">Office</string>
+  <string name="feature_instances_icon_holiday">Holiday home</string>
+  <string name="feature_instances_icon_garden">Garden</string>
   <string name="feature_instances_test">Test connection</string>
   <string name="feature_instances_save">Save</string>
   <string name="feature_instances_http_warning">This address is outside your home network and not encrypted. Password and commands can be read on the way. Use HTTPS if possible.</string>

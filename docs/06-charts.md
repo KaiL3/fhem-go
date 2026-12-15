@@ -25,7 +25,7 @@ flowchart LR
   D --> E["Compute time range<br/>(PlotRangeCalculator)"]
   E --> F["get LOGDEVICE LOGFILE - from to spec…"]
   F --> G[LogDataParser]
-  G --> H["Reduction (LTTB)"]
+  G --> H["Reduction (M4)"]
   H --> I["FhemChart<br/>(Compose Canvas)"]
   D -. not supported .-> J["Fallback: SVG_showLog<br/>as image"]
 ```
@@ -57,6 +57,8 @@ flowchart LR
 - Cache in `plot_definition_cache`; invalid on `global-MODIFIED <svg>`, after
   24 hours or via pull-to-refresh. (Whether saving in the FHEM plot editor
   produces an event has not been checked – hence the time limit.)
+  **Version 0.1.0:** the definitions are cached in memory for 10 minutes
+  per instance; the Room table follows with the live updates (CHT-06).
 
 ### Structure (example `temp4hum4.gplot`)
 
@@ -265,12 +267,13 @@ stepped separately for each mode:
 
 ### Data reduction
 
-- Before drawing, every series is reduced with **LTTB**
-  (largest triangle three buckets) to about two points per pixel of width;
-  step types keep the step points (reduction per step), bars are aggregated
-  by the time grid.
-- When zooming, the reduction is redone from the original data.
-- Computed on `Dispatchers.Default`, result as an `ImmutableList`.
+- Before drawing, every series is reduced per pixel column to its first,
+  lowest, highest and last point (**M4**). Unlike LTTB, which the concept
+  first planned, this keeps every peak and every step exact and needs no
+  allocation per point, so it can run on every frame while zooming or
+  panning; it works on the original arrays of the visible range.
+- Points that fall into the same pixel column are therefore never drawn
+  twice; tens of thousands of points stay smooth.
 
 ## 6.6 Interaction
 
@@ -301,6 +304,9 @@ stepped separately for each mode:
 - Later extension: append the new point directly instead of reloading.
 
 ## 6.7 Limits and fallback
+
+**Version 0.1.0** has no fallback yet (CHT-07, phase 2): a plot that cannot
+be rendered natively shows the reason instead, e.g. an unknown data source.
 
 Not rendered natively are:
 

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
@@ -51,6 +52,8 @@ import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
@@ -210,6 +213,24 @@ fun InstanceEditorScreen(
                 }
             }
         }
+        Text(stringResource(R.string.feature_instances_icon), style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            INSTANCE_ICONS.forEach { icon ->
+                val selected = icon == current.icon
+                val label = instanceIconLabel(icon)
+                Box(
+                    Modifier
+                        .size(48.dp)
+                        .then(if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier)
+                        .padding(4.dp)
+                        .selectable(selected = selected, role = Role.RadioButton, onClick = { draft = current.copy(icon = icon) })
+                        .semantics { contentDescription = label },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    InstanceAvatar(name = current.name.ifBlank { hostOf(normalized) }, color = current.color, icon = icon)
+                }
+            }
+        }
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(
@@ -335,17 +356,19 @@ private data class InstanceDraftState(
     val url: String,
     val username: String,
     val color: Long,
+    val icon: String,
     val hasStoredPassword: Boolean,
     /** Kept as an ArrayList so the state stays serializable. */
     val certificatePins: ArrayList<String>,
 ) : java.io.Serializable {
-    fun toDraft() = InstanceDraft(id, name, url, username, color, hasStoredPassword, certificatePins.toList())
+    fun toDraft() = InstanceDraft(id, name, url, username, color, icon, hasStoredPassword, certificatePins.toList())
 
     fun withPins(pins: List<String>) = copy(certificatePins = ArrayList(pins))
 
     companion object {
         fun of(draft: InstanceDraft) = InstanceDraftState(
-            draft.id, draft.name, draft.url, draft.username, draft.color, draft.hasStoredPassword, ArrayList(draft.certificatePins),
+            draft.id, draft.name, draft.url, draft.username, draft.color, draft.icon, draft.hasStoredPassword,
+            ArrayList(draft.certificatePins),
         )
     }
 }

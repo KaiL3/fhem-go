@@ -1,0 +1,18 @@
+Eine native Android-App für FHEM, den Open-Source-Server für die Hausautomation. Sie spricht direkt mit deiner FHEMWEB-Instanz: keine Cloud, kein Konto, kein Tracking.
+
+Funktionen
+• Mehrere FHEM-Installationen, Wechsel mit zwei Tipps; der letzte bekannte Stand ist sofort zu sehen
+• Räume und Gruppen so, wie FHEMWEB sie zeigt
+• Gerätekacheln mit FHEMs eigener Darstellung: stateFormat, devStateIcon, webCmd, widgetOverride
+• Schalter, Schieberegler, Auswahllisten und freie Befehle; der neue Wert erscheint sofort und wird von FHEM bestätigt
+• Live-Aktualisierung über WebSocket oder Long Polling, automatischer Neuaufbau und Abgleich der Verbindung
+• Gerätedetails mit allen Readings, set- und get-Befehlen, Attributen und Internals
+• Native Diagramme für deine SVG-Plots: Zeiträume wie in FHEMWEB, Zoom, Fadenkreuz, Legende, zwei y-Achsen
+• HTTPS auch mit FHEMs selbst signierten Zertifikaten (Fingerabdruck prüfen und anheften), Anmeldung über das allowed-Modul
+• Passwörter verschlüsselt mit dem Android Keystore und nie Teil einer Sicherung
+
+Voraussetzungen
+• FHEM mit FHEMWEB, erreichbar vom Telefon (Heimnetz, VPN oder Reverse Proxy)
+• Android 13 oder neuer
+
+Diese App steht in keiner Verbindung zum FHEM-Projekt.

@@ -3,12 +3,25 @@
 Native Android app for FHEM (Kotlin, Jetpack Compose, Material 3).
 The concept is in [docs/](docs/README.md).
 
-**Status:** skeleton (phase 0). The app starts with a navigation bar and
-placeholder screens. Already done: the FHEM connection layer (HTTP commands
-with CSRF handling, event stream via WebSocket or long poll) with the
-`jsonlist2`, event and widget parsers, LTTB and `KeystoreCredentialVault`; the
-instance list is connected to Room. The connection layer is not yet wired to
-the UI.
+**Status:** version 0.1.0, the MVP of [phase 1](docs/07-roadmap.md#phase-1--mvp),
+not published yet:
+
+- Several FHEM instances with connection test, colour and symbol; switching
+  shows the cached state of the target instance right away.
+- Login via the `allowed` module, passwords encrypted with the Android
+  Keystore; HTTPS including FHEM's self-signed certificates (fingerprint
+  dialog and pinning); warning for HTTP outside the home network.
+- Live connection over WebSocket or long poll with CSRF token, endpoint
+  selection, reconnection and resynchronisation.
+- Rooms and groups as in FHEMWEB, device tiles with FHEM's presentation
+  (`stateFormat`, `devStateIcon`, `webCmd`, `widgetOverride` …), controls with
+  optimistic display, device detail with readings, set/get commands,
+  attributes and internals.
+- Native charts for the SVG plots of an instance: `.gplot` parser, FileLog and
+  DbLog data, FHEM's time ranges, zoom, crosshair, legend, statistics.
+
+Where the implementation deviates from the concept for now is listed in
+[architecture 3.15](docs/03-architecture.md#315-state-of-the-implementation-version-010).
 
 ## Getting started
 
@@ -30,24 +43,48 @@ gradlew.bat test               # all unit tests
 gradlew.bat :core:fhem:test    # only the FHEM protocol tests
 ```
 
+## Release build
+
+```
+gradlew.bat assembleRelease    # app/build/outputs/apk/release/
+```
+
+The release build is shrunk with R8. It is signed if `keystore.properties`
+exists in the project root (ignored by git):
+
+```
+storeFile=<absolute path to the key store>
+storePassword=…
+keyAlias=…
+keyPassword=…
+```
+
+Without the file the APK stays unsigned, which is what F-Droid builds. Keep
+the key store and its password outside the repository and back them up: an
+installed release can only be updated with an APK signed by the same key.
+
 ## Modules
 
 Package and `applicationId`: `de.kail3.fhem.app` (debug build:
 `de.kail3.fhem.app.debug`, so that both can be installed side by side).
 
-| Module | Kind | Contents in the skeleton |
-|--------|------|--------------------------|
-| `app` | Android app | `MainActivity`, `FhemApp` (navigation bar/rail, top app bar), manifest, backup rules, network security config |
+| Module | Kind | Contents |
+|--------|------|----------|
+| `app` | Android app | `MainActivity`, app shell (`FhemApp`: navigation bar/rail, instance chip, connection banner, snackbar), own back stack (`navigation/Screen.kt`), manifest, backup rules, network security config |
 | `build-logic` | Gradle | Convention plugins `fhem.android.application`, `…library`, `…library.compose`, `…feature`, `fhem.hilt`, `fhem.jvm.library`; guard against non-free libraries |
-| `core:model` | Kotlin/JVM | `Instance`, `Endpoint`, `Device`, `Reading`, `SetCommand`, `WidgetSpec`, `ConnectionState` |
-| `core:fhem` | Kotlin/JVM | `FhemEndpoint`, `FhemHttpClient`, `FhemEventStream` (OkHttp), `JsonList2Parser`, `WidgetSpecParser`, `EventLineParser`, `CommandBuilder` – with JUnit tests |
-| `core:testing` | Kotlin/JVM | Recorded, anonymised FHEM data (`Fixtures`, `EventFixtures`); `FakeFhemServer`, a MockWebServer that answers like FHEMWEB |
+| `core:model` | Kotlin/JVM | Domain model: instances, devices, presentation, widget specs, charts, certificates |
+| `core:fhem` | Kotlin/JVM | FHEMWEB protocol: HTTP client, event stream, session with endpoint selection and sync engine, TLS trust per endpoint, parsers for `jsonlist2`, events, widgets, SVG icons, `.gplot` files and log data, presentation resolver, plot time ranges |
+| `core:testing` | Kotlin/JVM | Recorded, anonymised FHEM data (`Fixtures`); `FakeFhemServer`, a MockWebServer that answers like FHEMWEB (also over HTTPS) |
 | `core:security` | Android library | `CredentialVault`, `KeystoreCredentialVault` (AES-256-GCM, StrongBox if available) |
-| `core:data` | Android library | Room database `app.db`, `InstanceRepository` |
-| `core:designsystem` | Android library | `FhemTheme` (colours from the mockups, Dynamic Color), icons, `PlaceholderScreen` |
-| `core:charts` | Android library | Downsampling (`downsampleLttb`) with a test; the renderer follows |
-| `feature:instances` | Feature | Instance list with `ViewModel` and Room – example of the complete path UI → ViewModel → repository → Room |
-| `feature:dashboard`, `rooms`, `device`, `charts`, `events`, `search`, `settings` | Feature | Placeholder screens |
+| `core:data` | Android library | Room databases `app.db`, `cache.db`, `secrets.db`; `SessionManager`, repositories for instances, devices, icons and charts, connection test |
+| `core:designsystem` | Android library | `FhemTheme`, symbols, device tiles and controls (`FhemSlider` …), shared components |
+| `core:charts` | Android library | Chart renderer for Compose: panels per y axis, M4 reduction, gestures, legend, statistics |
+| `feature:instances` | Feature | Instance list, editor with connection test, switcher, certificate dialog |
+| `feature:rooms` | Feature | Room overview and room with groups |
+| `feature:device` | Feature | Device detail |
+| `feature:charts` | Feature | Plot overview and chart screen |
+| `feature:settings` | Feature | Settings entry and about |
+| `feature:dashboard`, `events`, `search` | Feature | Placeholders for phase 2, not part of the app yet |
 
 Dependency rules as in [architecture 3.3](docs/03-architecture.md#33-module-structure):
 feature modules do not know each other, `core:model` and `core:fhem` have no
@@ -121,11 +158,3 @@ Included third-party parts:
 | Part | Where | Licence |
 |------|-------|---------|
 | Material Icons / Material Symbols (Google) – path data of individual icons | `core/designsystem/src/main/res/drawable/`, `app/src/main/res/drawable/ic_launcher_foreground.xml`, `docs/mockups/mockup.js` | Apache-2.0 |
-
-## Deliberate deviations from the concept (for now)
-
-- **Navigation:** the skeleton switches screens via a simple state
-  (`AppDestination`). Navigation 3 (stable by now, 1.2) comes with the first
-  detail screens in phase 1.
-- **Not yet included:** DataStore, Coil, Detekt/ktlint, CI, screenshot
-  tests. The libraries come with the code that needs them.

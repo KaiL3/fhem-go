@@ -216,7 +216,8 @@ sequenceDiagram
    the stream with an overlap (see
    [FHEM interface](02-fhem-interface.md#262-message-format)).
 6. **Write the cache:** store changed devices in Room in batches every 2 s
-   and when pausing.
+   and when pausing. `cache_state` records when the cached devices were last
+   known to match FHEM; that is the time of the "As of" note.
 
 ### Lifecycle (foreground only)
 
@@ -338,6 +339,7 @@ Three separate database files, so that the backup rules apply cleanly
 | `app.db` | `dashboard_item` | `dashboardId`, kind (device, reading, chart, command), reference, position, size, display options |
 | `app.db` | `device_override` | `instanceId`, `device`, tile type, label, hidden, send behaviour, confirmation required |
 | `cache.db` | `device_cache` | `instanceId`, `name`, serialised `Device` (JSON), `updatedAt` |
+| `cache.db` | `cache_state` | `instanceId`, `confirmedAt` (last time the cache matched FHEM) |
 | `cache.db` | `plot_definition_cache` | `instanceId`, `gplotFile`, contents, `fetchedAt` |
 | `secrets.db` | `credential` | Encrypted secrets (ciphertext, IV, key alias) per instance/endpoint – see [Security](04-security.md#42-storing-the-credentials) |
 
@@ -384,8 +386,8 @@ Like FHEMWEB, so that users find their familiar structure:
 - Compose: stable, immutable UI models (`@Immutable`,
   `kotlinx.collections.immutable`), `key`s in lazy lists, value animations
   with `animateFloatAsState`.
-- Chart data is reduced to about two points per pixel before drawing (LTTB),
-  see [Charts](06-charts.md#65-rendering).
+- Chart data is reduced to the first, lowest, highest and last point per
+  pixel column before drawing (M4), see [Charts](06-charts.md#65-rendering).
 - Baseline profile for start-up and scrolling; macrobenchmarks in CI.
 
 ## 3.12 Test strategy
@@ -442,6 +444,24 @@ locally by the app, per instance.
   test against FHEM from `fhem-mirror` (Linux runner with Perl).
 - R8 in release builds, reproducible builds (a prerequisite for F-Droid).
 - F-Droid: no dependency metadata in the APK (`dependenciesInfo`), checksum of
-  the Gradle distribution in the wrapper, store texts later under
-  `fastlane/metadata/android/`.
+  the Gradle distribution in the wrapper, store texts under
+  `fastlane/metadata/android/` (English and German).
 - Automated dependency updates (Renovate or Dependabot).
+
+## 3.15 State of the implementation (version 0.1.0)
+
+The MVP (phase 1) deviates from the concept above where a simpler solution
+was enough for now; each point can be replaced later without touching the
+layers around it.
+
+| Concept | Version 0.1.0 | Why |
+|---------|---------------|-----|
+| Navigation 3 with type-safe routes | A small back stack of its own (`app/navigation/Screen.kt`): a saveable list of screens, `rememberSaveableStateHolder` per screen, back via `BackHandler` | Six screens without deep links did not need a library; ViewModels are activity-scoped |
+| `ProcessLifecycleOwner` | `MainActivity.onStart`/`onStop` call `SessionManager.resume`/`pause` | The app has one activity; same effect without another dependency |
+| DataStore for the last active instance | `SharedPreferences` (`session.xml`) | One value; DataStore follows with the app settings |
+| Coil 3 with SVG decoder for FHEM icons | Own parser for FHEM's SVG icons (`SvgIconParser`), drawn as `ImageVector`, loaded through the session's OkHttp client | FHEM icons use a small SVG subset; no image library needed |
+| `CommandDispatcher` | Part of `SessionDeviceRepository` (send, pending state, feedback) | One place is enough for the MVP |
+| `plot_definition_cache` in Room | In-memory cache for 10 minutes per instance | Room table with the live updates of charts (CHT-06) |
+| LTTB for chart data | M4 per pixel column (see [Charts 6.5](06-charts.md#65-rendering)) | Exact peaks and steps, cheap enough for every frame |
+
+Still open from phase 0: Detekt/ktlint, CI and screenshot tests.

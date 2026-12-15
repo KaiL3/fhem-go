@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -183,15 +184,46 @@ private fun InstanceItem(
 
 @Composable
 fun InstanceAvatar(instance: Instance, modifier: Modifier = Modifier) {
+    InstanceAvatar(instance.name, instance.color, instance.icon, modifier)
+}
+
+/** Circle in the instance colour with its symbol, or the first letter of [name]. */
+@Composable
+fun InstanceAvatar(name: String, color: Long, icon: String, modifier: Modifier = Modifier) {
     Box(
         modifier
             .size(40.dp)
-            .background(Color(instance.color), CircleShape),
+            .background(Color(color), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Text(instance.name.take(1).uppercase(), color = Color.White, style = MaterialTheme.typography.titleMedium)
+        val symbol = instanceSymbol(icon)
+        if (symbol != null) {
+            Icon(symbol, contentDescription = null, tint = Color.White)
+        } else {
+            Text(name.take(1).uppercase(), color = Color.White, style = MaterialTheme.typography.titleMedium)
+        }
     }
 }
+
+/** The symbol of an [INSTANCE_ICONS] key; null for `letter` and unknown keys. */
+private fun instanceSymbol(icon: String): ImageVector? = when (icon) {
+    "home" -> FhemSymbols.Room
+    "office" -> FhemSymbols.Building
+    "holiday" -> FhemSymbols.Sun
+    "garden" -> FhemSymbols.Tree
+    else -> null
+}
+
+@Composable
+internal fun instanceIconLabel(icon: String): String = stringResource(
+    when (icon) {
+        "home" -> R.string.feature_instances_icon_home
+        "office" -> R.string.feature_instances_icon_office
+        "holiday" -> R.string.feature_instances_icon_holiday
+        "garden" -> R.string.feature_instances_icon_garden
+        else -> R.string.feature_instances_icon_letter
+    },
+)
 
 /**
  * Bottom sheet of the instance chip (docs/05-ui-ux.md, 5.3.2): switch with

@@ -1,0 +1,1 @@
+First test version: instances with connection test, rooms, devices with controls, device detail, native charts, HTTPS with self-signed certificates, cached state per instance.

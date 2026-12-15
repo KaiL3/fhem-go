@@ -1,0 +1,1 @@
+Erste Testversion: Instanzen mit Verbindungstest, Räume, Geräte mit Bedienelementen, Gerätedetails, native Diagramme, HTTPS mit selbst signierten Zertifikaten, zwischengespeicherter Stand je Instanz.

@@ -24,6 +24,7 @@ data class InstanceDraft(
     val url: String = "",
     val username: String = "",
     val color: Long = INSTANCE_COLORS.first(),
+    val icon: String = INSTANCE_ICONS.first(),
     val hasStoredPassword: Boolean = false,
     /** Public keys the user trusted for a self-signed certificate (SEC-03). */
     val certificatePins: List<String> = emptyList(),
@@ -31,6 +32,12 @@ data class InstanceDraft(
 
 /** Colours offered for an instance; the instance colour marks which house the app shows. */
 val INSTANCE_COLORS = listOf(0xFF00897B, 0xFF1E88E5, 0xFF8E24AA, 0xFFE53935, 0xFFFB8C00, 0xFF43A047, 0xFF6D4C41, 0xFF546E7A)
+
+/**
+ * Symbols offered for an instance; [Instance.icon] holds the key. `letter`
+ * shows the first letter of the name.
+ */
+val INSTANCE_ICONS = listOf("letter", "home", "office", "holiday", "garden")
 
 /** Instance list, switcher and editor (INS-01 … INS-04). */
 @HiltViewModel
@@ -74,6 +81,7 @@ class InstancesViewModel @Inject constructor(
             url = endpoint?.url.orEmpty(),
             username = instance.username.orEmpty(),
             color = instance.color,
+            icon = instance.icon,
             hasStoredPassword = hasPassword,
             certificatePins = endpoint?.certificatePins.orEmpty(),
         )
@@ -101,7 +109,7 @@ class InstancesViewModel @Inject constructor(
             id = id,
             name = draft.name.trim().ifEmpty { hostOf(draft.url) },
             color = draft.color,
-            icon = existing?.icon ?: "home",
+            icon = draft.icon,
             endpoints = listOf(Endpoint(url = normalizeUrl(draft.url), priority = 0, certificatePins = draft.certificatePins)),
             username = username,
             fhemWebName = existing?.fhemWebName,

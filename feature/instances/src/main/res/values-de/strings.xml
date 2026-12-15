@@ -24,6 +24,12 @@
   <string name="feature_instances_hide_password">Passwort verbergen</string>
   <string name="feature_instances_name">Name</string>
   <string name="feature_instances_color">Farbe</string>
+  <string name="feature_instances_icon">Symbol</string>
+  <string name="feature_instances_icon_letter">Anfangsbuchstabe</string>
+  <string name="feature_instances_icon_home">Zuhause</string>
+  <string name="feature_instances_icon_office">Büro</string>
+  <string name="feature_instances_icon_holiday">Ferienhaus</string>
+  <string name="feature_instances_icon_garden">Garten</string>
   <string name="feature_instances_test">Verbindung testen</string>
   <string name="feature_instances_save">Speichern</string>
   <string name="feature_instances_http_warning">Diese Adresse liegt außerhalb deines Heimnetzes und ist unverschlüsselt. Passwort und Befehle können unterwegs mitgelesen werden. Verwende wenn möglich HTTPS.</string>
