@@ -85,6 +85,7 @@ fun DeviceScreen(
     val enabled = state == ConnectionState.Live
     var filter by rememberSaveable(name) { mutableStateOf("") }
     var showGets by rememberSaveable(name) { mutableStateOf(false) }
+    var showReadings by rememberSaveable(name) { mutableStateOf(true) }
     var showAttributes by rememberSaveable(name) { mutableStateOf(false) }
     var showInternals by rememberSaveable(name) { mutableStateOf(false) }
     var getAnswer by remember { mutableStateOf<Pair<String, String>?>(null) }
@@ -152,9 +153,17 @@ fun DeviceScreen(
             item(key = "getList") { GetCommands(name, enabled, viewModel, runGet) }
         }
 
-        item(key = "readings") { SectionHeader(stringResource(R.string.feature_device_readings)) }
-        items(current.readings.values.sortedBy { it.name.lowercase() }, key = { "reading:${it.name}" }) { reading ->
-            ReadingRow(reading)
+        item(key = "readings") {
+            ExpandableHeader(
+                stringResource(R.string.feature_device_readings, current.readings.size),
+                showReadings,
+                onToggle = { showReadings = !showReadings },
+            )
+        }
+        if (showReadings) {
+            items(current.readings.values.sortedBy { it.name.lowercase() }, key = { "reading:${it.name}" }) { reading ->
+                ReadingRow(reading)
+            }
         }
 
         item(key = "attributes") {

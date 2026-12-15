@@ -1,6 +1,7 @@
 package de.kail3.fhem.app.core.data.session
 
 import de.kail3.fhem.app.core.data.FakeActiveInstanceStore
+import de.kail3.fhem.app.core.data.FakeAppSettings
 import de.kail3.fhem.app.core.data.FakeCredentialStore
 import de.kail3.fhem.app.core.data.FakeDeviceCache
 import de.kail3.fhem.app.core.data.FakeInstanceRepository
@@ -67,7 +68,7 @@ class SessionManagerTest {
             jitter = 0.0,
         ),
     )
-    private val devices = SessionDeviceRepository(manager, scope)
+    private val devices = SessionDeviceRepository(manager, FakeAppSettings(), scope)
 
     private val home = InstanceId("home")
 
@@ -121,7 +122,8 @@ class SessionManagerTest {
         manager.resume()
 
         manager.connectionState.await { it == ConnectionState.AuthFailed }
-        assertEquals(ConnectionProblem.Kind.LoginRejected, manager.problem.value?.kind)
+        // The problem is derived from the session's last error and may follow a moment later.
+        assertEquals(ConnectionProblem.Kind.LoginRejected, manager.problem.await { it != null }?.kind)
 
         credentials.savePassword(home, "secret".toCharArray())
         manager.connectionState.await { it == ConnectionState.Live }

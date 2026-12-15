@@ -8,6 +8,7 @@ import de.kail3.fhem.app.core.data.database.CredentialEntity
 import de.kail3.fhem.app.core.data.instance.ActiveInstanceStore
 import de.kail3.fhem.app.core.data.instance.InstanceRepository
 import de.kail3.fhem.app.core.data.session.NetworkMonitor
+import de.kail3.fhem.app.core.data.settings.AppSettings
 import de.kail3.fhem.app.core.model.Device
 import de.kail3.fhem.app.core.model.Endpoint
 import de.kail3.fhem.app.core.model.Instance
@@ -161,5 +162,18 @@ class FakeDeviceCache : DeviceCache {
     override suspend fun clear(id: InstanceId) {
         devices.remove(id)
         confirmedAt.remove(id)
+    }
+}
+
+class FakeAppSettings : AppSettings {
+    override val showHiddenDevices = MutableStateFlow(false)
+    override val dynamicColor = MutableStateFlow(true)
+
+    override fun setShowHiddenDevices(show: Boolean) {
+        showHiddenDevices.value = show
+    }
+
+    override fun setDynamicColor(enabled: Boolean) {
+        dynamicColor.value = enabled
     }
 }

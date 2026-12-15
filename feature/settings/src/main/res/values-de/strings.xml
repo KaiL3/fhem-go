@@ -3,6 +3,11 @@
   <string name="feature_settings_instances">Instanzen</string>
   <string name="feature_settings_manage_instances">Instanzen verwalten</string>
   <string name="feature_settings_instances_description">FHEM-Server hinzufügen, bearbeiten, sortieren und löschen</string>
+  <string name="feature_settings_display">Darstellung</string>
+  <string name="feature_settings_show_hidden">Versteckte Geräte anzeigen</string>
+  <string name="feature_settings_show_hidden_description">Geräte im FHEM-Raum „hidden“, in all ihren Räumen und in einem eigenen Raum</string>
+  <string name="feature_settings_dynamic_color">Farben vom Hintergrundbild</string>
+  <string name="feature_settings_dynamic_color_description">Aus: die eigenen Farben der App</string>
   <string name="feature_settings_about">Über</string>
   <string name="feature_settings_version">Version</string>
   <string name="feature_settings_license">Lizenz</string>

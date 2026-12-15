@@ -64,6 +64,24 @@ class PresentationTest {
     }
 
     @Test
+    fun `leaves out devices of the room hidden unless asked to show them`() {
+        val outlines = listOf(
+            synthetic("").copy(name = "both", rooms = listOf("hidden", "R")),
+            synthetic("").copy(name = "visible", rooms = listOf("R")),
+            synthetic("").copy(name = "only", rooms = listOf("hidden")),
+        ).map { it.outline() }
+
+        val normal = StructureBuilder.build(outlines, null)
+        val all = StructureBuilder.build(outlines, null, showHidden = true)
+
+        assertEquals(listOf("R"), normal.rooms.map { it.name })
+        assertEquals(listOf("visible"), normal.room("R")!!.groups.flatMap { it.devices })
+        assertEquals(listOf("R", RoomOutline.HIDDEN), all.rooms.map { it.name })
+        assertEquals(listOf("both", "visible"), all.room("R")!!.groups.flatMap { it.devices })
+        assertEquals(listOf("both", "only"), all.room(RoomOutline.HIDDEN)!!.groups.flatMap { it.devices })
+    }
+
+    @Test
     fun `groups devices without group by their type`() {
         val outdoor = StructureBuilder.build(devices.values.map { it.outline() }, web.outline()).room("Outdoor")!!
 
@@ -72,10 +90,13 @@ class PresentationTest {
 
     @Test
     fun `moves technical devices to the system section`() {
-        val central = StructureBuilder.build(devices.values.map { it.outline() }, web.outline()).room("Central")!!
+        // WEB is in the rooms Central and hidden, as in FHEM's default configuration.
+        val outlines = devices.values.map { it.outline() }
+        val central = StructureBuilder.build(outlines, web.outline(), showHidden = true).room("Central")!!
 
         assertEquals(listOf("WEB"), central.system)
         assertFalse(central.groups.any { "WEB" in it.devices })
+        assertTrue(StructureBuilder.build(outlines, web.outline()).room("Central")?.system.orEmpty().isEmpty())
     }
 
     @Test
@@ -214,6 +235,19 @@ class PresentationTest {
         assertEquals(listOf("21.5 °C"), presentation.stateLines)
         assertEquals("desired-temp", (presentation.controlRows.single().single() as Control.Widget).setName)
         assertEquals(TileType.Thermostat, presentation.tileType)
+    }
+
+    @Test
+    fun `draws a switch as on only in a state that says so`() {
+        fun active(state: String, readings: Map<String, String> = emptyMap()) =
+            DevicePresentationResolver.resolve(synthetic("on:noArg off:noArg", state = state, readings = readings)).isActive
+
+        assertTrue(active("on"))
+        assertTrue(active("on-for-timer 600"))
+        assertFalse(active("off"))
+        assertFalse(active("not_allowed\n0.00 kW"))
+        // stateFormat shows something else, the state reading still says on.
+        assertTrue(active("1250 W", readings = mapOf("state" to "on")))
     }
 
     @Test

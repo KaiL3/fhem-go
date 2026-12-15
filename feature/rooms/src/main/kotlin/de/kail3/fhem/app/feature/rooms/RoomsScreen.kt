@@ -91,5 +91,8 @@ private fun RoomCard(room: RoomOutline, onClick: () -> Unit) {
 
 /** FHEMWEB's "Unsorted" room in the app's language; other rooms keep their FHEM name. */
 @Composable
-fun roomLabel(name: String): String =
-    if (name == RoomOutline.UNSORTED) stringResource(R.string.feature_rooms_unsorted) else name
+fun roomLabel(name: String): String = when (name) {
+    RoomOutline.UNSORTED -> stringResource(R.string.feature_rooms_unsorted)
+    RoomOutline.HIDDEN -> stringResource(R.string.feature_rooms_hidden)
+    else -> name
+}

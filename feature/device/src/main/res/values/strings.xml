@@ -6,7 +6,7 @@
   <string name="feature_device_filter">Filter commands</string>
   <string name="feature_device_gets">Queries (get)</string>
   <string name="feature_device_no_gets">This device offers no queries.</string>
-  <string name="feature_device_readings">Readings</string>
+  <string name="feature_device_readings">Readings (%1$d)</string>
   <string name="feature_device_attributes">Attributes (%1$d)</string>
   <string name="feature_device_internals">Internals (%1$d)</string>
   <string name="feature_device_empty_answer">(empty answer)</string>

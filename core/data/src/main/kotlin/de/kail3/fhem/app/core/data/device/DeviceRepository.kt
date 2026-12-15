@@ -2,6 +2,7 @@ package de.kail3.fhem.app.core.data.device
 
 import de.kail3.fhem.app.core.data.di.ApplicationScope
 import de.kail3.fhem.app.core.data.session.SessionManager
+import de.kail3.fhem.app.core.data.settings.AppSettings
 import de.kail3.fhem.app.core.fhem.CommandBuilder
 import de.kail3.fhem.app.core.fhem.FhemException
 import de.kail3.fhem.app.core.fhem.FhemHttpClient
@@ -94,6 +95,7 @@ interface DeviceRepository {
 @Singleton
 class SessionDeviceRepository @Inject constructor(
     private val sessions: SessionManager,
+    private val settings: AppSettings,
     @param:ApplicationScope private val scope: CoroutineScope,
 ) : DeviceRepository {
 
@@ -110,8 +112,8 @@ class SessionDeviceRepository @Inject constructor(
             if (session == null) {
                 flowOf(HomeStructure.EMPTY)
             } else {
-                combine(session.devices.structure, webInstance(session)) { structure, web ->
-                    StructureBuilder.build(structure.values, web?.outline())
+                combine(session.devices.structure, webInstance(session), settings.showHiddenDevices) { structure, web, showHidden ->
+                    StructureBuilder.build(structure.values, web?.outline(), showHidden)
                 }
             }
         }.distinctUntilChanged().flowOn(Dispatchers.Default)

@@ -86,6 +86,8 @@ object DevicePresentationResolver {
         }
 
         val firstState = device.state.substringBefore('\n').trim()
+        // The state reading keeps the plain value when stateFormat changes what STATE shows.
+        val plainState = device.readings["state"]?.value?.trim()?.takeIf { it.isNotEmpty() } ?: firstState
         val tileType = tileType(device, sets)
         return DevicePresentation(
             name = device.name,
@@ -96,7 +98,7 @@ object DevicePresentationResolver {
             stateIcon = icon,
             iconAction = action,
             controlRows = controls(device, commandList, sets, firstState),
-            isActive = isActive(tileType, firstState, offText),
+            isActive = isActive(tileType, plainState, onText, offText),
         )
     }
 
@@ -233,11 +235,23 @@ object DevicePresentationResolver {
         }
     }
 
-    private fun isActive(tileType: TileType, state: String, offText: String): Boolean = when (tileType) {
-        TileType.Switch, TileType.Dimmer -> state.lowercase() !in INACTIVE_STATES && !state.equals(offText, true)
-        TileType.Contact -> state.lowercase() == "open" || state.lowercase() == "tilted"
-        else -> false
+    /**
+     * Whether the tile is drawn as "on". A switch is on only in a state that
+     * says so (`on`, `on-for-timer …`, `on-till …` or the `eventMap` text);
+     * an unknown state such as `not_allowed` stays neutral. A dimmer is on in
+     * every state but off and zero.
+     */
+    private fun isActive(tileType: TileType, state: String, onText: String, offText: String): Boolean {
+        val lower = state.lowercase()
+        return when (tileType) {
+            TileType.Switch -> state.equals(onText, true) || lower == "on" || lower.startsWith("on-") || lower.startsWith("on ")
+            TileType.Dimmer -> lower !in INACTIVE_STATES && !state.equals(offText, true) && numericZero.matchEntire(lower) == null
+            TileType.Contact -> lower == "open" || lower == "tilted"
+            else -> false
+        }
     }
+
+    private val numericZero = Regex("""(?:dim)?0+(?:[.,]0+)?\s*%?""")
 
     private val LEVEL_SETS = setOf("pct", "dim", "brightness", "level", "bri")
     private val CONTACT_STATES = setOf("open", "closed", "tilted")

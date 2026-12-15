@@ -16,4 +16,5 @@
     <item quantity="one">%1$d chart</item>
     <item quantity="other">%1$d charts</item>
   </plurals>
+  <string name="feature_rooms_hidden">Hidden</string>
 </resources>

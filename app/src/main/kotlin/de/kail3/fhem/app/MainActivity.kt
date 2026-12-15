@@ -4,8 +4,11 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import de.kail3.fhem.app.core.data.session.SessionManager
+import de.kail3.fhem.app.core.data.settings.AppSettings
 import de.kail3.fhem.app.core.designsystem.theme.FhemTheme
 import de.kail3.fhem.app.ui.FhemApp
 import javax.inject.Inject
@@ -16,11 +19,15 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var sessions: SessionManager
 
+    @Inject
+    lateinit var settings: AppSettings
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            FhemTheme {
+            val dynamicColor by settings.dynamicColor.collectAsStateWithLifecycle()
+            FhemTheme(dynamicColor = dynamicColor) {
                 FhemApp()
             }
         }

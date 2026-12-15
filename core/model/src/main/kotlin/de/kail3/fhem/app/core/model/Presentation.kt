@@ -28,6 +28,9 @@ data class RoomOutline(
     companion object {
         /** FHEMWEB's room for devices without a `room` attribute. */
         const val UNSORTED = "Unsorted"
+
+        /** FHEM's room for devices that are not to be shown; the app hides them unless asked to. */
+        const val HIDDEN = "hidden"
     }
 }
 

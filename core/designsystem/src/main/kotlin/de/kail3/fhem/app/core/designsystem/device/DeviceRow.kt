@@ -21,6 +21,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,6 +61,7 @@ fun DeviceRow(
     val colors = MaterialTheme.colorScheme
     val container = if (presentation.isActive) colors.primaryContainer else colors.surfaceContainer
     val content = if (presentation.isActive) colors.onPrimaryContainer else colors.onSurface
+    val tileColors = if (presentation.isActive) TileColors(container, content) else null
     val border = if (pending) {
         val alpha by rememberInfiniteTransition(label = "pending").animateFloat(
             initialValue = 0.3f,
@@ -67,7 +69,7 @@ fun DeviceRow(
             animationSpec = infiniteRepeatable(tween(700), RepeatMode.Reverse),
             label = "pendingAlpha",
         )
-        BorderStroke(2.dp, colors.primary.copy(alpha = alpha))
+        BorderStroke(2.dp, (if (presentation.isActive) content else colors.primary).copy(alpha = alpha))
     } else {
         null
     }
@@ -103,7 +105,9 @@ fun DeviceRow(
                 }
             }
             if (presentation.controlRows.isNotEmpty()) {
-                ControlRows(presentation.controlRows, enabled, onCommand)
+                CompositionLocalProvider(LocalTileColors provides tileColors) {
+                    ControlRows(presentation.controlRows, enabled, onCommand)
+                }
             }
         }
     }

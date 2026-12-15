@@ -1,10 +1,12 @@
 package de.kail3.fhem.app.core.designsystem.device
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,7 +18,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.background
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -32,6 +33,8 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderColors
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -105,9 +108,11 @@ fun ControlRows(
 private fun CommandButton(button: Control.Button, enabled: Boolean, onCommand: (DeviceCommand) -> Unit) {
     val label = readableCommand(button.label)
     if (button.isCurrent) {
-        FilledTonalButton(onClick = { onCommand(button.command) }, enabled = enabled) { Text(label, maxLines = 1) }
+        FilledTonalButton(onClick = { onCommand(button.command) }, enabled = enabled, colors = selectedButtonColors()) {
+            Text(label, maxLines = 1)
+        }
     } else {
-        OutlinedButton(onClick = { onCommand(button.command) }, enabled = enabled) { Text(label, maxLines = 1) }
+        TileOutlinedButton(onClick = { onCommand(button.command) }, enabled = enabled) { Text(label, maxLines = 1) }
     }
 }
 
@@ -150,7 +155,7 @@ fun WidgetControl(
             },
         )
         is WidgetSpec.Select -> SelectControl(label, spec.options, value, enabled, onSend, modifier)
-        WidgetSpec.NoArg -> OutlinedButton(onClick = { onSend("") }, enabled = enabled, modifier = modifier) {
+        WidgetSpec.NoArg -> TileOutlinedButton(onClick = { onSend("") }, enabled = enabled, modifier = modifier) {
             Text(label ?: stringResource(R.string.designsystem_send))
         }
         else -> DialogControl(label, spec, value, enabled, onSend, modifier)
@@ -219,6 +224,7 @@ private fun NumberSlider(
             },
             enabled = enabled,
             steps = if (stepCount in 1..100) stepCount else 0,
+            colors = tileSliderColors(),
             modifier = Modifier.semantics { contentDescription = listOfNotNull(label, text).joinToString(" ") },
         )
     }
@@ -250,13 +256,14 @@ private fun SelectControl(
                         onClick = { onSend(option) },
                         enabled = enabled,
                         shape = SegmentedButtonDefaults.itemShape(index, shown.size),
+                        colors = segmentedColors(),
                     ) { Text(option, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
             }
         } else {
             var expanded by remember { mutableStateOf(false) }
             Box {
-                OutlinedButton(onClick = { expanded = true }, enabled = enabled) {
+                TileOutlinedButton(onClick = { expanded = true }, enabled = enabled) {
                     Text(value?.takeIf { it.isNotBlank() } ?: stringResource(R.string.designsystem_choose), maxLines = 1)
                     Icon(FhemSymbols.ExpandMore, null, Modifier.size(18.dp))
                 }
@@ -298,7 +305,7 @@ private fun DialogControl(
             colorOf(value)?.let { Box(Modifier.size(24.dp).background(it, CircleShape)) }
             Spacer(Modifier.width(8.dp))
         }
-        OutlinedButton(onClick = { open = true }, enabled = enabled) { Text(stringResource(R.string.designsystem_change)) }
+        TileOutlinedButton(onClick = { open = true }, enabled = enabled) { Text(stringResource(R.string.designsystem_change)) }
     }
     if (open) {
         val close = { open = false }
@@ -442,6 +449,24 @@ fun SendButton(onClick: () -> Unit, enabled: Boolean) {
     Button(onClick = onClick, enabled = enabled) { Text(stringResource(R.string.designsystem_send)) }
 }
 
+/** An outlined button that keeps its contrast on an active tile (see [TileColors]). */
+@Composable
+private fun TileOutlinedButton(
+    onClick: () -> Unit,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier,
+        colors = outlinedButtonColors(),
+        border = outlinedButtonBorder(enabled),
+        content = content,
+    )
+}
+
 /** Material slider driven by a plain value, on top of the [SliderState] API. */
 @Composable
 fun FhemSlider(
@@ -452,6 +477,7 @@ fun FhemSlider(
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     steps: Int = 0,
     onValueChangeFinished: (() -> Unit)? = null,
+    colors: SliderColors = SliderDefaults.colors(),
 ) {
     val state = remember(steps, valueRange) { SliderState(value, steps, valueRange) }
     SideEffect { if (state.value != value) state.value = value }
@@ -461,5 +487,6 @@ fun FhemSlider(
         modifier = modifier,
         enabled = enabled,
         onValueChangeFinished = onValueChangeFinished,
+        colors = colors,
     )
 }

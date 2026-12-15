@@ -24,7 +24,7 @@ control centre of the home, not like a web page in a frame.
 | State | Presentation |
 |-------|--------------|
 | Off / idle | `surfaceContainer`, icon in `onSurfaceVariant` |
-| On / active | `primaryContainer`, filled icon in `onPrimaryContainer` |
+| On / active | `primaryContainer`, filled icon in `onPrimaryContainer`; buttons and sliders on the tile in `onPrimaryContainer` (the button of the current state inverted), because in some Dynamic Color schemes `primary` hardly differs from `primaryContainer`. A switch counts as on only in a state that says so (`on`, `on-for-timer …`, the `eventMap` text); other states stay neutral |
 | Pending (command on its way) | Active colour with a gently pulsing border |
 | Warning (window open, battery low) | `tertiaryContainer` or `errorContainer` |
 | Stale (offline, cache) | Muted (reduced opacity), small clock icon with timestamp |
@@ -182,7 +182,9 @@ Details in [Charts](06-charts.md). In landscape, full screen with all tools.
 ### 5.3.8 Settings
 
 - **Appearance:** colour source (system/instance colour), light/dark/system,
-  pure black, tile or list view, show/hide the "System" section.
+  pure black, tile or list view, show/hide the "System" section, show
+  hidden devices (room `hidden`). Version 0.1.0 offers "Show hidden
+  devices" and "Colours from the wallpaper" (off: the app's teal scheme).
 - **Control:** default send behaviour for sliders (on release / live),
   haptics on/off.
 - **Security:** app lock, lock timeout, prevent screenshots, trust user CAs.

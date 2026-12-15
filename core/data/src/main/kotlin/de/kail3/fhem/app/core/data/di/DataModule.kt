@@ -29,6 +29,8 @@ import de.kail3.fhem.app.core.data.instance.InstanceRepository
 import de.kail3.fhem.app.core.data.instance.PreferencesActiveInstanceStore
 import de.kail3.fhem.app.core.data.instance.RoomInstanceRepository
 import de.kail3.fhem.app.core.data.session.ConnectivityNetworkMonitor
+import de.kail3.fhem.app.core.data.settings.AppSettings
+import de.kail3.fhem.app.core.data.settings.PreferencesAppSettings
 import de.kail3.fhem.app.core.data.session.NetworkMonitor
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -117,6 +119,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindIconRepository(impl: SessionIconRepository): IconRepository
+
+    @Binds
+    abstract fun bindAppSettings(impl: PreferencesAppSettings): AppSettings
 
     @Binds
     abstract fun bindDeviceCache(impl: RoomDeviceCache): DeviceCache

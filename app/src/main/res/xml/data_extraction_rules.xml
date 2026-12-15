@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Only app.db, the last active instance and the settings are backed up; cache.db is rebuilt and
+  Only app.db, the last active instance (session.xml) and the settings
+  (settings.xml) are backed up; cache.db is rebuilt and
   secrets.db is useless without the Keystore key of this device
   (docs/04-security.md, section 4.5).
 -->
@@ -11,6 +12,7 @@
     <include domain="database" path="app.db-shm" />
     <include domain="file" path="datastore/" />
     <include domain="sharedpref" path="session.xml" />
+    <include domain="sharedpref" path="settings.xml" />
   </cloud-backup>
   <device-transfer>
     <include domain="database" path="app.db" />
@@ -18,5 +20,6 @@
     <include domain="database" path="app.db-shm" />
     <include domain="file" path="datastore/" />
     <include domain="sharedpref" path="session.xml" />
+    <include domain="sharedpref" path="settings.xml" />
   </device-transfer>
 </data-extraction-rules>

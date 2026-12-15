@@ -1,0 +1,86 @@
+package de.kail3.fhem.app.core.designsystem.device
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.SegmentedButtonColors
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SliderColors
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+
+/**
+ * Colours of an active ("on") tile. Controls on it are drawn in the tile's
+ * content colour instead of the primary colour: with some Dynamic Color
+ * schemes (e.g. the monochrome one) the primary colour is almost the
+ * container colour of an active tile and buttons would become unreadable.
+ */
+@Immutable
+internal data class TileColors(val container: Color, val content: Color)
+
+/** Null outside an active tile; controls then use the theme defaults. */
+internal val LocalTileColors = compositionLocalOf<TileColors?> { null }
+
+private const val DISABLED_ALPHA = 0.38f
+private const val BORDER_ALPHA = 0.6f
+private const val TRACK_ALPHA = 0.3f
+
+@Composable
+internal fun outlinedButtonColors(): ButtonColors = LocalTileColors.current?.let { tile ->
+    ButtonDefaults.outlinedButtonColors(
+        contentColor = tile.content,
+        disabledContentColor = tile.content.copy(alpha = DISABLED_ALPHA),
+    )
+} ?: ButtonDefaults.outlinedButtonColors()
+
+@Composable
+internal fun outlinedButtonBorder(enabled: Boolean): BorderStroke = LocalTileColors.current?.let { tile ->
+    BorderStroke(1.dp, tile.content.copy(alpha = if (enabled) BORDER_ALPHA else DISABLED_ALPHA / 2))
+} ?: ButtonDefaults.outlinedButtonBorder(enabled)
+
+/** The button of the current state: inverted on an active tile, so it stands out. */
+@Composable
+internal fun selectedButtonColors(): ButtonColors = LocalTileColors.current?.let { tile ->
+    ButtonDefaults.filledTonalButtonColors(
+        containerColor = tile.content,
+        contentColor = tile.container,
+        disabledContainerColor = tile.content.copy(alpha = DISABLED_ALPHA / 3),
+        disabledContentColor = tile.content.copy(alpha = DISABLED_ALPHA),
+    )
+} ?: ButtonDefaults.filledTonalButtonColors()
+
+@Composable
+internal fun tileSliderColors(): SliderColors = LocalTileColors.current?.let { tile ->
+    SliderDefaults.colors(
+        thumbColor = tile.content,
+        activeTrackColor = tile.content,
+        activeTickColor = tile.container,
+        inactiveTrackColor = tile.content.copy(alpha = TRACK_ALPHA),
+        inactiveTickColor = tile.content,
+        disabledThumbColor = tile.content.copy(alpha = DISABLED_ALPHA),
+        disabledActiveTrackColor = tile.content.copy(alpha = DISABLED_ALPHA),
+        disabledInactiveTrackColor = tile.content.copy(alpha = DISABLED_ALPHA / 3),
+    )
+} ?: SliderDefaults.colors()
+
+@Composable
+internal fun segmentedColors(): SegmentedButtonColors = LocalTileColors.current?.let { tile ->
+    SegmentedButtonDefaults.colors(
+        activeContainerColor = tile.content,
+        activeContentColor = tile.container,
+        activeBorderColor = tile.content.copy(alpha = BORDER_ALPHA),
+        inactiveContainerColor = Color.Transparent,
+        inactiveContentColor = tile.content,
+        inactiveBorderColor = tile.content.copy(alpha = BORDER_ALPHA),
+        disabledActiveContainerColor = tile.content.copy(alpha = DISABLED_ALPHA / 3),
+        disabledActiveContentColor = tile.content.copy(alpha = DISABLED_ALPHA),
+        disabledActiveBorderColor = tile.content.copy(alpha = DISABLED_ALPHA / 2),
+        disabledInactiveContainerColor = Color.Transparent,
+        disabledInactiveContentColor = tile.content.copy(alpha = DISABLED_ALPHA),
+        disabledInactiveBorderColor = tile.content.copy(alpha = DISABLED_ALPHA / 2),
+    )
+} ?: SegmentedButtonDefaults.colors()

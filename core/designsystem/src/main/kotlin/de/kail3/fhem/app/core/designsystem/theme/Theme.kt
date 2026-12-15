@@ -8,7 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 /**
- * App theme: Dynamic Color from the wallpaper, or the teal scheme when it is off.
+ * App theme: Dynamic Color from the wallpaper, or the app's teal scheme when
+ * the user switched it off in the settings.
  * Per-instance seed colors and Material 3 Expressive follow later
  * (docs/05-ui-ux.md, section 5.1).
  */

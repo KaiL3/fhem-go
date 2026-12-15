@@ -19,19 +19,22 @@ object StructureBuilder {
         "HMinfo", "HMUARTLGW", "CUL", "HMLAN", "deCONZ", "HUEBridge", "SIGNALduino", "update",
     )
 
-    private const val HIDDEN_ROOM = "hidden"
-
     /**
      * @param web the FHEMWEB instance the app talks to; its `hiddenroom`,
      *   `hiddengroup` and `sortRooms` apply.
+     * @param showHidden show the devices of the room `hidden`, in all their
+     *   rooms and in `hidden` itself. Otherwise such a device is left out
+     *   everywhere, even if it is in other rooms as well.
      */
-    fun build(devices: Collection<DeviceOutline>, web: DeviceOutline?): HomeStructure {
-        val hiddenRooms = web?.attributes?.get("hiddenroom").splitList() + HIDDEN_ROOM
+    fun build(devices: Collection<DeviceOutline>, web: DeviceOutline?, showHidden: Boolean = false): HomeStructure {
+        val hiddenRooms = web?.attributes?.get("hiddenroom").splitList().toSet()
+            .let { if (showHidden) it - RoomOutline.HIDDEN else it + RoomOutline.HIDDEN }
         val hiddenGroups = web?.attributes?.get("hiddengroup").splitList().toSet()
         val hiddenGroupPattern = web?.attributes?.get("hiddengroupRegexp")?.toAnchoredRegex()
 
         val byRoom = linkedMapOf<String, MutableList<DeviceOutline>>()
         for (device in devices) {
+            if (!showHidden && RoomOutline.HIDDEN in device.rooms) continue
             val rooms = device.rooms.ifEmpty { listOf(RoomOutline.UNSORTED) }
             for (room in rooms) {
                 if (room in hiddenRooms) continue

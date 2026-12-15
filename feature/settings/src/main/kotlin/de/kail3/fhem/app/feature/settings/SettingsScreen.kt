@@ -5,27 +5,36 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.kail3.fhem.app.core.designsystem.component.SectionHeader
 import de.kail3.fhem.app.core.designsystem.icon.FhemSymbols
 
-/**
- * Settings (docs/05-ui-ux.md, 5.3.8). The first version has no options of its
- * own yet: instances and information about the app.
- */
+/** Settings (docs/05-ui-ux.md, 5.3.8): instances, display options and information about the app. */
 @Composable
-fun SettingsScreen(onManageInstances: () -> Unit, modifier: Modifier = Modifier) {
+fun SettingsScreen(
+    onManageInstances: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: SettingsViewModel = hiltViewModel(),
+) {
     val context = LocalContext.current
     val version = remember(context) { versionOf(context) }
+    val showHidden by viewModel.showHiddenDevices.collectAsStateWithLifecycle()
+    val dynamicColor by viewModel.dynamicColor.collectAsStateWithLifecycle()
     Column(
         modifier
             .fillMaxSize()
@@ -39,6 +48,20 @@ fun SettingsScreen(onManageInstances: () -> Unit, modifier: Modifier = Modifier)
             trailingContent = { Icon(FhemSymbols.ChevronRight, contentDescription = null) },
             supportingContent = { Text(stringResource(R.string.feature_settings_instances_description)) },
         ) { Text(stringResource(R.string.feature_settings_manage_instances)) }
+
+        SectionHeader(stringResource(R.string.feature_settings_display))
+        SwitchItem(
+            title = stringResource(R.string.feature_settings_show_hidden),
+            description = stringResource(R.string.feature_settings_show_hidden_description),
+            checked = showHidden,
+            onCheckedChange = viewModel::setShowHiddenDevices,
+        )
+        SwitchItem(
+            title = stringResource(R.string.feature_settings_dynamic_color),
+            description = stringResource(R.string.feature_settings_dynamic_color_description),
+            checked = dynamicColor,
+            onCheckedChange = viewModel::setDynamicColor,
+        )
 
         SectionHeader(stringResource(R.string.feature_settings_about))
         ListItem(
@@ -57,3 +80,13 @@ fun SettingsScreen(onManageInstances: () -> Unit, modifier: Modifier = Modifier)
 
 private fun versionOf(context: Context): String =
     context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
+
+/** A list item with a switch; the whole row toggles it. */
+@Composable
+private fun SwitchItem(title: String, description: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    ListItem(
+        modifier = Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+        supportingContent = { Text(description) },
+        trailingContent = { Switch(checked = checked, onCheckedChange = null) },
+    ) { Text(title) }
+}

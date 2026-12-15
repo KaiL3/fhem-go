@@ -351,7 +351,11 @@ Like FHEMWEB, so that users find their familiar structure:
 
 1. Rooms = union of all `room` values (comma-separated). Devices without a
    room → "Unsorted". Rooms from `hiddenroom` of the FHEMWEB instance are
-   hidden (including `hidden`).
+   hidden.
+   A device in the room `hidden` counts as hidden and is left out
+   everywhere, also in its other rooms (FHEM's default configuration puts
+   the FHEMWEB devices there). The setting "Show hidden devices" shows
+   such devices in all their rooms and `hidden` as a room of its own.
 2. Order of the rooms according to `sortRooms` of the FHEMWEB instance,
    otherwise alphabetical.
 3. Within a room, groups by `group` (respect `hiddengroup`), devices by
@@ -458,7 +462,7 @@ layers around it.
 |---------|---------------|-----|
 | Navigation 3 with type-safe routes | A small back stack of its own (`app/navigation/Screen.kt`): a saveable list of screens, `rememberSaveableStateHolder` per screen, back via `BackHandler` | Six screens without deep links did not need a library; ViewModels are activity-scoped |
 | `ProcessLifecycleOwner` | `MainActivity.onStart`/`onStop` call `SessionManager.resume`/`pause` | The app has one activity; same effect without another dependency |
-| DataStore for the last active instance | `SharedPreferences` (`session.xml`) | One value; DataStore follows with the app settings |
+| DataStore for settings and the last active instance | `SharedPreferences` (`session.xml`, `settings.xml`) | A handful of values |
 | Coil 3 with SVG decoder for FHEM icons | Own parser for FHEM's SVG icons (`SvgIconParser`), drawn as `ImageVector`, loaded through the session's OkHttp client | FHEM icons use a small SVG subset; no image library needed |
 | `CommandDispatcher` | Part of `SessionDeviceRepository` (send, pending state, feedback) | One place is enough for the MVP |
 | `plot_definition_cache` in Room | In-memory cache for 10 minutes per instance | Room table with the live updates of charts (CHT-06) |

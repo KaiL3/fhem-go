@@ -3,6 +3,11 @@
   <string name="feature_settings_instances">Instances</string>
   <string name="feature_settings_manage_instances">Manage instances</string>
   <string name="feature_settings_instances_description">Add, edit, sort and delete FHEM servers</string>
+  <string name="feature_settings_display">Display</string>
+  <string name="feature_settings_show_hidden">Show hidden devices</string>
+  <string name="feature_settings_show_hidden_description">Devices in FHEM\'s room “hidden”, in all their rooms and in a room of their own</string>
+  <string name="feature_settings_dynamic_color">Colours from the wallpaper</string>
+  <string name="feature_settings_dynamic_color_description">Off: the app\'s own colours</string>
   <string name="feature_settings_about">About</string>
   <string name="feature_settings_version">Version</string>
   <string name="feature_settings_license">Licence</string>
