@@ -12,6 +12,7 @@ import de.kail3.fhem.app.core.model.RoomOutline
 import de.kail3.fhem.app.core.model.StateIcon
 import de.kail3.fhem.app.core.model.TileType
 import de.kail3.fhem.app.core.model.WidgetSpec
+import de.kail3.fhem.app.core.model.displayName
 import de.kail3.fhem.app.core.model.outline
 import de.kail3.fhem.app.core.testing.Fixtures
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -129,6 +130,17 @@ class PresentationTest {
         val room = StructureBuilder.build(outlines, null).room("R")!!
 
         assertEquals(listOf("c", "a", "d", "b"), room.groups.single().devices)
+    }
+
+    @Test
+    fun `names a device by room alias, alias and name`() {
+        val device = synthetic("", attributes = mapOf("alias" to "Inverter", "alias_Roof" to "PV roof"))
+
+        assertEquals("PV roof", device.displayName("Roof"))
+        assertEquals("PV roof", device.outline().displayName("Roof"))
+        assertEquals("Inverter", device.displayName("Cellar"))
+        assertEquals("Inverter", device.displayName(null))
+        assertEquals("Test", synthetic("").displayName("Roof"))
     }
 
     @Test

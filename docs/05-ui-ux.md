@@ -137,7 +137,9 @@ group, live readings (the row that just changed lights up). Right, a
 thermostat with a circular slider: handle = target value, outer mark = actual
 value.*
 
-- Header with icon, alias, state; shared element transition from the tile.
+- Title bar and header show the display name (`alias_<room>` › `alias` ›
+  device name, [2.8.6](02-fhem-interface.md#286-display-name-sorting-and-room-icons));
+  header with icon and state; shared element transition from the tile.
 - Main control (first `webCmd` or detected tile type) large at the top.
 - "More commands": all `PossibleSets` with the matching widget,
   alphabetically, with search when there are many entries. "Gets" likewise,

@@ -8,6 +8,7 @@ import de.kail3.fhem.app.core.data.device.DeviceRepository
 import de.kail3.fhem.app.core.designsystem.component.CommandFeedback
 import de.kail3.fhem.app.core.model.ConnectionState
 import de.kail3.fhem.app.core.model.DeviceCommand
+import de.kail3.fhem.app.core.model.DeviceOutline
 import de.kail3.fhem.app.core.model.DevicePresentation
 import de.kail3.fhem.app.core.model.HomeStructure
 import kotlinx.coroutines.channels.Channel
@@ -31,6 +32,10 @@ class RoomsViewModel @Inject constructor(
     /** Null until the first structure arrives. */
     val home: StateFlow<HomeStructure?> = devices.observeHome()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /** The devices by name, for the display names of a room's charts. */
+    val outlines: StateFlow<Map<String, DeviceOutline>> = devices.observeStructure()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyMap())
 
     val connectionState: StateFlow<ConnectionState> = devices.connectionState
 

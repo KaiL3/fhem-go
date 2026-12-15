@@ -3,16 +3,20 @@ package de.kail3.fhem.app.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.kail3.fhem.app.core.data.device.DeviceRepository
 import de.kail3.fhem.app.core.data.device.IconRepository
 import de.kail3.fhem.app.core.data.session.ConnectionProblem
 import de.kail3.fhem.app.core.data.session.SessionManager
 import de.kail3.fhem.app.core.model.CertificateInfo
 import de.kail3.fhem.app.core.model.ConnectionState
+import de.kail3.fhem.app.core.model.DeviceOutline
 import de.kail3.fhem.app.core.model.FhemIconImage
 import de.kail3.fhem.app.core.model.Instance
 import java.time.Instant
 import javax.inject.Inject
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** State of the app shell: instances, the active one and its connection. */
@@ -20,6 +24,7 @@ import kotlinx.coroutines.launch
 class AppViewModel @Inject constructor(
     private val sessions: SessionManager,
     private val icons: IconRepository,
+    devices: DeviceRepository,
 ) : ViewModel() {
 
     /** Null while the instances are being read. */
@@ -34,6 +39,10 @@ class AppViewModel @Inject constructor(
     /** Since when the devices shown are not live; null while live. */
     val dataAsOf: StateFlow<Instant?> = sessions.dataAsOf
 
+    /** The devices of the active instance by name, for the display names in the title bar. */
+    val outlines: StateFlow<Map<String, DeviceOutline>> = devices.observeStructure()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyMap())
+
     fun reconnectNow() = sessions.reconnectNow()
 
     /** The user checked the certificate and trusts it; the session reconnects with the pin. */
@@ -42,4 +51,8 @@ class AppViewModel @Inject constructor(
     }
 
     suspend fun icon(name: String): FhemIconImage? = icons.icon(name)
+
+    private companion object {
+        const val STOP_TIMEOUT_MS = 5_000L
+    }
 }

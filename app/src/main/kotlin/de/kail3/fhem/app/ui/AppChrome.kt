@@ -38,7 +38,9 @@ import de.kail3.fhem.app.core.data.session.ConnectionProblem
 import de.kail3.fhem.app.core.designsystem.icon.FhemIcons
 import de.kail3.fhem.app.core.designsystem.icon.FhemSymbols
 import de.kail3.fhem.app.core.model.ConnectionState
+import de.kail3.fhem.app.core.model.DeviceOutline
 import de.kail3.fhem.app.core.model.Instance
+import de.kail3.fhem.app.core.model.displayName
 import de.kail3.fhem.app.feature.instances.InstanceAvatar
 import de.kail3.fhem.app.feature.instances.problemText
 import de.kail3.fhem.app.feature.instances.stateLabel
@@ -54,6 +56,7 @@ import java.time.format.FormatStyle
 @Composable
 internal fun AppTopBar(
     screen: Screen,
+    outlines: Map<String, DeviceOutline>,
     instance: Instance?,
     state: ConnectionState,
     canGoBack: Boolean,
@@ -66,7 +69,7 @@ internal fun AppTopBar(
             when {
                 screen is Screen.TopLevel && instance != null -> InstanceChip(instance, state, onOpenSwitcher)
                 screen is Screen.TopLevel -> Text(stringResource(R.string.app_name))
-                else -> Text(titleOf(screen), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                else -> Text(titleOf(screen, outlines), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         },
         navigationIcon = {
@@ -86,11 +89,12 @@ internal fun AppTopBar(
     )
 }
 
+/** Devices and charts show their display name (`alias_<room>` › `alias` › name), as FHEMWEB does. */
 @Composable
-private fun titleOf(screen: Screen): String = when (screen) {
+private fun titleOf(screen: Screen, outlines: Map<String, DeviceOutline>): String = when (screen) {
     is Screen.Room -> roomLabel(screen.name)
-    is Screen.Device -> screen.name
-    is Screen.Chart -> screen.name
+    is Screen.Device -> outlines[screen.name]?.displayName(screen.room) ?: screen.name
+    is Screen.Chart -> outlines[screen.name]?.displayName(null) ?: screen.name
     Screen.Instances -> stringResource(R.string.nav_instances)
     is Screen.InstanceEditor -> stringResource(if (screen.id == null) R.string.instance_add else R.string.instance_edit)
     Screen.Settings -> stringResource(R.string.nav_settings)

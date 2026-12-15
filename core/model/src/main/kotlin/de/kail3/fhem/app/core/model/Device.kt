@@ -69,3 +69,12 @@ fun Device.outline(): DeviceOutline = DeviceOutline(
     icon = icon,
     attributes = attributes,
 )
+
+/** The name FHEMWEB shows for the device in [room]: `alias_<room>` › `alias` › name (docs/02-fhem-interface.md, 2.8.6). */
+fun Device.displayName(room: String?): String = displayName(name, alias, attributes, room)
+
+/** The name FHEMWEB shows for the device in [room]: `alias_<room>` › `alias` › name (docs/02-fhem-interface.md, 2.8.6). */
+fun DeviceOutline.displayName(room: String?): String = displayName(name, alias, attributes, room)
+
+private fun displayName(name: String, alias: String?, attributes: Map<String, String>, room: String?): String =
+    room?.let { attributes["alias_$it"] } ?: alias ?: name

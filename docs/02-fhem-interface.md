@@ -580,7 +580,9 @@ spacing).
 
 - **Name:** `alias_<room>` (alias only in this room, created as a `userattr`)
   › `alias` › device name. The FHEMWEB attribute `nameDisplay` is Perl and is
-  not evaluated.
+  not evaluated. The app uses this name wherever it names a device or plot:
+  rows, chart lists and the title bar of the device detail and of a chart
+  (there without a room, so `alias` › device name).
 - **Sorting:** `sortby` (the Perl form `{…}` is not evaluated; the display
   name applies instead), otherwise the display name.
 - **Room icons:** `roomIcons` of the FHEMWEB instance (`room-regex:icon`),

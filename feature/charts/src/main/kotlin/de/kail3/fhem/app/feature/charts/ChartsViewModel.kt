@@ -10,6 +10,7 @@ import de.kail3.fhem.app.core.data.settings.AppSettings
 import de.kail3.fhem.app.core.model.ChartEntry
 import de.kail3.fhem.app.core.model.ConnectionState
 import de.kail3.fhem.app.core.model.PlotZoom
+import de.kail3.fhem.app.core.model.displayName
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -53,7 +54,7 @@ class ChartsViewModel @Inject constructor(
                 room = room.name,
                 charts = room.charts.map { name ->
                     val outline = structure[name]
-                    ChartEntry(name, outline?.alias ?: name, outline?.rooms.orEmpty())
+                    ChartEntry(name, outline?.displayName(room.name) ?: name, outline?.rooms.orEmpty())
                 },
             )
         }

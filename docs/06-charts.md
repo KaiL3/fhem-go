@@ -39,7 +39,11 @@ flowchart LR
   and the attributes `room`, `group`, `alias`, `title`, `label`,
   `fixedrange`, `fixedoffset`, `startDate`, `plotReplace`, `plotfunction`,
   `endPlotNow`, `endPlotToday`, `plotWeekStartDay`, `nrAxis`.
-- **List view "Charts":** grouped by `room`, name = `alias` or device name.
+- **List view "Charts":** grouped by `room`, name = display name
+  (`alias_<room>` › `alias` › device name,
+  [2.8.6](02-fhem-interface.md#286-display-name-sorting-and-room-icons)), as
+  in the chart section of a room. The title bar of a chart shows `alias` or
+  the device name.
   Visible entries lazily load a small preview of the day (sparkline).
 - **Assignment to devices** (for the device detail): from the data source
   lines of the `.gplot` file:

@@ -5,6 +5,7 @@ import de.kail3.fhem.app.core.model.DeviceOutline
 import de.kail3.fhem.app.core.model.GroupOutline
 import de.kail3.fhem.app.core.model.HomeStructure
 import de.kail3.fhem.app.core.model.RoomOutline
+import de.kail3.fhem.app.core.model.displayName
 
 /**
  * Builds rooms and groups the way FHEMWEB does (`FW_updateHashes`,
@@ -86,8 +87,7 @@ object StructureBuilder {
     /** `sortby` (Perl form ignored) › `alias_<room>` › `alias` › name, ignoring case. */
     fun sortKey(device: DeviceOutline, room: String?): String {
         device.sortBy?.takeUnless { it.startsWith("{") }?.let { return it.lowercase() }
-        val name = room?.let { device.attributes["alias_$it"] } ?: device.alias ?: device.name
-        return name.lowercase()
+        return device.displayName(room).lowercase()
     }
 
     private fun deviceOrder(room: String): Comparator<DeviceOutline> =

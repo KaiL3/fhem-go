@@ -29,6 +29,7 @@ import de.kail3.fhem.app.core.designsystem.component.SectionHeader
 import de.kail3.fhem.app.core.designsystem.device.DeviceRow
 import de.kail3.fhem.app.core.designsystem.icon.FhemSymbols
 import de.kail3.fhem.app.core.model.ConnectionState
+import de.kail3.fhem.app.core.model.displayName
 
 /**
  * A room as FHEMWEB shows it (DEV-02…05, DEV-07, DEV-12): its groups with one
@@ -43,6 +44,7 @@ fun RoomScreen(
     viewModel: RoomsViewModel = hiltViewModel(),
 ) {
     val home by viewModel.home.collectAsStateWithLifecycle()
+    val outlines by viewModel.outlines.collectAsStateWithLifecycle()
     val state by viewModel.connectionState.collectAsStateWithLifecycle()
     var showSystem by rememberSaveable(room) { mutableStateOf(false) }
     CommandFeedbackEffect(viewModel.feedback)
@@ -75,7 +77,7 @@ fun RoomScreen(
                     onClick = { onOpenChart(chart) },
                     leadingContent = { Icon(FhemSymbols.Chart, contentDescription = null) },
                     trailingContent = { Icon(FhemSymbols.ChevronRight, contentDescription = null) },
-                ) { Text(chart) }
+                ) { Text(outlines[chart]?.displayName(room) ?: chart) }
             }
         }
         if (outline.system.isNotEmpty()) {

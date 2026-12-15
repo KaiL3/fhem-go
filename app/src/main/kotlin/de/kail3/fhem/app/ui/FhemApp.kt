@@ -68,6 +68,7 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
     val state by viewModel.connectionState.collectAsStateWithLifecycle()
     val problem by viewModel.problem.collectAsStateWithLifecycle()
     val dataAsOf by viewModel.dataAsOf.collectAsStateWithLifecycle()
+    val outlines by viewModel.outlines.collectAsStateWithLifecycle()
     var switcherOpen by rememberSaveable { mutableStateOf(false) }
     var certificateOpen by rememberSaveable { mutableStateOf(false) }
     var shownInstance by rememberSaveable { mutableStateOf<String?>(null) }
@@ -117,6 +118,7 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
                 topBar = {
                     AppTopBar(
                         screen = current,
+                        outlines = outlines,
                         instance = active.takeIf { hasInstances },
                         state = state,
                         canGoBack = navigator.stack.size > 1,

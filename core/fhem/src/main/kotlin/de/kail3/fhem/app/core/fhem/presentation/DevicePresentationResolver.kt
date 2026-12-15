@@ -10,6 +10,7 @@ import de.kail3.fhem.app.core.model.SetCommand
 import de.kail3.fhem.app.core.model.StateIcon
 import de.kail3.fhem.app.core.model.TileType
 import de.kail3.fhem.app.core.model.WidgetSpec
+import de.kail3.fhem.app.core.model.displayName
 import java.time.format.DateTimeFormatter
 
 /**
@@ -91,7 +92,7 @@ object DevicePresentationResolver {
         val tileType = tileType(device, sets)
         return DevicePresentation(
             name = device.name,
-            displayName = displayName(device, room),
+            displayName = device.displayName(room),
             type = device.type,
             tileType = tileType,
             stateLines = stateLines,
@@ -101,10 +102,6 @@ object DevicePresentationResolver {
             isActive = isActive(tileType, plainState, onText, offText),
         )
     }
-
-    /** `alias_<room>` › `alias` › name. */
-    fun displayName(device: Device, room: String?): String =
-        room?.let { device.attributes["alias_$it"] } ?: device.alias ?: device.name
 
     /**
      * `PossibleSets` with `widgetOverride` of the FHEMWEB instance first, then
