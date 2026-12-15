@@ -15,7 +15,7 @@ interface AppSettings {
     /** Show the devices of FHEM's room `hidden`, which are left out by default. */
     val showHiddenDevices: StateFlow<Boolean>
 
-    /** Colours from the wallpaper (Dynamic Color) instead of the app's own scheme. */
+    /** System colours (Dynamic Color: from the wallpaper or the chosen colour scheme) instead of the app's own scheme. */
     val dynamicColor: StateFlow<Boolean>
 
     /**

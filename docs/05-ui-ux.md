@@ -10,7 +10,7 @@ control centre of the home, not like a web page in a frame.
 
 | Element | Definition |
 |---------|------------|
-| Colours | **Dynamic Color** (Material You, Android 12+) from the wallpaper. Alternatively, per instance, the **instance colour as seed** – then you know immediately which house you are in. If Dynamic Color is switched off, a fixed palette applies. |
+| Colours | **Dynamic Color** (Material You, Android 12+): the system colours, derived from the wallpaper or the colour scheme chosen in the system settings. Alternatively, per instance, the **instance colour as seed** – then you know immediately which house you are in. If Dynamic Color is switched off, a fixed palette applies. |
 | Light/dark | Follows the system; additionally "pure black" for OLED. |
 | Shapes | Cards and tiles with large radii (24–28 dp). When pressed, the shape changes slightly (shape morphing); active tiles become rounder. |
 | Typography | Roboto Flex, bundled with the app (no fonts from the network). Measured values large and weighted (`displaySmall`/`headlineMedium`), labels restrained. |
@@ -188,7 +188,8 @@ Details in [Charts](06-charts.md). In landscape, full screen with all tools.
 - **Appearance:** colour source (system/instance colour), light/dark/system,
   pure black, tile or list view, show/hide the "System" section, show
   hidden devices (room `hidden`). Version 0.1.0 offers "Show hidden
-  devices", "Colours from the wallpaper" (off: the app's teal scheme) and
+  devices", "Use system colours" (Dynamic Color; off: the app's teal scheme,
+  chart lines keep their fixed palette either way) and
   "Chart axes in separate panels" (off: second axis on the right).
 - **Control:** default send behaviour for sliders (on release / live),
   haptics on/off.

@@ -6,8 +6,8 @@
   <string name="feature_settings_display">Display</string>
   <string name="feature_settings_show_hidden">Show hidden devices</string>
   <string name="feature_settings_show_hidden_description">Devices in FHEM\'s room “hidden”, in all their rooms and in a room of their own</string>
-  <string name="feature_settings_dynamic_color">Colours from the wallpaper</string>
-  <string name="feature_settings_dynamic_color_description">Off: the app\'s own colours</string>
+  <string name="feature_settings_dynamic_color">Use system colours</string>
+  <string name="feature_settings_dynamic_color_description">The colours Android derives from your wallpaper or your chosen colour scheme. Off: the app\'s own teal colours. Chart lines always keep their fixed colours.</string>
   <string name="feature_settings_axis_panels">Chart axes in separate panels</string>
   <string name="feature_settings_axis_panels_description">Each y axis in a chart of its own, stacked. Off: second axis on the right, as in FHEM</string>
   <string name="feature_settings_about">About</string>

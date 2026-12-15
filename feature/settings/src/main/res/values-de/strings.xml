@@ -6,8 +6,8 @@
   <string name="feature_settings_display">Darstellung</string>
   <string name="feature_settings_show_hidden">Versteckte Geräte anzeigen</string>
   <string name="feature_settings_show_hidden_description">Geräte im FHEM-Raum „hidden“, in all ihren Räumen und in einem eigenen Raum</string>
-  <string name="feature_settings_dynamic_color">Farben vom Hintergrundbild</string>
-  <string name="feature_settings_dynamic_color_description">Aus: die eigenen Farben der App</string>
+  <string name="feature_settings_dynamic_color">Systemfarben verwenden</string>
+  <string name="feature_settings_dynamic_color_description">Die Farben, die Android aus deinem Hintergrundbild oder deinem gewählten Farbschema ableitet. Aus: die eigenen Petrol-Farben der App. Diagrammlinien behalten immer ihre festen Farben.</string>
   <string name="feature_settings_axis_panels">Diagrammachsen in eigenen Panels</string>
   <string name="feature_settings_axis_panels_description">Jede Y-Achse als eigenes Diagramm, untereinander. Aus: zweite Achse rechts, wie in FHEM</string>
   <string name="feature_settings_about">Über</string>
