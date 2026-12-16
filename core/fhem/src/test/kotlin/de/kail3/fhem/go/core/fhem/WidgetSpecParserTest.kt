@@ -2,6 +2,7 @@ package de.kail3.fhem.go.core.fhem
 
 import de.kail3.fhem.go.core.model.ColorChannel
 import de.kail3.fhem.go.core.model.ColorModel
+import de.kail3.fhem.go.core.model.IconSwitchState
 import de.kail3.fhem.go.core.model.SetCommand
 import de.kail3.fhem.go.core.model.WidgetSpec
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -124,6 +125,30 @@ class WidgetSpecParserTest {
             parse("uzsuDropDown,on-for-timer 600"),
         )
         assertEquals(WidgetSpec.Unsupported("iconRadio,on,light_on"), parse("iconRadio,on,light_on"))
+    }
+
+    @Test
+    fun `uzsuToggle, iconSwitch and the shutter widgets`() {
+        assertEquals(WidgetSpec.Toggle(off = "off", on = "on"), parse("uzsuToggle,off,on"))
+        assertEquals(
+            WidgetSpec.IconSwitch(
+                listOf(
+                    IconSwitchState("on", "light_off", null),
+                    IconSwitchState("off", "light_on", "orange"),
+                    IconSwitchState("half open", null, "red"),
+                ),
+            ),
+            parse("iconSwitch,classbig@on,light_off,off,light_on@orange,half#open,@red"),
+        )
+        assertEquals(
+            WidgetSpec.Shutter("pct", "position", "up", "down", "stop"),
+            parse("shutter_v,pct,position,up,down,stop"),
+        )
+        // The defaults of fhemweb_shutter_v.js.
+        assertEquals(
+            WidgetSpec.Shutter("target_position", "current_position", "up", "down", "stop"),
+            parse("shutter_h"),
+        )
     }
 
     @Test

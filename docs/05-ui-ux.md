@@ -298,8 +298,11 @@ implements them as a component family of their own (`FhemSlider`).
 | `colorpicker,RGB/HSV/HSVp` | Bottom sheet with colour wheel, brightness slider and favourite colours |
 | `colorpicker,CT/BRI/HUE` | Gradient slider |
 | `iconRadio`, `iconButtons` | Segmented buttons with icons |
-| `iconSwitch`, `iconLabel` | Icon toggle or icon display |
-| `bitfield`, `sortable…`, `uzsu…`, `weekprofile`, `widgetList` | Version 1: text field with the raw value; own components later |
+| `uzsuToggle` | Switch |
+| `iconSwitch` | Round key with the FHEM icon, stepping through the values as in FHEMWEB |
+| `shutter_v`, `shutter_h` | Shutter keys ▲ ■ ▼ and a position slider |
+| `iconLabel` | Icon display |
+| `bitfield`, `sortable…`, `uzsu…` (except `uzsuToggle`), `weekprofile`, `widgetList` | Version 1: text field with the raw value; own components later |
 | unknown | Text field with the raw value and a notice |
 
 ### Precedence: FHEM configuration before automatic mapping
@@ -338,7 +341,7 @@ device row (room view) this means:
 | Tap on the icon | Command of the `devStateIcon` rule (with a widget → bottom sheet, `noFhemwebLink` → no action) › toggle on `on`/`off` |
 | Name | `alias_<room>` › `alias` › device name |
 | State | `showtime` → "3 min ago" › `STATE` (can be multi-line); colour from `devStateIcon`/`devStateStyle`; hidden with `hideState` |
-| Controls | `webCmd` with `webCmdLabel` and `cmdIcon` › module `webCmd` › FHEMWEB default › automatic tile type; with the setting "App-style controls" the on/off switch or the shutter keys sit at the end of the title line |
+| Controls | `webCmd` with `webCmdLabel` and `cmdIcon` › module `webCmd` › FHEMWEB default › automatic tile type; a switch or the shutter keys sit at the end of the title line |
 | Tap on the row | Device detail |
 
 Further rules:
@@ -347,34 +350,44 @@ Further rules:
   FHEM. The command matching the current state is highlighted. Entries with a
   widget specification become the matching control (slider, selection).
   `webCmdLabel` with line breaks results in several labelled rows.
+- **Look set in FHEM** applies whatever the setting below says:
+  - `cmdIcon`: the command becomes a round key with the FHEM icon of the
+    instance; the command text stays its description for TalkBack.
+  - `uzsuToggle,<off>,<on>`: a switch (FHEMWEB draws a toggle button).
+    As in FHEMWEB, `webCmd` must list the command, e.g. `webCmd state` with
+    `widgetOverride state:uzsuToggle,off,on`; the widget of `state` sends
+    only the value (`set <device> on`).
+  - `iconSwitch`: a round key as in FHEMWEB. It finds the current value,
+    shows the icon given after the value that follows it and sends that
+    value.
+  - `shutter_v`, `shutter_h`: shutter keys ▲ ■ ▼ for up, stop and down and
+    a slider for the position from 0 to 100.
+- **In the title line:** the first switch of a device, otherwise the shutter
+  keys of the first row that has any, sit at the right end of the title
+  line, as in the mockups; rows left empty disappear. Shutter keys are the
+  keys of `shutter_v`/`shutter_h` and, on a shutter tile
+  ([5.4](#54-tile-types)), the commands `up`/`open`, `stop` and
+  `down`/`close`/`closed` (also under their `eventMap` names) that have a
+  `cmdIcon` or get a symbol from the setting below.
 - **App-style controls** (setting, off by default after a new
   installation: the buttons as in FHEMWEB). FHEM decides which commands
-  appear, in which order and what is sent. Where FHEM also sets their look,
-  that look applies whether the setting is on or off: `cmdIcon` and widget
-  specifications such as `uzsuToggle`, `iconSwitch` or `shutter_v`. The
-  setting only changes commands that FHEMWEB would draw as plain text
-  buttons, so a device set up completely in FHEM looks the same either way.
-  It is meant for users who do not know these FHEM means or do not want to
-  set up every device; version 0.1.0 does not evaluate them yet
-  ([architecture 3.15](03-architecture.md#315-state-of-the-implementation-version-010)).
+  appear, in which order and what is sent; the setting only changes
+  commands that FHEMWEB would draw as plain text buttons, so a device set up
+  completely in FHEM looks the same either way. It is meant for users who
+  do not know the FHEM means above or do not want to set up every device:
   - **On and off as a switch:** if a row of controls contains both `on` and
-    `off` (also in upper case or under their `eventMap` names), the two
-    become one switch, together with `toggle` if the row lists it. The
-    switch sends `on` or `off`, never `toggle`, so it sets the state it
-    shows. While the command is pending it already shows the new position;
-    if the command fails, it falls back. It is on in a state that says so,
-    like the tile colour (a dimmer at any level above zero); an unknown
-    state such as `not_allowed` shows it as off.
-  - **Shutter keys:** on a shutter tile ([5.4](#54-tile-types)) the
-    commands `up`/`open`, `stop` and `down`/`close`/`closed` (also under
-    their `eventMap` names) become round keys ▲ ■ ▼; the command text stays
-    their description for TalkBack. Other commands such as `half` stay
-    buttons.
-  - **In the title line:** the first switch of a device, otherwise its
-    shutter keys of the first row that has any, sit at the right end of the
-    title line, as in the mockups; rows left empty disappear.
-  - `webCmdLabel` and `cmdIcon` of these entries are not shown. Other
-    entries, such as `on-for-timer 600` or a `pct` slider, stay as they are.
+    `off` (also in upper case or under their `eventMap` names) without a
+    `cmdIcon`, the two become one switch, together with `toggle` if the row
+    lists it. The switch sends `on` or `off`, never `toggle`, so it sets the
+    state it shows. While the command is pending it already shows the new
+    position; if the command fails, it falls back. It is on in a state that
+    says so, like the tile colour (a dimmer at any level above zero); an
+    unknown state such as `not_allowed` shows it as off.
+  - **Shutter keys:** the up, stop and down commands of a shutter tile
+    without a `cmdIcon` become round keys with the symbols ▲ ■ ▼. Other
+    commands such as `half` stay buttons.
+  - `webCmdLabel` of these entries is not shown. Other entries, such as
+    `on-for-timer 600` or a `pct` slider, stay as they are.
 - **Readable timer commands:** commands of the FHEM SetExtensions get
   understandable labels: `on-for-timer 300` → "⏱ 5 min", `on-till 22:00` →
   "until 22:00". The original command is sent unchanged.

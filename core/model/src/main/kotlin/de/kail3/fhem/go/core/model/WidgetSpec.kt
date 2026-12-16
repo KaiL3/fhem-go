@@ -83,10 +83,46 @@ sealed interface WidgetSpec {
         val isStrict: Boolean,
     ) : WidgetSpec
 
+    /**
+     * `uzsuToggle,<off>,<on>`: a switch between two values; FHEMWEB draws it
+     * as a toggle button labelled with the value.
+     */
+    @Serializable
+    data class Toggle(val off: String, val on: String) : WidgetSpec
+
+    /**
+     * `iconSwitch,<value>,<icon>[@<colour>],…`: a key that steps through the
+     * values. Like FHEMWEB it shows the icon given after the matching value's
+     * successor and sends that successor's value (docs/02-fhem-interface.md, 2.8.1).
+     */
+    @Serializable
+    data class IconSwitch(val states: List<IconSwitchState>) : WidgetSpec
+
+    /**
+     * `shutter_v` or `shutter_h,<set command>,<position reading>,<up>,<down>,<stop>`:
+     * keys for up, stop and down and a position from 0 to 100, sent with
+     * [setCommand] and read from [positionReading].
+     */
+    @Serializable
+    data class Shutter(
+        val setCommand: String,
+        val positionReading: String,
+        val up: String,
+        val down: String,
+        val stop: String,
+    ) : WidgetSpec
+
     /** Widgets the app cannot render natively (yet), e.g. `uzsu…` or `iconRadio`. */
     @Serializable
     data class Unsupported(val raw: String) : WidgetSpec
 }
+
+/**
+ * One value of an [WidgetSpec.IconSwitch] with the icon that follows it; a
+ * null [icon] shows the value as text, [color] colours icon or text.
+ */
+@Serializable
+data class IconSwitchState(val value: String, val icon: String?, val color: String?)
 
 enum class ColorModel {
     RGB,

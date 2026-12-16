@@ -160,16 +160,18 @@ class PresentationTest {
     // --- Device rows ---
 
     @Test
-    fun `takes icon and command from devStateIcon and buttons from webCmd`() {
+    fun `takes icon and command from devStateIcon and keys from webCmd and cmdIcon`() {
         val shutter = resolve("GF.Shutter.Office")
 
         assertEquals(StateIcon("fts_shutter_100", null), shutter.stateIcon)
         assertEquals(IconAction.Send(DeviceCommand("GF.Shutter.Office", "open")), shutter.iconAction)
-        val buttons = shutter.controlRows.single().map { it as Control.Button }
-        assertEquals(listOf("open", "stop", "closed"), buttons.map { it.label })
-        assertEquals(listOf(false, false, true), buttons.map { it.isCurrent })
-        assertEquals(listOf(null, null, null), buttons.map { it.symbol })
-        assertTrue(shutter.titleControls.isEmpty())
+        // cmdIcon gives the shutter's commands icons: they become shutter keys in the title line.
+        val keys = shutter.titleControls.map { it as Control.Button }
+        assertEquals(listOf("open", "stop", "closed"), keys.map { it.label })
+        assertEquals(listOf(false, false, true), keys.map { it.isCurrent })
+        assertEquals(listOf("fts_shutter_up", "fts_shutter_manual", "fts_shutter_down"), keys.map { it.icon?.name })
+        assertEquals(listOf(CommandSymbol.Up, CommandSymbol.Stop, CommandSymbol.Down), keys.map { it.symbol })
+        assertTrue(shutter.controlRows.isEmpty())
         assertEquals(TileType.Shutter, shutter.tileType)
     }
 
@@ -375,6 +377,105 @@ class PresentationTest {
         val player = appStyle(synthetic("play:noArg stop:noArg", attributes = mapOf("webCmd" to "play:stop")))
         assertTrue(player.titleControls.isEmpty())
         assertEquals(listOf(null, null), player.controlRows.single().map { (it as Control.Button).symbol })
+    }
+
+    // --- Look set in FHEM (docs/05-ui-ux.md, 5.6) ---
+
+    @Test
+    fun `shows the cmdIcon of a command, also with app-style controls`() {
+        val device = synthetic(
+            "on:noArg off:noArg on-for-timer:textField",
+            attributes = mapOf("webCmd" to "on:off:on-for-timer 300", "cmdIcon" to "on:light_on off:light_off@red"),
+        )
+
+        for (appStyle in listOf(false, true)) {
+            val presentation = DevicePresentationResolver.resolve(device, appStyle = appStyle)
+            // FHEM's own look wins: no switch, the icons stay.
+            assertTrue(presentation.titleControls.isEmpty())
+            val buttons = presentation.controlRows.single().map { it as Control.Button }
+            assertEquals(
+                listOf(StateIcon("light_on", null), StateIcon("light_off", "red"), null),
+                buttons.map { it.icon },
+            )
+        }
+    }
+
+    @Test
+    fun `puts shutter keys with a cmdIcon into the title line without app-style controls`() {
+        val device = synthetic(
+            "up:noArg down:noArg stop:noArg",
+            attributes = mapOf(
+                "webCmd" to "up:stop:down",
+                "cmdIcon" to "up:fts_shutter_up stop:fts_shutter_manual down:fts_shutter_down",
+            ),
+        )
+
+        val keys = DevicePresentationResolver.resolve(device).titleControls.map { it as Control.Button }
+
+        assertEquals(listOf(CommandSymbol.Up, CommandSymbol.Stop, CommandSymbol.Down), keys.map { it.symbol })
+        assertEquals(listOf("fts_shutter_up", "fts_shutter_manual", "fts_shutter_down"), keys.map { it.icon?.name })
+    }
+
+    @Test
+    fun `turns uzsuToggle into a switch that sends the value alone`() {
+        val toggle = mapOf("widgetOverride" to "state:uzsuToggle,off,on")
+        val device = synthetic("on:noArg off:noArg", state = "on", attributes = toggle + ("webCmd" to "state"))
+
+        val presentation = DevicePresentationResolver.resolve(device)
+
+        assertEquals(
+            listOf(
+                Control.Toggle(DeviceCommand("Test", "", listOf("on")), DeviceCommand("Test", "", listOf("off")), true),
+            ),
+            presentation.titleControls,
+        )
+        assertTrue(presentation.controlRows.isEmpty())
+        // Without webCmd state, FHEMWEB keeps its buttons; so does the app.
+        val buttons = DevicePresentationResolver.resolve(device.copy(attributes = toggle))
+        assertEquals(listOf("on", "off"), buttons.controlRows.single().map { (it as Control.Button).label })
+    }
+
+    @Test
+    fun `shows the icon of iconSwitch like FHEMWEB and sends the next value`() {
+        fun key(state: String, override: String = "state:iconSwitch,on,light_off,off,light_on@orange") =
+            DevicePresentationResolver.resolve(
+                synthetic(
+                    "on:noArg off:noArg pct:slider,0,1,100",
+                    state = state,
+                    attributes = mapOf("webCmd" to override.substringBefore(':'), "widgetOverride" to override),
+                    readings = mapOf("pct" to "30"),
+                ),
+            ).controlRows.single().single() as Control.Button
+
+        // As DOIF writes it: each value is followed by the icon of the other state.
+        assertEquals(DeviceCommand("Test", "", listOf("off")), key("on").command)
+        assertEquals(StateIcon("light_on", "orange"), key("on").icon)
+        assertEquals(DeviceCommand("Test", "", listOf("on")), key("off").command)
+        assertEquals(StateIcon("light_off", null), key("off").icon)
+        // An unknown value sends the first one.
+        assertEquals(DeviceCommand("Test", "", listOf("on")), key("unknown").command)
+        // Numbers match the first value at least as large: 30 → 50, so 100 comes next.
+        val level = key("on", override = "pct:iconSwitch,0,dim0,50,dim50,100,dim100")
+        assertEquals(DeviceCommand("Test", "pct", listOf("100")), level.command)
+        assertEquals("dim100", level.icon?.name)
+    }
+
+    @Test
+    fun `turns shutter_v into shutter keys and a position slider`() {
+        val device = synthetic(
+            "up:noArg down:noArg stop:noArg pct:slider,0,1,100",
+            attributes = mapOf("webCmd" to "pct", "widgetOverride" to "pct:shutter_v,pct,position,up,down,stop"),
+            readings = mapOf("position" to "40"),
+        )
+
+        val presentation = DevicePresentationResolver.resolve(device)
+
+        val keys = presentation.titleControls.map { it as Control.Button }
+        assertEquals(listOf("up", "stop", "down"), keys.map { it.command.name })
+        assertEquals(listOf(CommandSymbol.Up, CommandSymbol.Stop, CommandSymbol.Down), keys.map { it.symbol })
+        val position = presentation.controlRows.single().single() as Control.Widget
+        assertEquals(DeviceCommand("Test", "pct", listOf("55")), position.command("55"))
+        assertEquals("40", position.value)
     }
 
     @Test

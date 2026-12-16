@@ -62,8 +62,8 @@ data class DevicePresentation(
 )
 
 /**
- * The state icon: a FHEM icon name from `devStateIcon` or `icon`, with the
- * colour of the rule (a name such as `red` or hex without `#`).
+ * A FHEM icon name with its colour (a name such as `red` or hex without `#`):
+ * the state icon from `devStateIcon` or `icon`, or the icon of a command key.
  */
 data class StateIcon(val name: String, val color: String?)
 
@@ -80,14 +80,16 @@ sealed interface IconAction {
 sealed interface Control {
     /**
      * A button that sends [command]; [isCurrent] marks the command matching
-     * the current state. With a [symbol] it is drawn as an icon key and
-     * [label] becomes its description.
+     * the current state. With an [icon] (FHEM's `cmdIcon` or `iconSwitch`) or
+     * a [symbol] it is drawn as an icon key and [label] becomes its
+     * description; the icon wins, the symbol marks a shutter key.
      */
     data class Button(
         val label: String,
         val command: DeviceCommand,
         val isCurrent: Boolean,
         val symbol: CommandSymbol? = null,
+        val icon: StateIcon? = null,
     ) : Control
 
     /**
@@ -107,10 +109,10 @@ sealed interface Control {
     }
 
     /**
-     * The `on` and `off` entries of a row, and `toggle` if listed, shown as
-     * one switch (docs/05-ui-ux.md, 5.6). [isOn] is the current state; the
-     * switch sends [on] or [off], never `toggle`, so the state it shows is the
-     * state it sets.
+     * A switch (docs/05-ui-ux.md, 5.6): FHEM's `uzsuToggle` widget, or with
+     * app-style controls the `on` and `off` entries of a row and `toggle` if
+     * listed. [isOn] is the current state; the switch sends [on] or [off],
+     * never `toggle`, so the state it shows is the state it sets.
      */
     data class Toggle(val on: DeviceCommand, val off: DeviceCommand, val isOn: Boolean) : Control
 

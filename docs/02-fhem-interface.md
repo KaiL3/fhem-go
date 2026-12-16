@@ -500,6 +500,10 @@ This is how FHEMWEB builds the controls of a device line
     (`pct` → slider, `desired-temp` → value list/slider, `mode` → selection);
   - without a `spec` or unknown → a button that sends `set <device> <entry>`;
   - if the command is `state`, the chosen value itself is sent as the command;
+  - before the lookup, FHEMWEB adds the first words of the entries to the
+    set commands and only then applies `widgetOverride`. An override for a
+    command that is neither a set command nor in `webCmd` changes nothing:
+    `widgetOverride state:uzsuToggle,off,on` needs `webCmd state`;
   - an entry consisting of a single space creates an empty cell (app: a gap).
 - **If the attribute is missing**, the internal `webCmd` (module default)
   applies. If that is missing too, FHEMWEB sets defaults: if the device has
@@ -513,8 +517,9 @@ This is how FHEMWEB builds the controls of a device line
 - **`cmdIcon`:** pairs `command:icon`, separated by spaces; the icon replaces
   the button text. Because FHEMWEB splits at `:` **and** at spaces, this only
   works for one-word commands. If the attribute is missing, the internal
-  `cmdIcon` applies. The app maps the icon to Material Symbols (otherwise the
-  FHEM SVG) and keeps the command text as the description for TalkBack.
+  `cmdIcon` applies; like FHEMWEB, the app uses it only for entries without
+  a widget. It shows the FHEM icon of the instance, as for state icons, and
+  keeps the command text as the description for TalkBack.
 
 With the setting "App-style controls" (off by default) the app deviates in
 the appearance ([UI/UX 5.6](05-ui-ux.md#56-mapping-fhem-widgets)): `on` and
@@ -523,7 +528,7 @@ switch, and the up, stop and down commands of a shutter as keys with icons.
 The commands sent stay the same `set <device> <entry>`; the switch sends
 `on` or `off` and never `toggle`. With the setting off, the app shows the
 buttons as FHEMWEB does. The look FHEM sets itself (`cmdIcon`, widgets such
-as `uzsuToggle`) is meant to apply either way.
+as `uzsuToggle`) applies either way.
 
 ### 2.8.4 `eventMap`
 

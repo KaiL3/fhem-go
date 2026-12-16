@@ -100,19 +100,21 @@ object DevicePresentationResolver {
         // The state reading keeps the plain value when stateFormat changes what STATE shows.
         val plainState = device.readings["state"]?.value?.trim()?.takeIf { it.isNotEmpty() } ?: firstState
         val tileType = tileType(device, sets)
-        var rows = controls(device, commandList, sets, firstState)
-        var title = emptyList<Control>()
+        // Like FHEMWEB, the commands of the list count as set commands, so that widgetOverride reaches them.
+        val controlSets = setCommands(device, web, commandNames(commandList))
+        var rows = controls(device, commandList, controlSets, firstState)
+            .map { row -> row.flatMap { fromWidget(device, it) } }
         if (appStyle) {
             // The switch of a dimmer is on at any level above zero, like its tile.
             val switchType = if (tileType == TileType.Dimmer) tileType else TileType.Switch
             val isOn = isActive(switchType, plainState, onText, offText)
             rows = rows.map { withToggle(it, OnOffTexts(onText, offText, toggleText), isOn) }
-            if (tileType == TileType.Shutter) rows = rows.map { withSymbols(it, eventMap) }
-            title = titleControls(rows)
-            if (title.isNotEmpty()) {
-                rows = rows.map { row -> row.filter { control -> title.none { it === control } } }
-                    .filter { it.isNotEmpty() }
-            }
+        }
+        if (tileType == TileType.Shutter) rows = rows.map { withSymbols(it, eventMap, onlyWithIcon = !appStyle) }
+        val title = titleControls(rows)
+        if (title.isNotEmpty()) {
+            rows = rows.map { row -> row.filter { control -> title.none { it === control } } }
+                .filter { it.isNotEmpty() }
         }
         return DevicePresentation(
             name = device.name,
@@ -130,9 +132,10 @@ object DevicePresentationResolver {
 
     /**
      * `PossibleSets` with `widgetOverride` of the FHEMWEB instance first, then
-     * of the device; entries for `get` and `attr` are skipped.
+     * of the device; entries for `get` and `attr` are skipped. [extraNames]
+     * are added as commands without a widget unless they are already listed.
      */
-    fun setCommands(device: Device, web: Device?): List<SetCommand> {
+    fun setCommands(device: Device, web: Device?, extraNames: List<String> = emptyList()): List<SetCommand> {
         val overrides = listOfNotNull(web?.attributes?.get("widgetOverride"), device.attributes["widgetOverride"])
             .flatMap { it.trim().split(Regex("\\s+")) }
             .filter { it.isNotEmpty() }
@@ -148,7 +151,8 @@ object DevicePresentationResolver {
                 val spec = plain.substringAfter(':', "")
                 if (spec.isEmpty()) null else name to spec
             }
-        val distinct = device.setCommands.distinctBy { it.name }
+        val extra = extraNames.filter { it.isNotEmpty() }.map { SetCommand(it, WidgetSpec.NoArg) }
+        val distinct = (device.setCommands + extra).distinctBy { it.name }
         if (overrides.isEmpty()) return distinct
         return distinct.map { command ->
             val spec = overrides.lastOrNull { it.first == command.name }?.second
@@ -199,12 +203,16 @@ object DevicePresentationResolver {
         val entries = commandList.perlSplit(':')
         if (entries.isEmpty()) return emptyList()
         val labels = device.attributeOrInternal("webCmdLabel")?.perlSplit(':')?.takeIf { it.size == entries.size }
+        // cmdIcon: pairs of command and icon. FHEMWEB splits at ':' and spaces,
+        // so only commands of one word can have an icon.
+        val icons = device.attributeOrInternal("cmdIcon")?.trim()?.split(Regex("[:\\s]+"))
+            ?.chunked(2)?.filter { it.size == 2 }?.associate { it[0] to parseIcon(it[1]) }.orEmpty()
 
         val rows = mutableListOf<List<Control>>()
         var row = mutableListOf<Control>()
         entries.forEachIndexed { index, entry ->
             val label = labels?.get(index)
-            row += control(device, entry, label?.trim(), sets, state)
+            row += control(device, entry, label?.trim(), sets, state, icons)
             if (label != null && label.endsWith('\n')) {
                 rows += row
                 row = mutableListOf()
@@ -214,6 +222,80 @@ object DevicePresentationResolver {
         return rows
     }
 
+    /** The first words of the command list's entries. */
+    private fun commandNames(commandList: String?): List<String> =
+        commandList?.perlSplit(':')?.map { it.trim().substringBefore(' ') }?.filter { it.isNotEmpty() }.orEmpty()
+
+    /**
+     * FHEMWEB widgets that set the look themselves (docs/05-ui-ux.md, 5.6):
+     * `uzsuToggle` becomes a switch, `iconSwitch` an icon key, `shutter_v`
+     * and `shutter_h` the shutter keys and a position slider.
+     */
+    private fun fromWidget(device: Device, control: Control): List<Control> {
+        if (control !is Control.Widget) return listOf(control)
+        return when (val spec = control.spec) {
+            is WidgetSpec.Toggle -> listOf(
+                Control.Toggle(
+                    on = control.command(spec.on),
+                    off = control.command(spec.off),
+                    isOn = control.value.orEmpty().split(',').any { it.trim() == spec.on },
+                ),
+            )
+            is WidgetSpec.IconSwitch -> listOfNotNull(iconSwitch(control, spec))
+            is WidgetSpec.Shutter -> shutter(device, control, spec)
+            else -> listOf(control)
+        }
+    }
+
+    /**
+     * The key of an `iconSwitch`, as `fhemweb_iconSwitch.js` draws it: it
+     * finds the current value (numbers match the first value at least as
+     * large), shows the icon of the value after it and sends that value.
+     * Without a match it sends the first value.
+     */
+    private fun iconSwitch(widget: Control.Widget, spec: WidgetSpec.IconSwitch): Control? {
+        if (spec.states.isEmpty()) return null
+        val current = widget.value.orEmpty()
+        val number = leadingNumber(current)
+        val index = spec.states.indexOfFirst { state ->
+            val limit = leadingNumber(state.value)
+            if (limit == null) current == state.value else number != null && number <= limit
+        }
+        val next = spec.states[if (index < 0) 0 else (index + 1) % spec.states.size]
+        val icon = next.icon?.let { StateIcon(it, next.color) }
+        return Control.Button(
+            label = if (icon != null) current.ifEmpty { next.value } else next.value,
+            command = widget.command(next.value),
+            isCurrent = false,
+            icon = icon,
+        )
+    }
+
+    /** JavaScript's `parseFloat`: the number at the start of [text], if any. */
+    private fun leadingNumber(text: String): Double? =
+        Regex("""^\s*[-+]?(\d+\.?\d*|\.\d+)""").find(text)?.value?.trim()?.toDoubleOrNull()
+
+    /** Keys ▲ ■ ▼ and a position slider from 0 to 100, with the commands of `shutter_v`/`shutter_h`. */
+    private fun shutter(device: Device, widget: Control.Widget, spec: WidgetSpec.Shutter): List<Control> {
+        fun key(command: String, symbol: CommandSymbol): Control.Button {
+            val words = command.trim().split(Regex("\\s+"))
+            return Control.Button(command, DeviceCommand(device.name, words.first(), words.drop(1)), false, symbol)
+        }
+        val position = Control.Widget(
+            label = widget.label,
+            device = device.name,
+            setName = spec.setCommand,
+            spec = WidgetSpec.Slider(0.0, 1.0, 100.0, isFloat = false),
+            value = device.readings[spec.positionReading]?.value,
+        )
+        return listOf(
+            key(spec.up, CommandSymbol.Up),
+            key(spec.stop, CommandSymbol.Stop),
+            key(spec.down, CommandSymbol.Down),
+            position,
+        )
+    }
+
     /** The texts of `on`, `off` and `toggle` as `webCmd` shows them, after `eventMap`. */
     private class OnOffTexts(val on: String, val off: String, val toggle: String)
 
@@ -221,10 +303,11 @@ object DevicePresentationResolver {
      * Turns the `on` and `off` buttons of a row, and a `toggle` button, into
      * one [Control.Toggle] at the place of the first of them
      * (docs/05-ui-ux.md, 5.6). A row without both stays as it is; entries
-     * with arguments such as `on-for-timer 600` stay buttons.
+     * with arguments such as `on-for-timer 600` stay buttons, and so do
+     * entries with a `cmdIcon`: FHEM's own look wins.
      */
     private fun withToggle(row: List<Control>, texts: OnOffTexts, isOn: Boolean): List<Control> {
-        fun Control.isCommand(vararg names: String): Boolean = this is Control.Button &&
+        fun Control.isCommand(vararg names: String): Boolean = this is Control.Button && icon == null &&
             command.arguments.isEmpty() && names.any { command.name.equals(it, ignoreCase = true) }
 
         val on = row.indexOfFirst { it.isCommand(texts.on, "on") }
@@ -245,14 +328,21 @@ object DevicePresentationResolver {
         }
     }
 
-    /** The keys of a shutter get the icons ▲ ■ ▼ (docs/05-ui-ux.md, 5.6); `eventMap` names count too. */
-    private fun withSymbols(row: List<Control>, eventMap: EventMap): List<Control> = row.map { control ->
-        if (control !is Control.Button || control.command.arguments.isNotEmpty()) return@map control
+    /**
+     * The up, stop and down commands of a shutter become shutter keys
+     * (docs/05-ui-ux.md, 5.6); `eventMap` names count too. [onlyWithIcon]
+     * limits this to keys with a `cmdIcon`, without app-style controls.
+     */
+    private fun withSymbols(row: List<Control>, eventMap: EventMap, onlyWithIcon: Boolean): List<Control> =
+        row.map { control -> if (control is Control.Button) withSymbol(control, eventMap, onlyWithIcon) else control }
+
+    private fun withSymbol(control: Control.Button, eventMap: EventMap, onlyWithIcon: Boolean): Control.Button {
+        if (control.command.arguments.isNotEmpty() || (onlyWithIcon && control.icon == null)) return control
         val name = control.command.name
         val symbol = SHUTTER_SYMBOLS.entries.firstOrNull { (command, _) ->
             name.equals(command, ignoreCase = true) || name.equals(eventMap.toDisplay(command), ignoreCase = true)
         }?.value
-        if (symbol == null) control else control.copy(symbol = symbol)
+        return if (symbol == null) control else control.copy(symbol = symbol)
     }
 
     /** What moves up into the title line: the first switch, otherwise the shutter keys of the first row with any. */
@@ -262,21 +352,37 @@ object DevicePresentationResolver {
         return rows.firstOrNull { row -> row.any { it.isKey() } }?.filter { it.isKey() }.orEmpty()
     }
 
-    private fun control(device: Device, entry: String, label: String?, sets: List<SetCommand>, state: String): Control {
+    private fun control(
+        device: Device,
+        entry: String,
+        label: String?,
+        sets: List<SetCommand>,
+        state: String,
+        icons: Map<String, StateIcon>,
+    ): Control {
         val words = entry.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
         if (words.isEmpty()) return Control.Gap
         val name = words.first()
-        val set = sets.firstOrNull { it.name == name }
-            // "state" stands for the value itself: a command without a name (dummy with `setList :slider,…`).
-            ?: if (name == "state") sets.firstOrNull { it.name.isEmpty() } else null
+        val set = if (name == "state") {
+            // "state" stands for the value itself: a widget given to it by widgetOverride,
+            // otherwise a command without a name (dummy with `setList :slider,…`).
+            sets.firstOrNull { it.name == name && it.widget.isRealWidget() }
+                ?: sets.firstOrNull { it.name.isEmpty() }
+                ?: sets.firstOrNull { it.name == name }
+        } else {
+            sets.firstOrNull { it.name == name }
+        }
         if (set != null && words.size == 1 && set.widget.isRealWidget()) {
             val value = device.readings[set.name]?.takeIf { set.name.isNotEmpty() }?.value ?: state
-            return Control.Widget(label?.ifEmpty { null }, device.name, set.name, set.widget, value)
+            // Like FHEMWEB, the widget of "state" sends only the value: `set <device> <value>`.
+            val setName = if (set.name == "state") "" else set.name
+            return Control.Widget(label?.ifEmpty { null }, device.name, setName, set.widget, value)
         }
         return Control.Button(
             label = label?.ifEmpty { null } ?: entry.trim(),
             command = DeviceCommand(device.name, name, words.drop(1)),
             isCurrent = entry.trim().equals(state, ignoreCase = true),
+            icon = icons[entry.trim()],
         )
     }
 

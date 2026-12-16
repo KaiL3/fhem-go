@@ -26,7 +26,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -54,6 +53,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -61,6 +61,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.kail3.fhem.go.core.designsystem.R
+import de.kail3.fhem.go.core.designsystem.icon.DeviceIcon
 import de.kail3.fhem.go.core.designsystem.icon.FhemSymbols
 import de.kail3.fhem.go.core.model.ColorChannel
 import de.kail3.fhem.go.core.model.CommandSymbol
@@ -165,15 +166,8 @@ private fun CommandButton(
 ) {
     val label = readableCommand(button.label)
     val onClick = { onCommand(button.command) }
-    val symbol = button.symbol
     when {
-        // Icon keys only come with shutters, whose tile is never drawn as active.
-        symbol != null && button.isCurrent -> FilledIconButton(onClick = onClick, enabled = enabled, modifier = modifier) {
-            Icon(symbol.icon(), contentDescription = label)
-        }
-        symbol != null -> FilledTonalIconButton(onClick = onClick, enabled = enabled, modifier = modifier) {
-            Icon(symbol.icon(), contentDescription = label)
-        }
+        button.icon != null || button.symbol != null -> IconKey(button, label, enabled, onClick, modifier)
         button.isCurrent -> FilledTonalButton(
             onClick = onClick,
             enabled = enabled,
@@ -181,6 +175,39 @@ private fun CommandButton(
             colors = selectedButtonColors(),
         ) { Text(label, maxLines = 1) }
         else -> TileOutlinedButton(onClick = onClick, enabled = enabled, modifier = modifier) { Text(label, maxLines = 1) }
+    }
+}
+
+/**
+ * A round key with the FHEM icon of the command (`cmdIcon`, `iconSwitch`) or
+ * the shutter symbol; [description] is read by TalkBack.
+ */
+@Composable
+private fun IconKey(
+    button: Control.Button,
+    description: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = iconKeyColors(selected = button.isCurrent)
+    val fallback = button.symbol?.icon() ?: FhemSymbols.Device
+    // The light parts of a FHEM icon take the colour behind them.
+    val behind = LocalTileColors.current?.container ?: MaterialTheme.colorScheme.surfaceContainer
+    FilledIconButton(onClick = onClick, enabled = enabled, modifier = modifier, colors = colors) {
+        val icon = button.icon
+        if (icon == null) {
+            Icon(fallback, contentDescription = description)
+        } else {
+            DeviceIcon(
+                name = icon.name,
+                colorName = icon.color,
+                fallback = fallback,
+                contentDescription = description,
+                modifier = Modifier.size(24.dp),
+                background = colors.containerColor.compositeOver(behind),
+            )
+        }
     }
 }
 
@@ -229,10 +256,34 @@ fun WidgetControl(
             },
         )
         is WidgetSpec.Select -> SelectControl(label, spec.options, value, enabled, onSend, modifier)
+        is WidgetSpec.Toggle -> ToggleControl(label, spec, value, enabled, onSend, modifier)
+        is WidgetSpec.IconSwitch -> SelectControl(label, spec.states.map { it.value }, value, enabled, onSend, modifier)
+        is WidgetSpec.Shutter -> NumberSlider(label, value, 0.0, 1.0, 100.0, 0, enabled, onSend, modifier)
         WidgetSpec.NoArg -> TileOutlinedButton(onClick = { onSend("") }, enabled = enabled, modifier = modifier) {
             Text(label ?: stringResource(R.string.designsystem_send))
         }
         else -> DialogControl(label, spec, value, enabled, onSend, modifier)
+    }
+}
+
+/** `uzsuToggle` outside a device row: the label and a switch between its two values. */
+@Composable
+private fun ToggleControl(
+    label: String?,
+    spec: WidgetSpec.Toggle,
+    value: String?,
+    enabled: Boolean,
+    onSend: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label ?: value.orEmpty(), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+        Switch(
+            checked = value?.split(',')?.any { it.trim() == spec.on } == true,
+            onCheckedChange = { onSend(if (it) spec.on else spec.off) },
+            enabled = enabled,
+            colors = tileSwitchColors(),
+        )
     }
 }
 

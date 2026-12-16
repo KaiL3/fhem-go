@@ -3,6 +3,8 @@ package de.kail3.fhem.go.core.designsystem.device
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.IconButtonColors
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.SegmentedButtonColors
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SliderColors
@@ -30,6 +32,7 @@ internal val LocalTileColors = compositionLocalOf<TileColors?> { null }
 private const val DISABLED_ALPHA = 0.38f
 private const val BORDER_ALPHA = 0.6f
 private const val TRACK_ALPHA = 0.3f
+private const val KEY_ALPHA = 0.12f
 
 @Composable
 internal fun outlinedButtonColors(): ButtonColors = LocalTileColors.current?.let { tile ->
@@ -68,6 +71,28 @@ internal fun tileSliderColors(): SliderColors = LocalTileColors.current?.let { t
         disabledInactiveTrackColor = tile.content.copy(alpha = DISABLED_ALPHA / 3),
     )
 } ?: SliderDefaults.colors()
+
+/** Icon keys: filled for the command of the current state, tonal otherwise; on an active tile in its colours. */
+@Composable
+internal fun iconKeyColors(selected: Boolean): IconButtonColors {
+    val tile = LocalTileColors.current
+    return when {
+        tile == null && selected -> IconButtonDefaults.filledIconButtonColors()
+        tile == null -> IconButtonDefaults.filledTonalIconButtonColors()
+        selected -> IconButtonDefaults.filledIconButtonColors(
+            containerColor = tile.content,
+            contentColor = tile.container,
+            disabledContainerColor = tile.content.copy(alpha = DISABLED_ALPHA / 3),
+            disabledContentColor = tile.content.copy(alpha = DISABLED_ALPHA),
+        )
+        else -> IconButtonDefaults.filledTonalIconButtonColors(
+            containerColor = tile.content.copy(alpha = KEY_ALPHA),
+            contentColor = tile.content,
+            disabledContainerColor = tile.content.copy(alpha = KEY_ALPHA / 2),
+            disabledContentColor = tile.content.copy(alpha = DISABLED_ALPHA),
+        )
+    }
+}
 
 /** On an active tile the track of a switch that is on takes the tile's content colour. */
 @Composable

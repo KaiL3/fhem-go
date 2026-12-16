@@ -2,6 +2,7 @@ package de.kail3.fhem.go.core.fhem
 
 import de.kail3.fhem.go.core.model.ColorChannel
 import de.kail3.fhem.go.core.model.ColorModel
+import de.kail3.fhem.go.core.model.IconSwitchState
 import de.kail3.fhem.go.core.model.SetCommand
 import de.kail3.fhem.go.core.model.WidgetSpec
 
@@ -18,10 +19,10 @@ object WidgetSpecParser {
     /** Widgets that come from FHEMWEB plugins the app does not rebuild (yet). */
     private val unsupportedWidgets = setOf(
         "bitfield", "controlminidash", "fbcalllist", "gauge", "iconAnimated", "iconButtons",
-        "iconLabel", "iconRadio", "iconSwitch", "multigauge", "popup", "readingsGroup",
-        "readingsHistory", "shutter_h", "shutter_v", "sortable", "sortable-given",
+        "iconLabel", "iconRadio", "multigauge", "popup", "readingsGroup",
+        "readingsHistory", "sortable", "sortable-given",
         "sortable-strict", "uzsu", "uzsuDropDown", "uzsuList", "uzsuSelect", "uzsuSelectRadio",
-        "uzsuTimerEntry", "uzsuToggle", "weekprofile", "widgetList",
+        "uzsuTimerEntry", "weekprofile", "widgetList",
     )
 
     private val textFieldWidgets = setOf("textField", "textFieldNL", "textField-long", "textFieldNL-long")
@@ -78,11 +79,45 @@ object WidgetSpecParser {
             in textFieldWidgets -> if (parts.size <= 3) WidgetSpec.TextField(parts[0].endsWith("-long")) else null
             "select" -> if (parts.size >= 2) WidgetSpec.Select(options(parts.drop(1))) else null
             "multiple", "multiple-strict" -> multiple(parts)
+            "uzsuToggle" -> if (parts.size >= 3) WidgetSpec.Toggle(off = parts[1], on = parts[2]) else null
+            "iconSwitch" -> iconSwitch(parts)
+            "shutter_v", "shutter_h" -> shutter(parts)
             in unsupportedWidgets -> WidgetSpec.Unsupported(spec)
             else -> null
         }
         return widget ?: WidgetSpec.Select(options(parts))
     }
+
+    /**
+     * Pairs of value and icon as `fhemweb_iconSwitch.js` reads them: a
+     * `class…@` prefix of the first value is dropped, `#` in a value stands for
+     * a space, `@<colour>` alone colours a text.
+     */
+    private fun iconSwitch(parts: List<String>): WidgetSpec? {
+        val fields = parts.drop(1).toMutableList()
+        if (fields.isEmpty()) return null
+        fields[0] = fields[0].replaceFirst(Regex("class.*?@"), "")
+        val states = fields.chunked(2).map { pair ->
+            val value = pair[0].replace('#', ' ')
+            val icon = pair.getOrNull(1)?.takeIf { it.isNotEmpty() }
+            when {
+                icon == null -> IconSwitchState(value, null, null)
+                icon.startsWith("@") -> IconSwitchState(value, null, icon.substring(1))
+                '@' in icon -> IconSwitchState(value, icon.substringBefore('@'), icon.substringAfter('@'))
+                else -> IconSwitchState(value, icon, null)
+            }
+        }
+        return WidgetSpec.IconSwitch(states)
+    }
+
+    /** The parameters with the defaults of `fhemweb_shutter_v.js`, which reads them the same way. */
+    private fun shutter(parts: List<String>): WidgetSpec = WidgetSpec.Shutter(
+        setCommand = if (parts.size > 2) parts[1] else "target_position",
+        positionReading = if (parts.size > 3) parts[2] else "current_position",
+        up = parts.getOrNull(3)?.takeIf { it.isNotEmpty() } ?: "up",
+        down = parts.getOrNull(4)?.takeIf { it.isNotEmpty() } ?: "down",
+        stop = parts.getOrNull(5)?.takeIf { it.isNotEmpty() } ?: "stop",
+    )
 
     private fun slider(parts: List<String>): WidgetSpec? {
         if (parts.size !in 4..5) return null
