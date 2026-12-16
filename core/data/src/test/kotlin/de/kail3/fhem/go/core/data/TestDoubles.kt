@@ -167,11 +167,16 @@ class FakeDeviceCache : DeviceCache {
 
 class FakeAppSettings : AppSettings {
     override val showHiddenDevices = MutableStateFlow(false)
+    override val appStyleControls = MutableStateFlow(false)
     override val dynamicColor = MutableStateFlow(true)
     override val chartAxisPanels = MutableStateFlow(false)
 
     override fun setShowHiddenDevices(show: Boolean) {
         showHiddenDevices.value = show
+    }
+
+    override fun setAppStyleControls(enabled: Boolean) {
+        appStyleControls.value = enabled
     }
 
     override fun setDynamicColor(enabled: Boolean) {

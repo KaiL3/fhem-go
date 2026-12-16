@@ -44,9 +44,9 @@ import de.kail3.fhem.go.core.model.IconAction
 
 /**
  * A device as a row of the room view (docs/05-ui-ux.md, 5.6): state icon
- * (tap = FHEMWEB's icon command), name, state, the on/off switch at the end
- * of the title line and the other controls from `webCmd` below. A tap on the
- * row opens the device detail.
+ * (tap = FHEMWEB's icon command), name, state, the title controls (on/off
+ * switch or shutter keys) at the end of the title line and the other
+ * controls from `webCmd` below. A tap on the row opens the device detail.
  *
  * @param onOpen opens the device detail; null where the row is the detail's header.
  * @param pendingCommand the command sent to the device that it has not confirmed yet.
@@ -62,13 +62,6 @@ fun DeviceRow(
     modifier: Modifier = Modifier,
 ) {
     val pending = pendingCommand != null
-    // The first switch moves up into the title line, as in the mockups; rows left empty are dropped.
-    val headerToggle = presentation.controlRows.firstNotNullOfOrNull { row -> row.firstNotNullOfOrNull { it as? Control.Toggle } }
-    val controlRows = if (headerToggle == null) {
-        presentation.controlRows
-    } else {
-        presentation.controlRows.map { row -> row.filter { it !== headerToggle } }.filter { it.isNotEmpty() }
-    }
     val colors = MaterialTheme.colorScheme
     val container = if (presentation.isActive) colors.primaryContainer else colors.surfaceContainer
     val content = if (presentation.isActive) colors.onPrimaryContainer else colors.onSurface
@@ -115,19 +108,31 @@ fun DeviceRow(
                             Text(line, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
-                    if (headerToggle != null) {
+                    if (presentation.titleControls.isNotEmpty()) {
                         Spacer(Modifier.width(8.dp))
-                        ToggleSwitch(
-                            toggle = headerToggle,
-                            pending = pendingCommand,
-                            enabled = enabled,
-                            onCommand = onCommand,
-                            modifier = Modifier.semantics { contentDescription = presentation.displayName },
-                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            for (control in presentation.titleControls) {
+                                InlineControl(
+                                    control = control,
+                                    pending = pendingCommand,
+                                    enabled = enabled,
+                                    onCommand = onCommand,
+                                    // A switch has no text of its own: TalkBack names the device.
+                                    modifier = if (control is Control.Toggle) {
+                                        Modifier.semantics { contentDescription = presentation.displayName }
+                                    } else {
+                                        Modifier
+                                    },
+                                )
+                            }
+                        }
                     }
                 }
-                if (controlRows.isNotEmpty()) {
-                    ControlRows(controlRows, enabled, onCommand, pending = pendingCommand)
+                if (presentation.controlRows.isNotEmpty()) {
+                    ControlRows(presentation.controlRows, enabled, onCommand, pending = pendingCommand)
                 }
             }
         }

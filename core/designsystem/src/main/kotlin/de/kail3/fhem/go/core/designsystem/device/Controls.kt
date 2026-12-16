@@ -24,7 +24,9 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -61,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import de.kail3.fhem.go.core.designsystem.R
 import de.kail3.fhem.go.core.designsystem.icon.FhemSymbols
 import de.kail3.fhem.go.core.model.ColorChannel
+import de.kail3.fhem.go.core.model.CommandSymbol
 import de.kail3.fhem.go.core.model.Control
 import de.kail3.fhem.go.core.model.DeviceCommand
 import de.kail3.fhem.go.core.model.WidgetSpec
@@ -92,14 +95,7 @@ fun ControlRows(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
-                    for (control in others) {
-                        when (control) {
-                            is Control.Button -> CommandButton(control, enabled, onCommand)
-                            is Control.Toggle -> ToggleSwitch(control, pending, enabled, onCommand)
-                            Control.Gap -> Spacer(Modifier.width(48.dp))
-                            is Control.Widget -> Unit
-                        }
-                    }
+                    for (control in others) InlineControl(control, pending, enabled, onCommand)
                 }
             }
             for (widget in widgets) {
@@ -112,6 +108,23 @@ fun ControlRows(
                 )
             }
         }
+    }
+}
+
+/** A control that fits into a line: button, icon key, switch or gap; widgets are left out. */
+@Composable
+internal fun InlineControl(
+    control: Control,
+    pending: DeviceCommand?,
+    enabled: Boolean,
+    onCommand: (DeviceCommand) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    when (control) {
+        is Control.Button -> CommandButton(control, enabled, onCommand, modifier)
+        is Control.Toggle -> ToggleSwitch(control, pending, enabled, onCommand, modifier)
+        Control.Gap -> Spacer(modifier.width(48.dp))
+        is Control.Widget -> Unit
     }
 }
 
@@ -144,15 +157,37 @@ fun ToggleSwitch(
 }
 
 @Composable
-private fun CommandButton(button: Control.Button, enabled: Boolean, onCommand: (DeviceCommand) -> Unit) {
+private fun CommandButton(
+    button: Control.Button,
+    enabled: Boolean,
+    onCommand: (DeviceCommand) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val label = readableCommand(button.label)
-    if (button.isCurrent) {
-        FilledTonalButton(onClick = { onCommand(button.command) }, enabled = enabled, colors = selectedButtonColors()) {
-            Text(label, maxLines = 1)
+    val onClick = { onCommand(button.command) }
+    val symbol = button.symbol
+    when {
+        // Icon keys only come with shutters, whose tile is never drawn as active.
+        symbol != null && button.isCurrent -> FilledIconButton(onClick = onClick, enabled = enabled, modifier = modifier) {
+            Icon(symbol.icon(), contentDescription = label)
         }
-    } else {
-        TileOutlinedButton(onClick = { onCommand(button.command) }, enabled = enabled) { Text(label, maxLines = 1) }
+        symbol != null -> FilledTonalIconButton(onClick = onClick, enabled = enabled, modifier = modifier) {
+            Icon(symbol.icon(), contentDescription = label)
+        }
+        button.isCurrent -> FilledTonalButton(
+            onClick = onClick,
+            enabled = enabled,
+            modifier = modifier,
+            colors = selectedButtonColors(),
+        ) { Text(label, maxLines = 1) }
+        else -> TileOutlinedButton(onClick = onClick, enabled = enabled, modifier = modifier) { Text(label, maxLines = 1) }
     }
+}
+
+private fun CommandSymbol.icon() = when (this) {
+    CommandSymbol.Up -> FhemSymbols.ArrowUp
+    CommandSymbol.Stop -> FhemSymbols.Stop
+    CommandSymbol.Down -> FhemSymbols.ArrowDown
 }
 
 /** `on-for-timer 600` → `on ⏱ 10 min`: the SetExtensions timers read better (docs/05-ui-ux.md, 5.6). */

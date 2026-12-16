@@ -127,8 +127,12 @@ class SessionDeviceRepository @Inject constructor(
             if (session == null) {
                 flowOf(null)
             } else {
-                combine(deviceIn(session, name), webInstance(session)) { device, web ->
-                    device?.let { DevicePresentationResolver.resolve(it, room, web) }
+                combine(
+                    deviceIn(session, name),
+                    webInstance(session),
+                    settings.appStyleControls,
+                ) { device, web, appStyle ->
+                    device?.let { DevicePresentationResolver.resolve(it, room, web, appStyle) }
                 }
             }
         }.distinctUntilChanged().flowOn(Dispatchers.Default)

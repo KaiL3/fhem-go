@@ -3,6 +3,7 @@ package de.kail3.fhem.go.core.fhem.presentation
 import de.kail3.fhem.go.core.fhem.JsonList2Parser
 import de.kail3.fhem.go.core.fhem.WidgetSpecParser
 import de.kail3.fhem.go.core.model.ColorChannel
+import de.kail3.fhem.go.core.model.CommandSymbol
 import de.kail3.fhem.go.core.model.Control
 import de.kail3.fhem.go.core.model.Device
 import de.kail3.fhem.go.core.model.DeviceCommand
@@ -167,6 +168,8 @@ class PresentationTest {
         val buttons = shutter.controlRows.single().map { it as Control.Button }
         assertEquals(listOf("open", "stop", "closed"), buttons.map { it.label })
         assertEquals(listOf(false, false, true), buttons.map { it.isCurrent })
+        assertEquals(listOf(null, null, null), buttons.map { it.symbol })
+        assertTrue(shutter.titleControls.isEmpty())
         assertEquals(TileType.Shutter, shutter.tileType)
     }
 
@@ -179,11 +182,7 @@ class PresentationTest {
         assertEquals(StateIcon("ev_car_charger", "white"), wallbox.stateIcon)
         // Without a command in the rule, a tap toggles on/off.
         assertEquals(IconAction.Send(DeviceCommand("myGoE", "on")), wallbox.iconAction)
-        // An unknown state such as not_allowed shows the switch as off.
-        assertEquals(
-            listOf(Control.Toggle(DeviceCommand("myGoE", "on"), DeviceCommand("myGoE", "off"), isOn = false)),
-            wallbox.controlRows.single(),
-        )
+        assertEquals(listOf("on", "off"), wallbox.controlRows.single().map { (it as Control.Button).label })
     }
 
     @Test
@@ -205,11 +204,7 @@ class PresentationTest {
         assertEquals("pct", pct.setName)
         assertInstanceOf(WidgetSpec.ColorSlider::class.java, pct.spec)
         assertEquals(ColorChannel.BRIGHTNESS, (pct.spec as WidgetSpec.ColorSlider).channel)
-        // webCmd pct:toggle:on:off: toggle, on and off become one switch.
-        assertEquals(
-            listOf(Control.Toggle(DeviceCommand("HUEDevice7", "on"), DeviceCommand("HUEDevice7", "off"), isOn = true)),
-            controls.drop(1),
-        )
+        assertEquals(listOf("toggle", "on", "off"), controls.drop(1).map { (it as Control.Button).label })
         assertEquals(TileType.Dimmer, star.tileType)
         assertTrue(star.isActive)
     }
@@ -277,39 +272,109 @@ class PresentationTest {
         val presentation = DevicePresentationResolver.resolve(device)
 
         assertEquals(IconAction.Send(DeviceCommand("Test", "Aus")), presentation.iconAction)
+        assertEquals(listOf("An", "Aus"), presentation.controlRows.single().map { (it as Control.Button).label })
+        assertTrue(presentation.isActive)
+    }
+
+    // --- App-style controls (docs/05-ui-ux.md, 5.6) ---
+
+    private fun appStyle(device: Device, room: String? = null) =
+        DevicePresentationResolver.resolve(device, room, web, appStyle = true)
+
+    @Test
+    fun `moves the switch of on and off into the title line`() {
+        // webCmd on:off; an unknown state such as not_allowed shows the switch as off.
+        val wallbox = appStyle(devices.getValue("myGoE"))
+        assertEquals(
+            listOf(Control.Toggle(DeviceCommand("myGoE", "on"), DeviceCommand("myGoE", "off"), isOn = false)),
+            wallbox.titleControls,
+        )
+        assertTrue(wallbox.controlRows.isEmpty())
+        // webCmd pct:toggle:on:off: toggle, on and off become one switch, the slider stays below.
+        val star = appStyle(devices.getValue("HUEDevice7"))
+        assertEquals(
+            listOf(Control.Toggle(DeviceCommand("HUEDevice7", "on"), DeviceCommand("HUEDevice7", "off"), isOn = true)),
+            star.titleControls,
+        )
+        assertEquals("pct", (star.controlRows.single().single() as Control.Widget).setName)
+        // The eventMap names of on and off are sent as they are.
+        val translated = appStyle(
+            synthetic("on:noArg off:noArg", state = "An", attributes = mapOf("eventMap" to "/on:An/ /off:Aus/")),
+        )
         assertEquals(
             listOf(Control.Toggle(DeviceCommand("Test", "An"), DeviceCommand("Test", "Aus"), isOn = true)),
-            presentation.controlRows.single(),
+            translated.titleControls,
         )
-        assertTrue(presentation.isActive)
     }
 
     @Test
     fun `turns on, off and toggle into one switch and keeps other entries`() {
-        fun controls(webCmd: String, sets: String = "on:noArg off:noArg toggle:noArg on-for-timer:textField") =
-            DevicePresentationResolver.resolve(synthetic(sets, attributes = mapOf("webCmd" to webCmd))).controlRows.single()
+        fun resolve(webCmd: String, sets: String = "on:noArg off:noArg toggle:noArg on-for-timer:textField") =
+            appStyle(synthetic(sets, attributes = mapOf("webCmd" to webCmd)))
 
-        val toggle = Control.Toggle(DeviceCommand("Test", "on"), DeviceCommand("Test", "off"), isOn = false)
+        val timer = resolve("on-for-timer 600:off:toggle:on")
         assertEquals(
-            listOf(Control.Button("on-for-timer 600", DeviceCommand("Test", "on-for-timer", listOf("600")), false), toggle),
-            controls("on-for-timer 600:off:toggle:on"),
+            listOf(Control.Toggle(DeviceCommand("Test", "on"), DeviceCommand("Test", "off"), isOn = false)),
+            timer.titleControls,
+        )
+        assertEquals(
+            listOf(Control.Button("on-for-timer 600", DeviceCommand("Test", "on-for-timer", listOf("600")), false)),
+            timer.controlRows.single(),
         )
         // Upper case commands, as some modules have them.
-        val upper = Control.Toggle(DeviceCommand("Test", "ON"), DeviceCommand("Test", "OFF"), isOn = false)
-        assertEquals(listOf(upper), controls("ON:OFF:TOGGLE", sets = "ON:noArg OFF:noArg TOGGLE:noArg"))
+        val upper = resolve("ON:OFF:TOGGLE", sets = "ON:noArg OFF:noArg TOGGLE:noArg")
+        assertEquals(
+            listOf(Control.Toggle(DeviceCommand("Test", "ON"), DeviceCommand("Test", "OFF"), isOn = false)),
+            upper.titleControls,
+        )
+        assertTrue(upper.controlRows.isEmpty())
         // Without both on and off there is nothing to switch: the buttons stay.
-        assertEquals(listOf("on", "toggle"), controls("on:toggle").map { (it as Control.Button).label })
+        val half = resolve("on:toggle")
+        assertTrue(half.titleControls.isEmpty())
+        assertEquals(listOf("on", "toggle"), half.controlRows.single().map { (it as Control.Button).label })
     }
 
     @Test
     fun `shows the switch of a dimmer as on at any level above zero`() {
-        fun isOn(state: String) = DevicePresentationResolver.resolve(synthetic("pct:slider,0,1,100 on:noArg off:noArg", state = state))
-            .controlRows.single().filterIsInstance<Control.Toggle>().single().isOn
+        fun isOn(state: String): Boolean {
+            val device = synthetic("pct:slider,0,1,100 on:noArg off:noArg", state = state)
+            return (appStyle(device).titleControls.single() as Control.Toggle).isOn
+        }
 
         assertTrue(isOn("dim18%"))
         assertTrue(isOn("on"))
         assertFalse(isOn("off"))
         assertFalse(isOn("0"))
+    }
+
+    @Test
+    fun `gives the keys of a shutter icons, also under their eventMap names`() {
+        val office = appStyle(devices.getValue("GF.Shutter.Office"))
+        val officeKeys = office.titleControls.map { it as Control.Button }
+        assertEquals(listOf("open", "stop", "closed"), officeKeys.map { it.label })
+        assertEquals(listOf(CommandSymbol.Up, CommandSymbol.Stop, CommandSymbol.Down), officeKeys.map { it.symbol })
+        assertEquals(listOf(false, false, true), officeKeys.map { it.isCurrent })
+        assertTrue(office.controlRows.isEmpty())
+
+        val translated = appStyle(
+            synthetic(
+                "up:noArg down:noArg stop:noArg half:noArg",
+                state = "half",
+                attributes = mapOf("webCmd" to "hoch:half:stop:runter", "eventMap" to "/up:hoch/ /down:runter/"),
+            ),
+        )
+        val keys = translated.titleControls.map { it as Control.Button }
+        assertEquals(listOf("hoch", "stop", "runter"), keys.map { it.label })
+        assertEquals(listOf(CommandSymbol.Up, CommandSymbol.Stop, CommandSymbol.Down), keys.map { it.symbol })
+        // Other commands of the shutter stay buttons below.
+        val rest = translated.controlRows.single().single() as Control.Button
+        assertEquals("half", rest.label)
+        assertNull(rest.symbol)
+        assertTrue(rest.isCurrent)
+        // stop of a device that is no shutter keeps its text.
+        val player = appStyle(synthetic("play:noArg stop:noArg", attributes = mapOf("webCmd" to "play:stop")))
+        assertTrue(player.titleControls.isEmpty())
+        assertEquals(listOf(null, null), player.controlRows.single().map { (it as Control.Button).symbol })
     }
 
     @Test

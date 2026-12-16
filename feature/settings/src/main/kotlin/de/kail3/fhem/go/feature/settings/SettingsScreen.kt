@@ -34,6 +34,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val version = remember(context) { versionOf(context) }
     val showHidden by viewModel.showHiddenDevices.collectAsStateWithLifecycle()
+    val appStyle by viewModel.appStyleControls.collectAsStateWithLifecycle()
     val dynamicColor by viewModel.dynamicColor.collectAsStateWithLifecycle()
     val axisPanels by viewModel.chartAxisPanels.collectAsStateWithLifecycle()
     Column(
@@ -56,6 +57,12 @@ fun SettingsScreen(
             description = stringResource(R.string.feature_settings_show_hidden_description),
             checked = showHidden,
             onCheckedChange = viewModel::setShowHiddenDevices,
+        )
+        SwitchItem(
+            title = stringResource(R.string.feature_settings_app_style),
+            description = stringResource(R.string.feature_settings_app_style_description),
+            checked = appStyle,
+            onCheckedChange = viewModel::setAppStyleControls,
         )
         SwitchItem(
             title = stringResource(R.string.feature_settings_dynamic_color),

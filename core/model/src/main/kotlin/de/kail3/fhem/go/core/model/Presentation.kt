@@ -50,7 +50,12 @@ data class DevicePresentation(
     val stateLines: List<String>,
     val stateIcon: StateIcon?,
     val iconAction: IconAction,
-    /** Controls from `webCmd`, split into rows by `webCmdLabel`; `on` and `off` become a [Control.Toggle]. */
+    /**
+     * Controls at the end of the title line: the on/off switch or the keys of
+     * a shutter (app-style controls, docs/05-ui-ux.md, 5.6); empty otherwise.
+     */
+    val titleControls: List<Control>,
+    /** Controls from `webCmd`, split into rows by `webCmdLabel`, without [titleControls]. */
     val controlRows: List<List<Control>>,
     /** Whether the state means "on/active", for the tile colour. */
     val isActive: Boolean,
@@ -75,9 +80,15 @@ sealed interface IconAction {
 sealed interface Control {
     /**
      * A button that sends [command]; [isCurrent] marks the command matching
-     * the current state.
+     * the current state. With a [symbol] it is drawn as an icon key and
+     * [label] becomes its description.
      */
-    data class Button(val label: String, val command: DeviceCommand, val isCurrent: Boolean) : Control
+    data class Button(
+        val label: String,
+        val command: DeviceCommand,
+        val isCurrent: Boolean,
+        val symbol: CommandSymbol? = null,
+    ) : Control
 
     /**
      * A control for a set command with a widget. [setName] is empty for a
@@ -106,6 +117,9 @@ sealed interface Control {
     /** An entry consisting of a single space: an empty cell. */
     data object Gap : Control
 }
+
+/** Icons of the shutter keys (▲ ■ ▼) in app-style controls. */
+enum class CommandSymbol { Up, Stop, Down }
 
 /**
  * `set <device> <name> <arguments>`; with an empty [name] the arguments are

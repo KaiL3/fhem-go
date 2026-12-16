@@ -6,6 +6,8 @@
   <string name="feature_settings_display">Display</string>
   <string name="feature_settings_show_hidden">Show hidden devices</string>
   <string name="feature_settings_show_hidden_description">Devices in FHEM\'s room “hidden”, in all their rooms and in a room of their own</string>
+  <string name="feature_settings_app_style">App-style controls</string>
+  <string name="feature_settings_app_style_description">Where FHEM sets no look of its own: on and off as a switch, arrow keys for shutters, at the end of the title line. Off: as in FHEMWEB</string>
   <string name="feature_settings_dynamic_color">Use system colours</string>
   <string name="feature_settings_dynamic_color_description">The colours Android derives from your wallpaper or your chosen colour scheme. Off: the app\'s own teal colours. Chart lines always keep their fixed colours.</string>
   <string name="feature_settings_axis_panels">Chart axes in separate panels</string>

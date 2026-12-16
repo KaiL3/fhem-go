@@ -57,6 +57,7 @@ object FhemSymbols {
     val Lock = symbol("lock", "M6 11h12v10H6z", "M8 11V7a4 4 0 0 1 8 0v4")
     val ArrowUp = symbol("arrow_up", "M12 19V5", "M6 11l6-6 6 6")
     val ArrowDown = symbol("arrow_down", "M12 5v14", "M6 13l6 6 6-6")
+    val Stop = symbol("stop", "M7 7h10v10H7z")
     val Info = symbol("info", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z", "M12 11v6", "M12 7.5h0.01")
     val Send = symbol("send", "M4 12l16-8-6 16-3-7z", "M11 13l9-9")
     val Clock = symbol("clock", "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z", "M12 7v5l3 2")

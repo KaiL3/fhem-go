@@ -501,6 +501,7 @@ layers around it.
 | Coil 3 with SVG decoder for FHEM icons | Own parser for FHEM's SVG icons (`SvgIconParser`), drawn as `ImageVector`, loaded through the session's OkHttp client | FHEM icons use a small SVG subset; no image library needed |
 | `CommandDispatcher` | Part of `SessionDeviceRepository` (send, pending state, feedback) | One place is enough for the MVP |
 | `plot_definition_cache` in Room | In-memory cache for 10 minutes per instance | Room table with the live updates of charts (CHT-06) |
+| `cmdIcon` and the FHEMWEB widgets `uzsuToggle`, `iconSwitch`, `shutter_v`/`shutter_h` set the look of commands ([FHEM interface 2.8.3](02-fhem-interface.md#283-webcmd-webcmdlabel-cmdicon), [UI/UX 5.6](05-ui-ux.md#56-mapping-fhem-widgets)) | Not evaluated yet: `cmdIcon` is ignored; these widgets show the current value and a "Change" button that opens a text field | Next step; until then the setting "App-style controls" covers switches and shutter keys |
 | LTTB for chart data | M4 per pixel column (see [Charts 6.5](06-charts.md#65-rendering)) | Exact peaks and steps, cheap enough for every frame |
 
 Still open from phase 0: Detekt/ktlint and screenshot tests.

@@ -6,6 +6,8 @@
   <string name="feature_settings_display">Darstellung</string>
   <string name="feature_settings_show_hidden">Versteckte Geräte anzeigen</string>
   <string name="feature_settings_show_hidden_description">Geräte im FHEM-Raum „hidden“, in all ihren Räumen und in einem eigenen Raum</string>
+  <string name="feature_settings_app_style">Bedienelemente im App-Stil</string>
+  <string name="feature_settings_app_style_description">Wo FHEM kein eigenes Aussehen vorgibt: Ein und Aus als Schalter, Pfeiltasten für Rollläden, am Ende der Titelzeile. Aus: wie in FHEMWEB</string>
   <string name="feature_settings_dynamic_color">Systemfarben verwenden</string>
   <string name="feature_settings_dynamic_color_description">Die Farben, die Android aus deinem Hintergrundbild oder deinem gewählten Farbschema ableitet. Aus: die eigenen Petrol-Farben der App. Diagrammlinien behalten immer ihre festen Farben.</string>
   <string name="feature_settings_axis_panels">Diagrammachsen in eigenen Panels</string>

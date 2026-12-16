@@ -1,6 +1,7 @@
 package de.kail3.fhem.go.core.fhem.presentation
 
 import de.kail3.fhem.go.core.fhem.WidgetSpecParser
+import de.kail3.fhem.go.core.model.CommandSymbol
 import de.kail3.fhem.go.core.model.Control
 import de.kail3.fhem.go.core.model.Device
 import de.kail3.fhem.go.core.model.DeviceCommand
@@ -29,8 +30,16 @@ object DevicePresentationResolver {
     /**
      * @param room the room the row is shown in, for `alias_<room>`.
      * @param web the app's FHEMWEB instance, for its `widgetOverride`.
+     * @param appStyle app-style controls: `on` and `off` as a switch, shutter
+     *   keys with icons, both in the title line; false (the default, as after
+     *   a new installation) keeps FHEMWEB's buttons.
      */
-    fun resolve(device: Device, room: String? = null, web: Device? = null): DevicePresentation {
+    fun resolve(
+        device: Device,
+        room: String? = null,
+        web: Device? = null,
+        appStyle: Boolean = false,
+    ): DevicePresentation {
         val sets = setCommands(device, web)
         val setNames = sets.mapTo(HashSet()) { it.name }
         val eventMap = EventMap.parse(device.attributes["eventMap"])
@@ -91,9 +100,20 @@ object DevicePresentationResolver {
         // The state reading keeps the plain value when stateFormat changes what STATE shows.
         val plainState = device.readings["state"]?.value?.trim()?.takeIf { it.isNotEmpty() } ?: firstState
         val tileType = tileType(device, sets)
-        // The switch of a dimmer is on at any level above zero, like its tile.
-        val isOn = isActive(if (tileType == TileType.Dimmer) tileType else TileType.Switch, plainState, onText, offText)
-        val onOff = OnOffTexts(onText, offText, toggleText)
+        var rows = controls(device, commandList, sets, firstState)
+        var title = emptyList<Control>()
+        if (appStyle) {
+            // The switch of a dimmer is on at any level above zero, like its tile.
+            val switchType = if (tileType == TileType.Dimmer) tileType else TileType.Switch
+            val isOn = isActive(switchType, plainState, onText, offText)
+            rows = rows.map { withToggle(it, OnOffTexts(onText, offText, toggleText), isOn) }
+            if (tileType == TileType.Shutter) rows = rows.map { withSymbols(it, eventMap) }
+            title = titleControls(rows)
+            if (title.isNotEmpty()) {
+                rows = rows.map { row -> row.filter { control -> title.none { it === control } } }
+                    .filter { it.isNotEmpty() }
+            }
+        }
         return DevicePresentation(
             name = device.name,
             displayName = device.displayName(room),
@@ -102,7 +122,8 @@ object DevicePresentationResolver {
             stateLines = stateLines,
             stateIcon = icon,
             iconAction = action,
-            controlRows = controls(device, commandList, sets, firstState).map { withToggle(it, onOff, isOn) },
+            titleControls = title,
+            controlRows = rows,
             isActive = isActive(tileType, plainState, onText, offText),
         )
     }
@@ -224,6 +245,23 @@ object DevicePresentationResolver {
         }
     }
 
+    /** The keys of a shutter get the icons ▲ ■ ▼ (docs/05-ui-ux.md, 5.6); `eventMap` names count too. */
+    private fun withSymbols(row: List<Control>, eventMap: EventMap): List<Control> = row.map { control ->
+        if (control !is Control.Button || control.command.arguments.isNotEmpty()) return@map control
+        val name = control.command.name
+        val symbol = SHUTTER_SYMBOLS.entries.firstOrNull { (command, _) ->
+            name.equals(command, ignoreCase = true) || name.equals(eventMap.toDisplay(command), ignoreCase = true)
+        }?.value
+        if (symbol == null) control else control.copy(symbol = symbol)
+    }
+
+    /** What moves up into the title line: the first switch, otherwise the shutter keys of the first row with any. */
+    private fun titleControls(rows: List<List<Control>>): List<Control> {
+        rows.firstNotNullOfOrNull { row -> row.firstOrNull { it is Control.Toggle } }?.let { return listOf(it) }
+        fun Control.isKey() = this is Control.Button && symbol != null
+        return rows.firstOrNull { row -> row.any { it.isKey() } }?.filter { it.isKey() }.orEmpty()
+    }
+
     private fun control(device: Device, entry: String, label: String?, sets: List<SetCommand>, state: String): Control {
         val words = entry.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
         if (words.isEmpty()) return Control.Gap
@@ -286,6 +324,14 @@ object DevicePresentationResolver {
     private val numericZero = Regex("""(?:dim)?0+(?:[.,]0+)?\s*%?""")
 
     private val LEVEL_SETS = setOf("pct", "dim", "brightness", "level", "bri")
+    private val SHUTTER_SYMBOLS = mapOf(
+        "up" to CommandSymbol.Up,
+        "open" to CommandSymbol.Up,
+        "stop" to CommandSymbol.Stop,
+        "down" to CommandSymbol.Down,
+        "close" to CommandSymbol.Down,
+        "closed" to CommandSymbol.Down,
+    )
     private val CONTACT_STATES = setOf("open", "closed", "tilted")
 
     private fun WidgetSpec.isRealWidget(): Boolean = this !is WidgetSpec.NoArg && this !is WidgetSpec.FreeText

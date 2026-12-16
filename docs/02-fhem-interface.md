@@ -516,11 +516,14 @@ This is how FHEMWEB builds the controls of a device line
   `cmdIcon` applies. The app maps the icon to Material Symbols (otherwise the
   FHEM SVG) and keeps the command text as the description for TalkBack.
 
-The app deviates in one point of the appearance: `on` and `off` in the same
-row, together with `toggle` if listed, appear as one switch instead of
-buttons ([UI/UX 5.6](05-ui-ux.md#56-mapping-fhem-widgets)). The switch sends
-the same `set <device> on` or `off` as the buttons would; it never sends
-`toggle`.
+With the setting "App-style controls" (off by default) the app deviates in
+the appearance ([UI/UX 5.6](05-ui-ux.md#56-mapping-fhem-widgets)): `on` and
+`off` in the same row, together with `toggle` if listed, appear as one
+switch, and the up, stop and down commands of a shutter as keys with icons.
+The commands sent stay the same `set <device> <entry>`; the switch sends
+`on` or `off` and never `toggle`. With the setting off, the app shows the
+buttons as FHEMWEB does. The look FHEM sets itself (`cmdIcon`, widgets such
+as `uzsuToggle`) is meant to apply either way.
 
 ### 2.8.4 `eventMap`
 
