@@ -308,7 +308,10 @@ after `global-DEFINED`, `global-RENAMED` and `global-REREADCFG`. It opens the
 new stream **before** closing the old one: events arriving twice during the
 short overlap are harmless because they contain absolute values. (`since`
 alone would not be enough, because FHEM then only resends `STATE` lines but
-no readings.)
+no readings.) The same holds for a device that only matches the filter after
+an attribute change; with `filter=.*` this does not matter. Reproduced on a
+local test instance (trunk r31937) and reported in the FHEM forum on
+2026-12-16.
 
 ### 2.6.3 WebSocket quirks
 
@@ -323,8 +326,12 @@ These points follow from `FW_Read` and shape the design:
    pong, but does not remove the ping frame from `$hash->{BUF}`. For pure
    keep-alive pings this is not critical (every new ping triggers a pong
    again, the buffer grows by a few bytes per ping). After a ping, however,
-   further client messages would never be processed again – one more reason
-   for point 1. *Candidate for a bug report in the FHEM forum.*
+   further client messages are never processed again – one more reason
+   for point 1. The pong always has an empty payload (RFC 6455 wants the
+   ping's payload back), and a pong sent by the client is executed as a FHEM
+   command like a text frame. The app's pings have no payload and it sends
+   no pongs, so neither matters to it. Reproduced on a local test instance
+   (trunk r31937) and reported in the FHEM forum on 2026-12-16.
 3. **Keep-alive is needed.** Without events FHEM sends nothing; NAT routers and
    mobile networks drop idle connections. The app sends a WebSocket ping every
    30 s (OkHttp `pingInterval`); a missing pong leads to a reconnection.

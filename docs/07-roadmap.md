@@ -94,13 +94,10 @@ this phase; it has not been published yet.
    has to be settled before the first release.
 2. **Crash reports:** only local as planned, or additionally optional by
    e-mail (e.g. ACRA, without a server)?
-3. **Report to FHEM:** should the two FHEMWEB findings (ping frames in the
-   receive buffer; the event stream's device list is only determined when the
-   connection is opened) be reported in the FHEM forum?
-4. **Minimum FHEM version:** is "current FHEM with `featurelevel` ≥ 5.8"
+3. **Minimum FHEM version:** is "current FHEM with `featurelevel` ≥ 5.8"
    enough, or should older installations without a CSRF token be tested
    explicitly?
-5. **Background notifications:** for the later extension – rather a permanent
+4. **Background notifications:** for the later extension – rather a permanent
    connection (simple, costs battery) or push via UnifiedPush/ntfy (frugal,
    needs configuration in FHEM)?
 
@@ -113,6 +110,9 @@ this phase; it has not been published yet.
 - **Repository:** own Git repository `fhem-go`, later public on GitHub under
   the account *KaiL3*; application ID `de.kail3.fhem.go` (code packages
   `de.kail3.fhem.app…`).
+- **Report to FHEM:** both FHEMWEB findings were reproduced on a local test
+  instance (trunk r31937) and reported in the FHEM forum on 2026-12-16
+  ([FHEM interface 2.6.2 and 2.6.3](02-fhem-interface.md#262-message-format)).
 
 ## Next steps
 
