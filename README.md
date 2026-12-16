@@ -173,8 +173,10 @@ Setting up once on GitHub:
 
 ## Modules
 
-Package and `applicationId`: `de.kail3.fhem.app` (debug build:
-`de.kail3.fhem.app.debug`, so that both can be installed side by side).
+`applicationId`: `de.kail3.fhem.go` (debug build: `de.kail3.fhem.go.debug`,
+so that both can be installed side by side). It cannot change once the app is
+published. The Kotlin packages and the `namespace` are `de.kail3.fhem.app…`;
+they are independent of the ID and not visible to users.
 
 | Module | Kind | Contents |
 |--------|------|----------|
