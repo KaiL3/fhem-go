@@ -1,0 +1,17 @@
+# Living room heating of the FHEM Go demo house.
+# The texts come from the attributes title and label of the SVG device.
+set terminal png transparent size <SIZE> crop
+set output '<OUT>.png'
+set xdata time
+set timefmt "%Y-%m-%d_%H:%M:%S"
+set xlabel " "
+set title '<TL>'
+set y2tics
+set grid y2tics
+set y2label "<L3>"
+
+#FileLog 4:LivingRoom_Heating.measured-temp\x3a::
+#FileLog 4:LivingRoom_Heating.desired-temp\x3a::
+
+plot "<IN>" using 1:2 axes x1y2 title '<L1>' ls l0 lw 1.5 with lines,\
+     "<IN>" using 1:2 axes x1y2 title '<L2>' ls l1dot lw 1 with steps

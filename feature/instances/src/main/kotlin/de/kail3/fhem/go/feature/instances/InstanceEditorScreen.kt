@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import de.kail3.fhem.go.core.data.session.ConnectionProblem
 import de.kail3.fhem.go.core.data.session.ConnectionTestResult
+import de.kail3.fhem.go.core.demo.DemoFhem
 import de.kail3.fhem.go.core.designsystem.icon.FhemSymbols
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -102,7 +103,8 @@ fun InstanceEditorScreen(
     }
     val current = draft ?: return
     val normalized = normalizeUrl(current.url)
-    val insecure = normalized.startsWith("http://") && !isPrivateHost(hostAndPort(normalized))
+    // The demo's requests never leave the app, so plain HTTP is no risk there.
+    val insecure = normalized.startsWith("http://") && !isPrivateHost(hostAndPort(normalized)) && !DemoFhem.isDemoUrl(normalized)
     val canSave = current.url.isNotBlank() && !saving && (!insecure || httpAccepted)
     fun enteredPassword(): CharArray? = if (passwordChanged || !current.hasStoredPassword) password.text.toString().toCharArray() else null
     fun runTest(settings: InstanceDraftState) {

@@ -18,6 +18,7 @@ dependencies {
     api(project(":core:model"))
     api(libs.kotlinx.coroutines.core)
 
+    implementation(project(":core:demo"))
     implementation(project(":core:fhem"))
     implementation(project(":core:security"))
     implementation(libs.androidx.core.ktx)

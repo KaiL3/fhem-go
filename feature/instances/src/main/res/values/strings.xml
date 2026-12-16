@@ -3,6 +3,9 @@
   <string name="feature_instances_empty_title">Connect your FHEM</string>
   <string name="feature_instances_empty_description">Add the address of your FHEMWEB instance, e.g. 192.168.1.10:8083/fhem. Several houses can be added and switched later.</string>
   <string name="feature_instances_add">Add instance</string>
+  <string name="feature_instances_demo">Try the demo</string>
+  <string name="feature_instances_demo_description">No FHEM at hand? The demo shows the app with a simulated house.</string>
+  <string name="feature_instances_demo_name">Demo house</string>
   <string name="feature_instances_edit">Edit</string>
   <string name="feature_instances_delete">Delete</string>
   <string name="feature_instances_cancel">Cancel</string>

@@ -12,7 +12,8 @@ commitment.
 | Project setup | Gradle modules as in the [architecture](03-architecture.md#33-module-structure), version catalog, convention plugins, Detekt/ktlint, CI. **Skeleton created** ([project README](../README.md)), Gradle wrapper generated, first build with unit tests successful; CI with GitHub Actions and Renovate set up ([architecture 3.14](03-architecture.md#314-build-and-ci)); open: Detekt/ktlint | M |
 | Test data | Save `jsonlist2` responses, event recordings and log data as fixtures. **Done for `jsonlist2` and events:** recorded read-only from a real installation and anonymised (`core/testing`, see its fixture README); open: log data and `.gplot` files for the charts | S |
 | `core:fhem` parsers | `JsonList2Parser`, `EventLineParser`, `WidgetSpecParser`, `CommandBuilder` with unit tests. **Done**, tested against the recorded fixtures | M |
-| `FakeFhemServer` | MockWebServer-based FHEM simulator (HTTP, CSRF, WebSocket) for tests and demo mode. **Done for the tests** (`core/testing`: Basic Auth, redirect, CSRF in header or page, `jsonlist2` from the fixture, WebSocket and long poll); open: demo mode | M |
+| `FakeFhemServer` | MockWebServer-based FHEM simulator (HTTP, CSRF, WebSocket) for tests. **Done** (`core/testing`: Basic Auth, redirect, CSRF in header or page, `jsonlist2` from the fixture, WebSocket and long poll) | M |
+| Demo mode | INS-09: try the app without an own FHEM. **Done** without a server: `DemoFhem` (`core:demo`) answers the host `demo.invalid` inside the app's OkHttp client, from a simulated house with moving shutters, a heating thermostat, sensors and two charts ([architecture 3.12](03-architecture.md#312-test-strategy)) | M |
 | Connection layer | `FhemEndpoint`, `FhemHttpClient`, `FhemEventStream` in `core:fhem` with protocol tests. **Done** (OkHttp 5.5.1) | M |
 | Design system basics | Theme, colours, typography, `FhemSlider`, tile skeleton, screenshot tests. **Done** except the screenshot tests: theme with system colours or the app's teal scheme in light and dark, `FhemSlider`, device rows with tile colours; open: screenshot tests (Roborazzi, a new library) | M |
 
@@ -123,16 +124,15 @@ under [next steps](#next-steps). It has not been published yet.
 
 Before the first beta:
 
-1. **Demo mode** (phase 0): try the app without an own FHEM. It is also the
-   source of the store screenshots, so that they show no private data.
-2. **Store screenshots** from the demo mode for `fastlane/metadata/android/`.
-3. **Local crash log** as planned in
+1. **Store screenshots** from the demo mode for `fastlane/metadata/android/`,
+   so that they show no private data.
+2. **Local crash log** as planned in
    [security 4.7](04-security.md#47-logging-and-privacy); version 0.1.0 does
    not write one yet (see open question 2).
-4. **Setting for user CAs** ([security 4.3](04-security.md#certificate-validation)).
-5. Settle the open questions 1–3 and confirm the
+3. **Setting for user CAs** ([security 4.3](04-security.md#certificate-validation)).
+4. Settle the open questions 1–3 and confirm the
    [assumptions](README.md#assumptions-please-confirm-or-correct).
-6. Publish the repository on GitHub and set up the environment `release`
+5. Publish the repository on GitHub and set up the environment `release`
    ([README](../README.md#releases)); then the maintainer pushes the first
    beta tag.
 

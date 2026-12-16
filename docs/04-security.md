@@ -93,6 +93,11 @@ Selectable per instance ("additionally protect credentials"):
     that my password is transmitted unencrypted").
   - The check uses the IP address actually resolved when connecting, not only
     the name entered.
+  - The demo instance (`http://demo.invalid`, INS-09) gets no warning:
+    its requests never reach the network, an interceptor in the app answers
+    them. Only the host `demo.invalid` is answered this way; the top-level
+    domain `.invalid` never resolves (RFC 2606), so no real server can be
+    shadowed.
 
 ### Certificate validation
 

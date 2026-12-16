@@ -64,6 +64,14 @@ Source and regeneration: [mockups/](mockups/README.md).
 
 ### 5.3.1 Setup wizard (new instance)
 
+Without an instance the app shows a welcome with "Add instance" and, below
+it, "Try the demo". The demo creates the instance "Demo house" for the
+simulated house (INS-09, [architecture 3.12](03-architecture.md#312-test-strategy))
+and opens it; it can be deleted like any instance. The editor keeps its
+address `http://demo.invalid` as it is, without `/fhem` and port. As long as there is no
+demo instance, the instance list offers "Try the demo" below the list as
+well.
+
 1. **Address:** URL field with the suggestion `https://`; port and `/fhem`
    are added if missing. Option "Add another address" (LAN/external).
 2. **Check:** step-by-step display with check marks: reachable → TLS →

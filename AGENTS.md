@@ -85,7 +85,7 @@ The module table with the contents of each module is in the
 
 - `app`: activity, app shell, own back stack, manifest, backup rules,
   network security config.
-- `core:model`, `core:fhem`, `core:testing`: plain Kotlin/JVM, **no Android
+- `core:model`, `core:fhem`, `core:demo`, `core:testing`: plain Kotlin/JVM, **no Android
   dependency**. The FHEMWEB protocol, all parsers and the presentation
   resolver belong in `core:fhem`, where they can be tested on the JVM.
 - `core:data`, `core:security`, `core:designsystem`, `core:charts`: Android

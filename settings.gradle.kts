@@ -27,6 +27,7 @@ include(":app")
 
 include(":core:charts")
 include(":core:data")
+include(":core:demo")
 include(":core:designsystem")
 include(":core:fhem")
 include(":core:model")

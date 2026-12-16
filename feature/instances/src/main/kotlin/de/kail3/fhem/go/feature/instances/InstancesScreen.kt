@@ -29,6 +29,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -63,10 +64,15 @@ fun InstancesScreen(
     val active by viewModel.activeInstance.collectAsStateWithLifecycle()
     var deleting by remember { mutableStateOf<Instance?>(null) }
     val list = instances ?: return
+    val demoName = stringResource(R.string.feature_instances_demo_name)
+    val openDemo = {
+        viewModel.openDemo(demoName)
+        onOpen()
+    }
 
     Box(modifier.fillMaxSize()) {
         if (list.isEmpty()) {
-            Welcome(onAdd, Modifier.align(Alignment.Center))
+            Welcome(onAdd, openDemo, Modifier.align(Alignment.Center))
         } else {
             LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
                 itemsIndexed(list, key = { _, it -> it.id.value }) { index, instance ->
@@ -83,6 +89,13 @@ fun InstancesScreen(
                         onDelete = { deleting = instance },
                         onMove = { viewModel.move(instance.id, it) },
                     )
+                }
+                if (list.none { it.isDemo }) {
+                    item(key = "demo") {
+                        TextButton(onClick = openDemo, modifier = Modifier.padding(horizontal = 8.dp)) {
+                            Text(stringResource(R.string.feature_instances_demo))
+                        }
+                    }
                 }
             }
             ExtendedFloatingActionButton(
@@ -113,7 +126,7 @@ fun InstancesScreen(
 }
 
 @Composable
-private fun Welcome(onAdd: () -> Unit, modifier: Modifier) {
+private fun Welcome(onAdd: () -> Unit, onDemo: () -> Unit, modifier: Modifier) {
     Column(modifier.padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(FhemSymbols.Room, null, Modifier.size(64.dp), tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(16.dp))
@@ -126,6 +139,15 @@ private fun Welcome(onAdd: () -> Unit, modifier: Modifier) {
         )
         Spacer(Modifier.height(24.dp))
         Button(onClick = onAdd) { Text(stringResource(R.string.feature_instances_add)) }
+        Spacer(Modifier.height(32.dp))
+        Text(
+            stringResource(R.string.feature_instances_demo_description),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(onClick = onDemo) { Text(stringResource(R.string.feature_instances_demo)) }
     }
 }
 

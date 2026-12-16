@@ -1,0 +1,349 @@
+{
+  "devices": [
+    {
+      "name": "Residents",
+      "type": "dummy",
+      "behaviour": "scene",
+      "attributes": {
+        "alias": { "en": "Residents", "de": "Bewohner" },
+        "room": { "en": "House", "de": "Haus" },
+        "group": { "en": "Presence", "de": "Anwesenheit" },
+        "setList": "home absent asleep",
+        "webCmd": "home:absent:asleep",
+        "devStateIcon": "home:people_sensor@green absent:people_sensor asleep:scene_sleeping@#5c6bc0"
+      },
+      "readings": { "state": "home" },
+      "commands": {
+        "absent": [
+          "LivingRoom_Light off",
+          "LivingRoom_FloorLamp off",
+          "LivingRoom_TV off",
+          "Kitchen_Light off",
+          "Kitchen_CoffeeMaker off",
+          "Office_Desk off"
+        ],
+        "asleep": [
+          "LivingRoom_Light off",
+          "LivingRoom_FloorLamp off",
+          "LivingRoom_TV off",
+          "Kitchen_Light off",
+          "AllShutters down"
+        ]
+      }
+    },
+    {
+      "name": "AllShutters",
+      "type": "DOIF",
+      "behaviour": "scene",
+      "attributes": {
+        "alias": { "en": "All shutters", "de": "Alle Rollläden" },
+        "room": { "en": "House", "de": "Haus" },
+        "group": { "en": "Shutters", "de": "Rollläden" },
+        "setList": "up:noArg stop:noArg down:noArg",
+        "webCmd": "up:stop:down",
+        "cmdIcon": "up:fts_shutter_up stop:fts_shutter_manual down:fts_shutter_down"
+      },
+      "readings": { "state": "initialized" },
+      "commands": {
+        "up": ["LivingRoom_Shutter up", "Bedroom_Shutter open"],
+        "stop": ["LivingRoom_Shutter stop", "Bedroom_Shutter stop"],
+        "down": ["LivingRoom_Shutter down", "Bedroom_Shutter close"]
+      }
+    },
+    {
+      "name": "LivingRoom_Light",
+      "type": "dummy",
+      "behaviour": "dimmer",
+      "attributes": {
+        "alias": { "en": "Ceiling light", "de": "Deckenlicht" },
+        "room": { "en": "Living room", "de": "Wohnzimmer" },
+        "group": { "en": "Lights", "de": "Licht" },
+        "setList": "on off pct:slider,0,5,100",
+        "readingList": "pct",
+        "webCmd": "on:off:pct",
+        "genericDeviceType": "light",
+        "devStateIcon": "on:light_ceiling@#f8b500 off:light_ceiling"
+      },
+      "readings": { "state": "on", "pct": "70" }
+    },
+    {
+      "name": "LivingRoom_FloorLamp",
+      "type": "dummy",
+      "behaviour": "dimmer",
+      "attributes": {
+        "alias": { "en": "Floor lamp", "de": "Stehlampe" },
+        "room": { "en": "Living room", "de": "Wohnzimmer" },
+        "group": { "en": "Lights", "de": "Licht" },
+        "setList": "on off toggle pct:slider,0,1,100 rgb:colorpicker,RGB",
+        "readingList": "pct rgb",
+        "webCmd": "on:off:rgb",
+        "genericDeviceType": "light",
+        "devStateIcon": "on:light_floor_lamp@#ffb04f off:light_floor_lamp"
+      },
+      "readings": { "state": "off", "pct": "40", "rgb": "FFB04F" }
+    },
+    {
+      "name": "LivingRoom_Shutter",
+      "type": "dummy",
+      "behaviour": "shutter",
+      "shutter": { "position": "pct", "open": 0, "up": "up", "down": "down", "stop": "stop" },
+      "attributes": {
+        "alias": { "en": "Shutter", "de": "Rollladen" },
+        "room": { "en": "Living room", "de": "Wohnzimmer" },
+        "group": { "en": "Shutters", "de": "Rollläden" },
+        "setList": "up down stop pct:slider,0,1,100",
+        "readingList": "pct",
+        "webCmd": "up:stop:down:pct",
+        "cmdIcon": "up:fts_shutter_up stop:fts_shutter_manual down:fts_shutter_down",
+        "genericDeviceType": "blind"
+      },
+      "readings": { "state": "open", "pct": "0" }
+    },
+    {
+      "name": "LivingRoom_Heating",
+      "type": "dummy",
+      "behaviour": "thermostat",
+      "attributes": {
+        "alias": { "en": "Heating", "de": "Heizung" },
+        "room": { "en": "Living room", "de": "Wohnzimmer" },
+        "group": { "en": "Climate", "de": "Klima" },
+        "setList": "desired-temp:slider,5,0.5,30,1",
+        "readingList": "desired-temp",
+        "webCmd": "desired-temp",
+        "stateFormat": "measured-temp °C",
+        "genericDeviceType": "thermostat"
+      },
+      "readings": { "measured-temp": "20.5", "desired-temp": "21.0", "humidity": "46" },
+      "curves": { "measured-temp": "heatingMeasured", "desired-temp": "heatingDesired" }
+    },
+    {
+      "name": "LivingRoom_TV",
+      "type": "dummy",
+      "attributes": {
+        "alias": { "en": "Television", "de": "Fernseher" },
+        "room": { "en": "Living room", "de": "Wohnzimmer" },
+        "group": { "en": "Media", "de": "Medien" },
+        "setList": "on off input:TV,Radio,Streaming volume:slider,0,1,100",
+        "readingList": "input volume",
+        "webCmd": "on:off:input",
+        "devStateIcon": "on:it_television@#1e88e5 off:it_television"
+      },
+      "readings": { "state": "off", "input": "Streaming", "volume": "25" }
+    },
+    {
+      "name": "LivingRoom_Window",
+      "type": "MQTT2_DEVICE",
+      "attributes": {
+        "alias": { "en": "Window", "de": "Fenster" },
+        "room": { "en": "Living room", "de": "Wohnzimmer" },
+        "group": { "en": "Windows", "de": "Fenster" },
+        "devStateIcon": "open:fts_window_1w_open@red tilted:fts_window_1w_tilt@orange closed:fts_window_1w"
+      },
+      "readings": { "state": "closed", "battery": "ok" }
+    },
+    {
+      "name": "SVG_LivingRoom_Heating",
+      "type": "SVG",
+      "internals": { "GPLOTFILE": "demo_heating", "LOGDEVICE": "FileLog_Climate", "LOGFILE": "CURRENT" },
+      "attributes": {
+        "alias": { "en": "Heating", "de": "Heizung" },
+        "room": { "en": "Living room", "de": "Wohnzimmer" },
+        "title": { "en": "\"Living room heating\"", "de": "\"Heizung Wohnzimmer\"" },
+        "label": { "en": "\"Measured\"::\"Desired\"::\"°C\"", "de": "\"Gemessen\"::\"Soll\"::\"°C\"" }
+      },
+      "readings": { "state": "initialized" }
+    },
+    {
+      "name": "Kitchen_Light",
+      "type": "dummy",
+      "attributes": {
+        "alias": { "en": "Light", "de": "Licht" },
+        "room": { "en": "Kitchen", "de": "Küche" },
+        "group": { "en": "Lights", "de": "Licht" },
+        "setList": "on off toggle",
+        "genericDeviceType": "switch",
+        "devStateIcon": "on:light_light@#f8b500 off:light_light"
+      },
+      "readings": { "state": "off" }
+    },
+    {
+      "name": "Kitchen_CoffeeMaker",
+      "type": "dummy",
+      "behaviour": "socket",
+      "attributes": {
+        "alias": { "en": "Coffee maker", "de": "Kaffeemaschine" },
+        "room": { "en": "Kitchen", "de": "Küche" },
+        "group": { "en": "Sockets", "de": "Steckdosen" },
+        "setList": "on off",
+        "stateFormat": "state (power W)",
+        "devStateIcon": "on.*:measure_power@#f8b500 off.*:measure_power"
+      },
+      "readings": { "state": "off", "power": "0.4", "energy": "312.45" }
+    },
+    {
+      "name": "Kitchen_Window",
+      "type": "MQTT2_DEVICE",
+      "attributes": {
+        "alias": { "en": "Window", "de": "Fenster" },
+        "room": { "en": "Kitchen", "de": "Küche" },
+        "group": { "en": "Windows", "de": "Fenster" },
+        "devStateIcon": "open:fts_window_1w_open@red tilted:fts_window_1w_tilt@orange closed:fts_window_1w"
+      },
+      "readings": { "state": "tilted", "battery": "ok" }
+    },
+    {
+      "name": "Kitchen_Climate",
+      "type": "MQTT2_DEVICE",
+      "attributes": {
+        "alias": { "en": "Room climate", "de": "Raumklima" },
+        "room": { "en": "Kitchen", "de": "Küche" },
+        "group": { "en": "Climate", "de": "Klima" },
+        "stateFormat": "T: temperature °C H: humidity %"
+      },
+      "readings": { "temperature": "21.0", "humidity": "50", "battery": "ok" },
+      "curves": { "temperature": "indoorTemperature", "humidity": "indoorHumidity" }
+    },
+    {
+      "name": "Bedroom_BedsideLamp",
+      "type": "dummy",
+      "attributes": {
+        "alias": { "en": "Bedside lamp", "de": "Nachttischlampe" },
+        "room": { "en": "Bedroom", "de": "Schlafzimmer" },
+        "group": { "en": "Lights", "de": "Licht" },
+        "setList": ":slider,0,1,100",
+        "webCmd": "state"
+      },
+      "readings": { "state": "30" }
+    },
+    {
+      "name": "Bedroom_Shutter",
+      "type": "dummy",
+      "behaviour": "shutter",
+      "shutter": { "position": "position", "open": 100, "up": "open", "down": "close", "stop": "stop" },
+      "attributes": {
+        "alias": { "en": "Shutter", "de": "Rollladen" },
+        "room": { "en": "Bedroom", "de": "Schlafzimmer" },
+        "group": { "en": "Shutters", "de": "Rollläden" },
+        "setList": "open close stop position:slider,0,1,100",
+        "readingList": "position",
+        "webCmd": "position",
+        "widgetOverride": "position:shutter_v,position,position,open,close,stop",
+        "genericDeviceType": "blind"
+      },
+      "readings": { "state": "open", "position": "100" }
+    },
+    {
+      "name": "Bedroom_Window",
+      "type": "MQTT2_DEVICE",
+      "attributes": {
+        "alias": { "en": "Window", "de": "Fenster" },
+        "room": { "en": "Bedroom", "de": "Schlafzimmer" },
+        "group": { "en": "Windows", "de": "Fenster" },
+        "devStateIcon": "open:fts_window_1w_open@red tilted:fts_window_1w_tilt@orange closed:fts_window_1w"
+      },
+      "readings": { "state": "open", "battery": "ok" }
+    },
+    {
+      "name": "Office_Desk",
+      "type": "dummy",
+      "attributes": {
+        "alias": { "en": "Desk", "de": "Schreibtisch" },
+        "room": { "en": "Office", "de": "Büro" },
+        "group": { "en": "Sockets", "de": "Steckdosen" },
+        "setList": "on off",
+        "webCmd": "state",
+        "widgetOverride": "state:uzsuToggle,off,on"
+      },
+      "readings": { "state": "on" }
+    },
+    {
+      "name": "Office_AirQuality",
+      "type": "MQTT2_DEVICE",
+      "attributes": {
+        "alias": { "en": "Air quality", "de": "Luftqualität" },
+        "room": { "en": "Office", "de": "Büro" },
+        "group": { "en": "Climate", "de": "Klima" },
+        "stateFormat": "co2 ppm"
+      },
+      "readings": { "co2": "600", "temperature": "21.0" },
+      "curves": { "co2": "officeCo2", "temperature": "indoorTemperature" }
+    },
+    {
+      "name": "Garden_Weather",
+      "type": "MQTT2_DEVICE",
+      "attributes": {
+        "alias": { "en": "Weather station", "de": "Wetterstation" },
+        "room": { "en": "Garden", "de": "Garten" },
+        "group": { "en": "Weather", "de": "Wetter" },
+        "stateFormat": "T: temperature °C H: humidity %"
+      },
+      "readings": { "temperature": "5.0", "humidity": "80", "wind": "3.0" },
+      "curves": { "temperature": "outdoorTemperature", "humidity": "outdoorHumidity", "wind": "wind" }
+    },
+    {
+      "name": "Garden_Irrigation",
+      "type": "dummy",
+      "attributes": {
+        "alias": { "en": "Irrigation", "de": "Bewässerung" },
+        "room": { "en": "Garden", "de": "Garten" },
+        "group": { "en": "Irrigation", "de": "Bewässerung" },
+        "setList": "on off duration:slider,5,5,60 start:time",
+        "readingList": "duration start",
+        "webCmd": "on:off:duration"
+      },
+      "readings": { "state": "off", "duration": "15", "start": "06:30" }
+    },
+    {
+      "name": "Garden_Lights",
+      "type": "dummy",
+      "attributes": {
+        "alias": { "en": "Garden lights", "de": "Gartenbeleuchtung" },
+        "room": { "en": "Garden", "de": "Garten" },
+        "group": { "en": "Lights", "de": "Licht" },
+        "setList": "on off",
+        "genericDeviceType": "switch",
+        "devStateIcon": "on:light_garden@#f8b500 off:light_garden"
+      },
+      "readings": { "state": "off" }
+    },
+    {
+      "name": "SVG_Garden_Weather",
+      "type": "SVG",
+      "internals": { "GPLOTFILE": "demo_climate", "LOGDEVICE": "FileLog_Climate", "LOGFILE": "CURRENT" },
+      "attributes": {
+        "alias": { "en": "Outdoor climate", "de": "Außenklima" },
+        "room": { "en": "Garden", "de": "Garten" },
+        "title": { "en": "\"Outdoor climate\"", "de": "\"Außenklima\"" },
+        "label": {
+          "en": "\"Temperature\"::\"Humidity\"::\"Temperature in °C\"::\"Humidity in %\"",
+          "de": "\"Temperatur\"::\"Luftfeuchte\"::\"Temperatur in °C\"::\"Luftfeuchte in %\""
+        }
+      },
+      "readings": { "state": "initialized" }
+    },
+    {
+      "name": "FileLog_Climate",
+      "type": "FileLog",
+      "internals": {
+        "DEF": "./log/climate-%Y.log Garden_Weather:.*|LivingRoom_Heating:.*",
+        "logfile": "./log/climate-%Y.log"
+      },
+      "attributes": { "room": "hidden" },
+      "readings": { "state": "active" }
+    },
+    {
+      "name": "WEB",
+      "type": "FHEMWEB",
+      "internals": { "DEF": "8083 global", "PORT": "8083" },
+      "attributes": {
+        "room": "hidden",
+        "sortRooms": {
+          "en": "House Living.room Kitchen Bedroom Office Garden",
+          "de": "Haus Wohnzimmer Küche Schlafzimmer Büro Garten"
+        },
+        "stylesheetPrefix": "f18"
+      },
+      "readings": { "state": "Initialized" }
+    }
+  ]
+}

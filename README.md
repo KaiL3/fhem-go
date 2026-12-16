@@ -19,6 +19,8 @@ not published yet:
   attributes and internals.
 - Native charts for the SVG plots of an instance: `.gplot` parser, FileLog and
   DbLog data, FHEM's time ranges, zoom, crosshair, legend, statistics.
+- Demo mode with a simulated house, answered inside the app, to try it
+  without an own FHEM.
 
 Where the implementation deviates from the concept for now is listed in
 [architecture 3.15](docs/03-architecture.md#315-state-of-the-implementation-version-010).
@@ -183,6 +185,7 @@ Package and `applicationId`: `de.kail3.fhem.go` (debug build:
 | `build-logic` | Gradle | Convention plugins `fhem.android.application`, `…library`, `…library.compose`, `…feature`, `fhem.hilt`, `fhem.jvm.library`; guard against non-free libraries |
 | `core:model` | Kotlin/JVM | Domain model: instances, devices, presentation, widget specs, charts, certificates |
 | `core:fhem` | Kotlin/JVM | FHEMWEB protocol: HTTP client, event stream, session with endpoint selection and sync engine, TLS trust per endpoint, parsers for `jsonlist2`, events, widgets, SVG icons, `.gplot` files and log data, presentation resolver, plot time ranges |
+| `core:demo` | Kotlin/JVM | Demo mode: `DemoFhem`, an OkHttp interceptor that answers the host `demo.invalid` like FHEMWEB from a simulated house (`demo/house.json`, curves, `.gplot` files) |
 | `core:testing` | Kotlin/JVM | Recorded, anonymised FHEM data (`Fixtures`); `FakeFhemServer`, a MockWebServer that answers like FHEMWEB (also over HTTPS) |
 | `core:security` | Android library | `CredentialVault`, `KeystoreCredentialVault` (AES-256-GCM, StrongBox if available) |
 | `core:data` | Android library | Room databases `app.db`, `cache.db`, `secrets.db`; `SessionManager`, repositories for instances, devices, icons and charts, connection test |

@@ -45,6 +45,7 @@ Priority: **M** = must (MVP), **S** = should (version 1.x), **C** = could (later
 | INS-06 | Several endpoints per instance (e.g. LAN and external) with automatic selection by reachability. | S |
 | INS-07 | Launcher shortcuts (long press on the app icon) per instance. | C |
 | INS-08 | Export/import of the instance configuration without passwords. | C |
+| INS-09 | Demo mode: a simulated FHEM house built into the app, to try the app without an own installation. Commands change the simulated house; the store screenshots come from it. | S |
 
 ### Login and security (SEC)
 

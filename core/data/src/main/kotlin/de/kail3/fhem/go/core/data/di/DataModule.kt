@@ -32,6 +32,7 @@ import de.kail3.fhem.go.core.data.session.ConnectivityNetworkMonitor
 import de.kail3.fhem.go.core.data.settings.AppSettings
 import de.kail3.fhem.go.core.data.settings.PreferencesAppSettings
 import de.kail3.fhem.go.core.data.session.NetworkMonitor
+import de.kail3.fhem.go.core.demo.DemoFhem
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -91,11 +92,12 @@ object NetworkModule {
 
     /**
      * The app-wide client; FHEM clients derive their own from it, so they share
-     * connection pool and threads.
+     * connection pool and threads. The demo FHEM (INS-09) answers the requests
+     * to its own host before they reach the network; all others pass through.
      */
     @Provides
     @Singleton
-    fun provideOkHttpClient(): OkHttpClient = OkHttpClient.Builder().build()
+    fun provideOkHttpClient(): OkHttpClient = OkHttpClient.Builder().addInterceptor(DemoFhem()).build()
 }
 
 @Module

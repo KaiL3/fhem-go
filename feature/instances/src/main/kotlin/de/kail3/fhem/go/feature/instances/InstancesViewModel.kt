@@ -8,6 +8,7 @@ import de.kail3.fhem.go.core.data.instance.InstanceRepository
 import de.kail3.fhem.go.core.data.session.ConnectionTestResult
 import de.kail3.fhem.go.core.data.session.ConnectionTester
 import de.kail3.fhem.go.core.data.session.SessionManager
+import de.kail3.fhem.go.core.demo.DemoFhem
 import de.kail3.fhem.go.core.model.ConnectionState
 import de.kail3.fhem.go.core.model.Endpoint
 import de.kail3.fhem.go.core.model.Instance
@@ -66,6 +67,29 @@ class InstancesViewModel @Inject constructor(
         if (from < 0 || to !in list.indices) return
         val reordered = list.toMutableList().apply { add(to, removeAt(from)) }
         viewModelScope.launch { reordered.forEachIndexed { index, instance -> repository.save(instance, index) } }
+    }
+
+    /**
+     * Opens the demo house (INS-09): the first time it creates the demo
+     * instance, then it switches to it like to any other instance.
+     */
+    fun openDemo(name: String) {
+        viewModelScope.launch {
+            val list = instances.value.orEmpty()
+            val id = list.firstOrNull { it.isDemo }?.id ?: InstanceId(UUID.randomUUID().toString()).also { id ->
+                val demo = Instance(
+                    id = id,
+                    name = name,
+                    color = INSTANCE_COLORS[list.size % INSTANCE_COLORS.size],
+                    icon = "home",
+                    endpoints = listOf(Endpoint(url = DemoFhem.URL, priority = 0)),
+                    username = null,
+                    fhemWebName = null,
+                )
+                repository.save(demo, list.size)
+            }
+            sessions.switchTo(id)
+        }
     }
 
     suspend fun draft(id: String?): InstanceDraft {
@@ -127,7 +151,8 @@ class InstancesViewModel @Inject constructor(
 /**
  * Completes what users usually type (docs/05-ui-ux.md, 5.3.1): the scheme
  * defaults to `http://` on private addresses and `https://` otherwise, the
- * webname to `/fhem`, the port to FHEMWEB's 8083 for plain hosts.
+ * webname to `/fhem`, the port to FHEMWEB's 8083 for plain hosts. Any address
+ * of the demo becomes [DemoFhem.URL], which needs neither.
  */
 fun normalizeUrl(input: String): String {
     var url = input.trim()
@@ -136,6 +161,7 @@ fun normalizeUrl(input: String): String {
         val host = url.substringBefore('/').substringBefore(':')
         url = (if (isPrivateHost(host)) "http://" else "https://") + url
     }
+    if (DemoFhem.isDemoUrl(url)) return DemoFhem.URL
     val scheme = url.substringBefore("://")
     val rest = url.substringAfter("://")
     val authority = rest.substringBefore('/')
@@ -144,6 +170,10 @@ fun normalizeUrl(input: String): String {
     if (path.isEmpty() || path == "/") path = "/fhem"
     return "$scheme://$withPort$path".trimEnd('/')
 }
+
+/** True for the demo instance: its address is answered inside the app. */
+val Instance.isDemo: Boolean
+    get() = endpoints.any { DemoFhem.isDemoUrl(it.url) }
 
 fun hostOf(url: String): String = url.substringAfter("://").substringBefore('/').substringBefore(':').ifEmpty { url }
 

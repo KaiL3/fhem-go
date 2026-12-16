@@ -55,6 +55,8 @@ fhem-go/
 │   │                       (pure Kotlin + OkHttp)
 │   ├── security/           CredentialVault, TrustStore (pins), biometrics
 │   ├── data/               Room, repositories, SessionManager, CredentialStore
+│   ├── demo/               Demo FHEM: OkHttp interceptor with a simulated house
+│   │                       (pure Kotlin + OkHttp)
 │   ├── designsystem/       Theme, colours, typography, basic components (FhemSlider …)
 │   ├── charts/             Chart renderer (Compose Canvas)
 │   └── testing/            Fakes, FakeFhemServer, test data
@@ -77,6 +79,7 @@ flowchart TD
   feature --> data["core:data"]
   data --> fhem["core:fhem"]
   data --> security["core:security"]
+  data --> demo["core:demo"]
   data --> model["core:model"]
   fhem --> model
   charts --> model
@@ -84,7 +87,7 @@ flowchart TD
 ```
 
 Rules: `feature` modules do not know each other; navigation connects them in
-`app`. `core:fhem` and `core:model` have no Android dependency. `core:data`
+`app`. `core:fhem`, `core:demo` and `core:model` have no Android dependency. `core:data`
 uses `core:fhem` only internally (`implementation`): feature modules see
 repositories and `core:model` types, never `FhemSession` or OkHttp.
 
@@ -405,9 +408,34 @@ Like FHEMWEB, so that users find their familiar structure:
 | Screenshot | Tiles, sliders, charts in light/dark, font sizes | Roborazzi |
 | Performance | Start-up, scrolling, event flood (100 events/s) | Macrobenchmark |
 
-In addition there is a **demo mode** with a built-in `FakeFhemServer`: it is
-used for screenshots (store listings), for tests and to try the app without
-an own FHEM.
+In addition there is a **demo mode** (INS-09) to try the app without an own
+FHEM; the store screenshots come from it as well. `DemoFhem` (`core:demo`) is
+an OkHttp interceptor in the app-wide client. It answers every request to
+the host `demo.invalid` like FHEMWEB, from a simulated house, and passes all
+other requests on unchanged; the demo instance has the address
+`http://demo.invalid`, without a webname (the demo ignores one, so `/fhem`
+works as well). So the demo runs through the same code as a real
+installation: connection test, CSRF token, `jsonlist2`, commands, events,
+charts. There is no server socket and no MockWebServer in the app.
+
+- **House:** `demo/house.json` in the resources: rooms, groups and devices
+  with their attributes (`setList`, `webCmd`, `cmdIcon`, `devStateIcon`,
+  `widgetOverride` …). Room names, aliases and chart texts exist in English
+  and German; the demo follows the language of the phone.
+- **Behaviour:** devices store what they are set to, like FHEM's `dummy`.
+  Dimmers switch with their level, shutters move ten percent per second, the
+  thermostat heats towards `desired-temp`, the coffee maker draws power, and
+  scenes (`Residents`, a DOIF for all shutters) set other devices.
+- **Measurements and charts:** sensors follow made-up curves of the time
+  (`DemoCurves`); the log data of the charts come from the same curves, so
+  the last point of a chart matches the reading. The `.gplot` files are the
+  demo's own.
+- **Events:** the demo has no WebSocket. Like a FHEMWEB without
+  `Digest::SHA` it answers the upgrade with HTTP, and the app continues with
+  long polling. The simulation only advances while a stream is open, from
+  the thread that waits for the next lines.
+- **Icons:** the demo serves no FHEM icons; the app shows its own symbols in
+  the colours of `devStateIcon`.
 
 ## 3.13 Architecture decisions
 
@@ -503,5 +531,4 @@ layers around it.
 | `plot_definition_cache` in Room | In-memory cache for 10 minutes per instance | Room table with the live updates of charts (CHT-06) |
 | LTTB for chart data | M4 per pixel column (see [Charts 6.5](06-charts.md#65-rendering)) | Exact peaks and steps, cheap enough for every frame |
 
-Still open from phase 0: Detekt/ktlint, screenshot tests and the demo mode
-([roadmap](07-roadmap.md#next-steps)).
+Still open from phase 0: Detekt/ktlint and screenshot tests.
