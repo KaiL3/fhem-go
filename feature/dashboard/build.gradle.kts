@@ -3,5 +3,5 @@ plugins {
 }
 
 android {
-    namespace = "de.kail3.fhem.app.feature.dashboard"
+    namespace = "de.kail3.fhem.go.feature.dashboard"
 }

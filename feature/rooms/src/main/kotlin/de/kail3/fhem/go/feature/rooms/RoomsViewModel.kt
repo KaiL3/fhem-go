@@ -1,0 +1,63 @@
+package de.kail3.fhem.go.feature.rooms
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import de.kail3.fhem.go.core.data.device.CommandResult
+import de.kail3.fhem.go.core.data.device.DeviceRepository
+import de.kail3.fhem.go.core.designsystem.component.CommandFeedback
+import de.kail3.fhem.go.core.model.ConnectionState
+import de.kail3.fhem.go.core.model.DeviceCommand
+import de.kail3.fhem.go.core.model.DeviceOutline
+import de.kail3.fhem.go.core.model.DevicePresentation
+import de.kail3.fhem.go.core.model.HomeStructure
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+/**
+ * Rooms, groups and device rows of the active instance (DEV-01…05, DEV-07,
+ * DEV-12). One instance serves the room overview and every room view.
+ */
+@HiltViewModel
+class RoomsViewModel @Inject constructor(
+    private val devices: DeviceRepository,
+) : ViewModel() {
+
+    /** Null until the first structure arrives. */
+    val home: StateFlow<HomeStructure?> = devices.observeHome()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /** The devices by name, for the display names of a room's charts. */
+    val outlines: StateFlow<Map<String, DeviceOutline>> = devices.observeStructure()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyMap())
+
+    val connectionState: StateFlow<ConnectionState> = devices.connectionState
+
+    val pendingCommands: StateFlow<Map<String, DeviceCommand>> = devices.pendingCommands
+
+    private val feedbackChannel = Channel<CommandFeedback>(Channel.BUFFERED)
+    val feedback: Flow<CommandFeedback> = feedbackChannel.receiveAsFlow()
+
+    fun presentation(name: String, room: String?): Flow<DevicePresentation?> = devices.observePresentation(name, room)
+
+    fun send(command: DeviceCommand) {
+        viewModelScope.launch { devices.send(command).toFeedback()?.let { feedbackChannel.send(it) } }
+    }
+
+    private companion object {
+        const val STOP_TIMEOUT_MS = 5_000L
+    }
+}
+
+internal fun CommandResult.toFeedback(): CommandFeedback? = when (this) {
+    CommandResult.Done -> null
+    is CommandResult.Message -> CommandFeedback.Message(text)
+    CommandResult.NotConnected -> CommandFeedback.NotConnected
+    is CommandResult.Failed -> CommandFeedback.Failed
+}

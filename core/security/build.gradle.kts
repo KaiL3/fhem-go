@@ -4,5 +4,5 @@ plugins {
 }
 
 android {
-    namespace = "de.kail3.fhem.app.core.security"
+    namespace = "de.kail3.fhem.go.core.security"
 }

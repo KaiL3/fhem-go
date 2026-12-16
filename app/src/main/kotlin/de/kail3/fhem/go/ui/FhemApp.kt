@@ -1,0 +1,233 @@
+package de.kail3.fhem.go.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.kail3.fhem.go.R
+import de.kail3.fhem.go.core.data.session.ConnectionProblem
+import de.kail3.fhem.go.core.designsystem.component.LocalDataStale
+import de.kail3.fhem.go.core.designsystem.component.LocalSnackbarHostState
+import de.kail3.fhem.go.core.designsystem.icon.FhemIcons
+import de.kail3.fhem.go.core.designsystem.icon.LocalFhemIconLoader
+import de.kail3.fhem.go.core.model.FhemIconImage
+import de.kail3.fhem.go.feature.charts.ChartScreen
+import de.kail3.fhem.go.feature.charts.ChartsScreen
+import de.kail3.fhem.go.feature.device.DeviceScreen
+import de.kail3.fhem.go.feature.instances.CertificateDialog
+import de.kail3.fhem.go.feature.instances.InstanceEditorScreen
+import de.kail3.fhem.go.feature.instances.InstanceSwitcherSheet
+import de.kail3.fhem.go.feature.instances.InstancesScreen
+import de.kail3.fhem.go.feature.rooms.RoomScreen
+import de.kail3.fhem.go.feature.rooms.RoomsScreen
+import de.kail3.fhem.go.feature.settings.SettingsScreen
+import de.kail3.fhem.go.navigation.Navigator
+import de.kail3.fhem.go.navigation.Screen
+
+/**
+ * App shell (docs/05-ui-ux.md, 5.2): navigation bar on phones, rail on
+ * tablets, title bar with the instance switcher, the connection banner and
+ * a snackbar host for command feedback.
+ */
+@Composable
+fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
+    val navigator = rememberSaveable(saver = Navigator.Saver) { Navigator(listOf(Screen.Rooms)) }
+    val saveableState = rememberSaveableStateHolder()
+    val snackbar = remember { SnackbarHostState() }
+    val instances by viewModel.instances.collectAsStateWithLifecycle()
+    val active by viewModel.activeInstance.collectAsStateWithLifecycle()
+    val state by viewModel.connectionState.collectAsStateWithLifecycle()
+    val problem by viewModel.problem.collectAsStateWithLifecycle()
+    val dataAsOf by viewModel.dataAsOf.collectAsStateWithLifecycle()
+    val outlines by viewModel.outlines.collectAsStateWithLifecycle()
+    var switcherOpen by rememberSaveable { mutableStateOf(false) }
+    var certificateOpen by rememberSaveable { mutableStateOf(false) }
+    var shownInstance by rememberSaveable { mutableStateOf<String?>(null) }
+
+    fun forget(closed: List<Screen>) = closed.forEach { saveableState.removeState(it.key) }
+    val open: (Screen) -> Unit = { navigator.push(it) }
+    val back: () -> Unit = { navigator.pop()?.let { forget(listOf(it)) } }
+
+    // Rooms and devices of the previous instance mean nothing for the new one.
+    val activeId = active?.id?.value
+    LaunchedEffect(activeId) {
+        if (activeId != null && shownInstance != null && activeId != shownInstance) forget(navigator.closeInstanceScreens())
+        if (activeId != null) shownInstance = activeId
+    }
+
+    val current = navigator.current
+    val hasInstances = !instances.isNullOrEmpty()
+    BackHandler(enabled = navigator.stack.size > 1 || navigator.topLevel != Screen.Rooms) {
+        if (navigator.stack.size > 1) back() else forget(navigator.select(Screen.Rooms))
+    }
+
+    val iconLoader: suspend (String) -> FhemIconImage? = remember(viewModel) { viewModel::icon }
+    CompositionLocalProvider(
+        LocalSnackbarHostState provides snackbar,
+        LocalDataStale provides (dataAsOf != null),
+        LocalFhemIconLoader provides iconLoader,
+    ) {
+        NavigationSuiteScaffold(
+            navigationSuiteItems = {
+                for ((screen, label, icon) in TOP_LEVEL) {
+                    item(
+                        selected = navigator.topLevel == screen,
+                        onClick = { forget(navigator.select(screen)) },
+                        icon = { Icon(painterResource(icon), contentDescription = null) },
+                        label = { Text(stringResource(label)) },
+                    )
+                }
+            },
+            layoutType = if (current is Screen.TopLevel && hasInstances) {
+                NavigationSuiteScaffoldDefaults.navigationSuiteType(currentWindowAdaptiveInfoV2())
+            } else {
+                NavigationSuiteType.None
+            },
+        ) {
+            Scaffold(
+                contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                topBar = {
+                    AppTopBar(
+                        screen = current,
+                        outlines = outlines,
+                        instance = active.takeIf { hasInstances },
+                        state = state,
+                        canGoBack = navigator.stack.size > 1,
+                        onBack = back,
+                        onOpenSwitcher = { switcherOpen = true },
+                        onOpenSettings = { open(Screen.Settings) },
+                    )
+                },
+                snackbarHost = { SnackbarHost(snackbar) },
+            ) { padding ->
+                Column(
+                    Modifier
+                        .padding(padding)
+                        .fillMaxSize(),
+                ) {
+                    if (hasInstances && (current is Screen.TopLevel || current.isInstanceSpecific)) {
+                        ConnectionBanner(
+                            state = state,
+                            problem = problem,
+                            asOf = dataAsOf,
+                            onRetry = viewModel::reconnectNow,
+                            onEdit = {
+                                // An unknown certificate is answered right here; everything else needs the editor.
+                                if (problem?.certificate != null) {
+                                    certificateOpen = true
+                                } else {
+                                    activeId?.let { open(Screen.InstanceEditor(it)) }
+                                }
+                            },
+                        )
+                    }
+                    AnimatedContent(
+                        targetState = current,
+                        transitionSpec = { fadeIn() togetherWith fadeOut() },
+                        label = "screen",
+                        modifier = Modifier.weight(1f),
+                    ) { screen ->
+                        saveableState.SaveableStateProvider(screen.key) {
+                            Box(Modifier.fillMaxSize()) {
+                                ScreenContent(screen, instancesLoaded = instances != null, hasInstances, open, back)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (switcherOpen) {
+            InstanceSwitcherSheet(
+                onDismiss = { switcherOpen = false },
+                onManage = { open(Screen.Instances) },
+            )
+        }
+        val certificate = problem?.certificate
+        if (certificateOpen && certificate != null) {
+            CertificateDialog(
+                certificate = certificate,
+                changed = problem?.kind == ConnectionProblem.Kind.CertificateChanged,
+                onTrust = {
+                    certificateOpen = false
+                    viewModel.trustCertificate(certificate)
+                },
+                onDismiss = { certificateOpen = false },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ScreenContent(
+    screen: Screen,
+    instancesLoaded: Boolean,
+    hasInstances: Boolean,
+    open: (Screen) -> Unit,
+    back: () -> Unit,
+) {
+    // Without an instance, every main destination shows the welcome with "Add instance".
+    if (screen is Screen.TopLevel && !hasInstances) {
+        if (instancesLoaded) {
+            InstancesScreen(
+                onAdd = { open(Screen.InstanceEditor(null)) },
+                onEdit = { open(Screen.InstanceEditor(it)) },
+                onOpen = {},
+            )
+        }
+        return
+    }
+    when (screen) {
+        Screen.Rooms -> RoomsScreen(onOpenRoom = { open(Screen.Room(it)) })
+        Screen.Charts -> ChartsScreen(onOpenChart = { open(Screen.Chart(it)) })
+        is Screen.Room -> RoomScreen(
+            room = screen.name,
+            onOpenDevice = { open(Screen.Device(it, screen.name)) },
+            onOpenChart = { open(Screen.Chart(it)) },
+        )
+        is Screen.Device -> DeviceScreen(name = screen.name, room = screen.room)
+        is Screen.Chart -> ChartScreen(name = screen.name)
+        Screen.Instances -> InstancesScreen(
+            onAdd = { open(Screen.InstanceEditor(null)) },
+            onEdit = { open(Screen.InstanceEditor(it)) },
+            onOpen = back,
+        )
+        is Screen.InstanceEditor -> InstanceEditorScreen(instanceId = screen.id, onDone = back)
+        Screen.Settings -> SettingsScreen(onManageInstances = { open(Screen.Instances) })
+    }
+}
+
+private data class TopLevelItem(val screen: Screen.TopLevel, val label: Int, val icon: Int)
+
+private val TOP_LEVEL = listOf(
+    TopLevelItem(Screen.Rooms, R.string.nav_rooms, FhemIcons.Rooms),
+    TopLevelItem(Screen.Charts, R.string.nav_charts, FhemIcons.Charts),
+)

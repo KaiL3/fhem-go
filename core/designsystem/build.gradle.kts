@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "de.kail3.fhem.app.core.designsystem"
+    namespace = "de.kail3.fhem.go.core.designsystem"
 }
 
 dependencies {

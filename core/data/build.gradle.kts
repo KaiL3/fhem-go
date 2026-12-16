@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "de.kail3.fhem.app.core.data"
+    namespace = "de.kail3.fhem.go.core.data"
 }
 
 room {

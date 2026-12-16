@@ -3,5 +3,5 @@ plugins {
 }
 
 android {
-    namespace = "de.kail3.fhem.app.feature.events"
+    namespace = "de.kail3.fhem.go.feature.events"
 }

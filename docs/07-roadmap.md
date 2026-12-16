@@ -108,8 +108,7 @@ this phase; it has not been published yet.
 - **Distribution:** F-Droid as the main channel; GitHub releases built by the
   release workflow ([README](../README.md#releases)); Google Play optional.
 - **Repository:** own Git repository `fhem-go`, later public on GitHub under
-  the account *KaiL3*; application ID `de.kail3.fhem.go` (code packages
-  `de.kail3.fhem.app…`).
+  the account *KaiL3*; package and application ID `de.kail3.fhem.go`.
 - **Report to FHEM:** both FHEMWEB findings were reproduced on a local test
   instance (trunk r31937) and reported in the FHEM forum on 2026-12-16
   ([FHEM interface 2.6.2 and 2.6.3](02-fhem-interface.md#262-message-format)).

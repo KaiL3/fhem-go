@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "de.kail3.fhem.app.feature.charts"
+    namespace = "de.kail3.fhem.go.feature.charts"
 }
 
 dependencies {

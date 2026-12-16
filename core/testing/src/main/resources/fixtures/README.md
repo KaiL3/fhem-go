@@ -2,7 +2,7 @@
 
 Responses recorded read-only from a real FHEM installation in December 2026,
 then anonymised. They are loaded with
-`de.kail3.fhem.app.core.testing.Fixtures`.
+`de.kail3.fhem.go.core.testing.Fixtures`.
 
 | File | Content | Recorded with |
 |------|---------|---------------|

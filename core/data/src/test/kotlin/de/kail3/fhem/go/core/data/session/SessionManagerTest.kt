@@ -1,0 +1,259 @@
+package de.kail3.fhem.go.core.data.session
+
+import de.kail3.fhem.go.core.data.FakeActiveInstanceStore
+import de.kail3.fhem.go.core.data.FakeAppSettings
+import de.kail3.fhem.go.core.data.FakeCredentialStore
+import de.kail3.fhem.go.core.data.FakeDeviceCache
+import de.kail3.fhem.go.core.data.FakeInstanceRepository
+import de.kail3.fhem.go.core.data.FakeNetworkMonitor
+import de.kail3.fhem.go.core.data.device.CommandResult
+import de.kail3.fhem.go.core.data.device.SessionDeviceRepository
+import de.kail3.fhem.go.core.data.testInstance
+import de.kail3.fhem.go.core.fhem.session.SessionTimings
+import de.kail3.fhem.go.core.model.ConnectionState
+import de.kail3.fhem.go.core.model.Device
+import de.kail3.fhem.go.core.model.DeviceCommand
+import de.kail3.fhem.go.core.model.InstanceId
+import de.kail3.fhem.go.core.testing.FakeFhemServer
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import okhttp3.OkHttpClient
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.Instant
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+
+class SessionManagerTest {
+
+    private val server = FakeFhemServer()
+    private val otherServer = FakeFhemServer()
+    private val okHttp = OkHttpClient()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    private val instances = FakeInstanceRepository(
+        testInstance("home", server.baseUrl.toString(), username = "app"),
+        testInstance("holiday", otherServer.baseUrl.toString()),
+    )
+    private val active = FakeActiveInstanceStore()
+    private val credentials = FakeCredentialStore()
+    private val network = FakeNetworkMonitor()
+    private val cache = FakeDeviceCache()
+
+    private val manager = SessionManager(
+        repository = instances,
+        activeInstanceStore = active,
+        credentials = credentials,
+        httpClient = okHttp,
+        networkMonitor = network,
+        deviceCache = cache,
+        scope = scope,
+        pauseGrace = 300.milliseconds,
+        timings = SessionTimings(
+            probeTimeout = 2.seconds,
+            staggerDelay = 100.milliseconds,
+            initialBackoff = 50.milliseconds,
+            maxBackoff = 200.milliseconds,
+            jitter = 0.0,
+        ),
+    )
+    private val devices = SessionDeviceRepository(manager, FakeAppSettings(), scope)
+
+    private val home = InstanceId("home")
+
+    @After
+    fun tearDown() {
+        scope.cancel()
+        server.close()
+        otherServer.close()
+        okHttp.dispatcher.executorService.shutdown()
+        okHttp.connectionPool.evictAll()
+    }
+
+    private suspend fun <T> Flow<T>.await(predicate: (T) -> Boolean): T = withTimeout(5.seconds) { first(predicate) }
+
+    private suspend fun eventually(condition: () -> Boolean) = withTimeout(5.seconds) {
+        while (!condition()) delay(20.milliseconds)
+    }
+
+    private fun FakeFhemServer.streamsOpened() = requests.count { it.isWebSocket }
+
+    private suspend fun goLiveWithPassword() {
+        server.login = FakeFhemServer.Login("app", "secret")
+        credentials.savePassword(home, "secret".toCharArray())
+        manager.resume()
+        manager.connectionState.await { it == ConnectionState.Live }
+    }
+
+    @Test
+    fun `stays paused until the app is in the foreground`() = runBlocking<Unit> {
+        manager.activeInstance.await { it?.id == home }
+        delay(300.milliseconds)
+
+        assertEquals(ConnectionState.Paused, manager.connectionState.value)
+        assertTrue(server.requests.isEmpty())
+    }
+
+    @Test
+    fun `connects with the stored password and shows the devices`() = runBlocking<Unit> {
+        goLiveWithPassword()
+
+        assertEquals(18, devices.observeStructure().await { it.isNotEmpty() }.size)
+        server.pushEvents("""["Radio_Volume","42","<div>42</div>"]""")
+        devices.observeDevice("Radio_Volume").await { it?.state == "42" }
+        assertNull(manager.problem.value)
+    }
+
+    @Test
+    fun `reports a rejected login and retries with a new password`() = runBlocking<Unit> {
+        server.login = FakeFhemServer.Login("app", "secret")
+        credentials.savePassword(home, "wrong".toCharArray())
+        manager.resume()
+
+        manager.connectionState.await { it == ConnectionState.AuthFailed }
+        // The problem is derived from the session's last error and may follow a moment later.
+        assertEquals(ConnectionProblem.Kind.LoginRejected, manager.problem.await { it != null }?.kind)
+
+        credentials.savePassword(home, "secret".toCharArray())
+        manager.connectionState.await { it == ConnectionState.Live }
+    }
+
+    @Test
+    fun `sends commands through the active session`() = runBlocking<Unit> {
+        val volume = DeviceCommand("Radio_Volume", "", listOf("40"))
+        assertEquals(CommandResult.NotConnected, devices.send(volume))
+
+        goLiveWithPassword()
+        server.commandHandler = {
+            when {
+                it.startsWith("set") -> ""
+                it == "get Radio_Volume ?" -> "Unknown argument ?, choose one of status:noArg level:slider,0,1,9"
+                else -> "Unknown argument"
+            }
+        }
+
+        assertEquals(CommandResult.Done, devices.send(volume))
+        assertEquals("set Radio_Volume 40", server.commands.last())
+        assertEquals(volume, devices.pendingCommands.value["Radio_Volume"])
+        server.pushEvents("""["Radio_Volume","40","<div>40</div>"]""")
+        devices.pendingCommands.await { it.isEmpty() }
+
+        assertEquals(CommandResult.Message("Unknown argument"), devices.get("Radio_Volume", "status"))
+        assertEquals(listOf("status", "level"), devices.getCommands("Radio_Volume").map { it.name })
+    }
+
+    @Test
+    fun `keeps the connection during a short pause and ends it after the grace period`() = runBlocking<Unit> {
+        goLiveWithPassword()
+
+        manager.pause()
+        delay(100.milliseconds)
+        manager.resume()
+        delay(400.milliseconds)
+        assertEquals(ConnectionState.Live, manager.connectionState.value)
+        assertEquals(1, server.streamsOpened())
+
+        manager.pause()
+        manager.connectionState.await { it == ConnectionState.Paused }
+        eventually { server.openEventStreams == 0 }
+        // The last state stays visible while paused.
+        assertEquals(18, devices.observeStructure().first().size)
+
+        manager.resume()
+        manager.connectionState.await { it == ConnectionState.Live }
+        assertEquals(2, server.streamsOpened())
+    }
+
+    @Test
+    fun `switches to another instance`() = runBlocking<Unit> {
+        goLiveWithPassword()
+
+        manager.switchTo(InstanceId("holiday"))
+
+        manager.activeInstance.await { it?.id == InstanceId("holiday") }
+        eventually { otherServer.streamsOpened() == 1 }
+        manager.connectionState.await { it == ConnectionState.Live }
+        eventually { server.openEventStreams == 0 }
+    }
+
+    @Test
+    fun `selects the endpoint again when the network changes`() = runBlocking<Unit> {
+        goLiveWithPassword()
+
+        network.changes.emit(Unit)
+
+        eventually { server.streamsOpened() == 2 }
+        manager.connectionState.await { it == ConnectionState.Live }
+    }
+
+    @Test
+    fun `reports an instance without a usable endpoint`() = runBlocking<Unit> {
+        instances.instances.value = listOf(testInstance("broken", "ftp://example.org"))
+        manager.resume()
+
+        manager.connectionState.await { it == ConnectionState.ConfigurationError }
+        assertNotNull(manager.activeInstance.value)
+    }
+
+    @Test
+    fun `connects to a self-signed server once the user trusts its certificate`() = runBlocking<Unit> {
+        FakeFhemServer().apply { useHttps() }.use { secure ->
+            instances.instances.value = listOf(testInstance("secure", secure.baseUrl.toString()))
+            manager.resume()
+
+            manager.connectionState.await { it == ConnectionState.CertificateUntrusted }
+            val certificate = manager.problem.await { it?.certificate != null }!!.certificate!!
+            assertEquals(ConnectionProblem.Kind.Certificate, manager.problem.value?.kind)
+
+            manager.trustCertificate(certificate)
+
+            manager.connectionState.await { it == ConnectionState.Live }
+            assertEquals(listOf(certificate.pin), instances.instances.value.single().endpoints.single().certificatePins)
+        }
+    }
+
+    @Test
+    fun `shows the cached devices as stale until the session is live`() = runBlocking<Unit> {
+        val asOf = Instant.parse("2026-12-14T18:30:00Z")
+        val lamp = Device(
+            name = "Cached_Lamp", type = "dummy", alias = null, rooms = listOf("Kitchen"), groups = emptyList(),
+            sortBy = null, icon = null, state = "on", readings = emptyMap(), attributes = mapOf("room" to "Kitchen"),
+            internals = emptyMap(), setCommands = emptyList(),
+        )
+        cache.write(home, listOf(lamp), emptyList(), asOf)
+        // No stored password: the session stops at the login, the cache stays visible.
+        server.login = FakeFhemServer.Login("app", "secret")
+        manager.resume()
+
+        manager.connectionState.await { it == ConnectionState.AuthFailed }
+        assertEquals(setOf("Cached_Lamp"), devices.observeStructure().await { it.isNotEmpty() }.keys)
+        assertEquals(asOf, manager.dataAsOf.value)
+
+        credentials.savePassword(home, "secret".toCharArray())
+        manager.connectionState.await { it == ConnectionState.Live }
+        assertEquals(18, devices.observeStructure().await { "Cached_Lamp" !in it }.size)
+        assertNull(manager.dataAsOf.value)
+    }
+
+    @Test
+    fun `writes the devices to the cache when the app pauses`() = runBlocking<Unit> {
+        goLiveWithPassword()
+        devices.observeStructure().await { it.size == 18 }
+        manager.pause()
+
+        eventually { cache.devices[home]?.size == 18 && cache.confirmedAt[home] != null }
+        manager.connectionState.await { it == ConnectionState.Paused }
+        assertNotNull(manager.dataAsOf.value)
+    }
+}
