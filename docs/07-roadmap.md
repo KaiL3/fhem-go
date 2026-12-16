@@ -92,23 +92,26 @@ this phase; it has not been published yet.
    `fhem-go`). The use of "FHEM" in the name is being clarified with the FHEM
    community; the name "FHEM Go" was suggested in these talks. The outcome
    has to be settled before the first release.
-2. ~~**Licence**~~ – decided: GPL-3.0-or-later, FOSS dependencies only
-   ([overview](README.md#key-decisions)).
-3. ~~**Distribution**~~ – decided: F-Droid as the main channel; Google Play
-   and GitHub releases optional.
-4. **Crash reports:** only local as planned, or additionally optional by
+2. **Crash reports:** only local as planned, or additionally optional by
    e-mail (e.g. ACRA, without a server)?
-5. **Report to FHEM:** should the two FHEMWEB findings (ping frames in the
+3. **Report to FHEM:** should the two FHEMWEB findings (ping frames in the
    receive buffer; the event stream's device list is only determined when the
    connection is opened) be reported in the FHEM forum?
-6. ~~**Repository**~~ – decided: own Git repository, later public on GitHub
-   under the account *KaiL3*; package name `de.kail3.fhem.app`.
-7. **Minimum FHEM version:** is "current FHEM with `featurelevel` ≥ 5.8"
+4. **Minimum FHEM version:** is "current FHEM with `featurelevel` ≥ 5.8"
    enough, or should older installations without a CSRF token be tested
    explicitly?
-8. **Background notifications:** for the later extension – rather a permanent
+5. **Background notifications:** for the later extension – rather a permanent
    connection (simple, costs battery) or push via UnifiedPush/ntfy (frugal,
    needs configuration in FHEM)?
+
+## Decided questions
+
+- **Licence:** GPL-3.0-or-later, FOSS dependencies only
+  ([overview](README.md#key-decisions)).
+- **Distribution:** F-Droid as the main channel; GitHub releases built by the
+  release workflow ([README](../README.md#releases)); Google Play optional.
+- **Repository:** own Git repository `fhem-go`, later public on GitHub under
+  the account *KaiL3*; package name `de.kail3.fhem.app`.
 
 ## Next steps
 
