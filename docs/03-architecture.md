@@ -503,4 +503,5 @@ layers around it.
 | `plot_definition_cache` in Room | In-memory cache for 10 minutes per instance | Room table with the live updates of charts (CHT-06) |
 | LTTB for chart data | M4 per pixel column (see [Charts 6.5](06-charts.md#65-rendering)) | Exact peaks and steps, cheap enough for every frame |
 
-Still open from phase 0: Detekt/ktlint and screenshot tests.
+Still open from phase 0: Detekt/ktlint, screenshot tests and the demo mode
+([roadmap](07-roadmap.md#next-steps)).

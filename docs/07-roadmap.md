@@ -14,7 +14,7 @@ commitment.
 | `core:fhem` parsers | `JsonList2Parser`, `EventLineParser`, `WidgetSpecParser`, `CommandBuilder` with unit tests. **Done**, tested against the recorded fixtures | M |
 | `FakeFhemServer` | MockWebServer-based FHEM simulator (HTTP, CSRF, WebSocket) for tests and demo mode. **Done for the tests** (`core/testing`: Basic Auth, redirect, CSRF in header or page, `jsonlist2` from the fixture, WebSocket and long poll); open: demo mode | M |
 | Connection layer | `FhemEndpoint`, `FhemHttpClient`, `FhemEventStream` in `core:fhem` with protocol tests. **Done** (OkHttp 5.5.1) | M |
-| Design system basics | Theme, colours, typography, `FhemSlider`, tile skeleton, screenshot tests | M |
+| Design system basics | Theme, colours, typography, `FhemSlider`, tile skeleton, screenshot tests. **Done** except the screenshot tests: theme with system colours or the app's teal scheme in light and dark, `FhemSlider`, device rows with tile colours; open: screenshot tests (Roborazzi, a new library) | M |
 
 **Result:** a working skeleton; the core logic is tested against real FHEM
 data.
@@ -24,17 +24,18 @@ data.
 | Package | Requirements | Size |
 |---------|--------------|------|
 | Instance management + wizard | INS-01…05. **Done** as a single editor screen with connection test instead of a multi-step wizard; cache per instance in `cache.db` | M |
-| Secure credentials, TLS with pinning | SEC-01…04. **Done**; open: the setting for user-installed CAs (they are never trusted for now) | M |
+| Secure credentials, TLS with pinning | SEC-01…04. **Done**; open: the setting for user-installed CAs (they are never trusted for now; a certificate from an own CA can be pinned like a self-signed one) | M |
 | Session, endpoint, CSRF, event stream, synchronisation (connection layer from phase 0 already done) | EVT-01…04. **Done** | L |
-| Rooms, groups, devices, tile types, FHEMWEB presentation (`webCmd`, `devStateIcon` …) | DEV-01…04, DEV-12. **Done** | L |
-| Controls including sliders, optimistic display | DEV-05, DEV-07. **Done**; sliders send when released, the choice of continuous sending per device comes with the overrides (DEV-09) | L |
+| Rooms, groups, devices, tile types, FHEMWEB presentation (`webCmd`, `devStateIcon` …) | DEV-01…04, DEV-12. **Done** for rooms, groups, devices and the FHEMWEB presentation, including `cmdIcon`, `uzsuToggle`, `iconSwitch`, the shutter widgets and the setting *App-style controls* ([UI 5.6](05-ui-ux.md#56-mapping-fhem-widgets)). The tile type is detected, but in 0.1.0 it only chooses the fallback icon and marks the shutter keys; the controls per tile type follow in phase 2 | L |
+| Controls including sliders, optimistic display | DEV-05, DEV-07. **Done**; sliders send when released, the choice of continuous sending per device comes with the overrides (DEV-09). Known: a switch can flip back for a moment if another reading of the device changes before the confirmation. The finer slider behaviour follows in phase 2 | L |
 | Device detail | DEV-06. **Done** | M |
 | Charts: gplot parser, data retrieval, renderer, time ranges, crosshair/zoom | CHT-01…04. **Done**; the time range calculation is checked against 900 values computed by FHEM's own `SVG_calcOffsets` | L |
 | Publication on F-Droid: store texts under `fastlane/metadata/android/`, reproducible release build, signing key, request in `fdroiddata` | **Prepared:** store texts (English, German), release build with R8 and optional signing from `keystore.properties`, no dependency metadata in the APK, GitHub releases from version tags with betas as pre-releases ([README](../README.md#releases)); open: screenshots, public repository, request in `fdroiddata` after talking to the F-Droid team | M |
 
 **Result:** the first published version – first as a beta via GitHub
-releases, then on F-Droid. **Status:** version 0.1.0 is feature complete for
-this phase; it has not been published yet.
+releases, then on F-Droid. **Status:** version 0.1.0 covers this phase except
+the open points above; what is still needed before the first beta is listed
+under [next steps](#next-steps). It has not been published yet.
 
 ## Phase 2 – Convenience
 
@@ -44,7 +45,10 @@ this phase; it has not been published yet.
 | Event monitor | EVT-05 | S |
 | Global search | DEV-08 | S |
 | Overrides per device, including the precedence FHEM presentation or app automatic mapping | DEV-09 | S |
-| More FHEMWEB presentation: `showtime`, `devStateStyle`, `roomIcons`, `devStateIcon` in Perl form | DEV-13 | M |
+| Controls by tile type where FHEM sets none ([UI 5.4](05-ui-ux.md#54-tile-types)): tap to switch, drag across the row to dim, fill level, vertical slider for shutters, thermostat with − / + and a circular slider in the detail | DEV-04 | M |
+| Slider details ([UI 5.5](05-ui-ux.md#55-sliders)): value bubble, pulsing pending state with a mark for the last confirmed value, haptics, − / + in the detail, value lists such as `desired-temp` as a slider plus chips, gradient tracks for colour sliders | DEV-05 | M |
+| Room summary: temperature, active lights and open windows on the room cards and as chips in the room view ([UI 5.3.4](05-ui-ux.md#534-rooms-and-room-view)) | DEV-01 | S |
+| More FHEMWEB presentation: `showtime`, `devStateStyle`, `roomIcons`, `devStateIcon` in Perl form, the widgets `iconRadio`, `iconButtons` and `iconLabel` | DEV-13, DEV-04 | M |
 | Colour picker, time, multiple choice | DEV-10 | M |
 | Charts: device detail, live updates, SVG fallback | CHT-05…07 | M |
 | App lock | SEC-05 | S |
@@ -96,7 +100,9 @@ this phase; it has not been published yet.
    e-mail (e.g. ACRA, without a server)?
 3. **Minimum FHEM version:** is "current FHEM with `featurelevel` ≥ 5.8"
    enough, or should older installations without a CSRF token be tested
-   explicitly?
+   explicitly? `csrfToken none` is already covered by the tests; the releases
+   5.8 to 6.5 are tagged in `fhem-mirror` and can be tried on the local test
+   instance.
 4. **Background notifications:** for the later extension – rather a permanent
    connection (simple, costs battery) or push via UnifiedPush/ntfy (frugal,
    needs configuration in FHEM)?
@@ -115,11 +121,21 @@ this phase; it has not been published yet.
 
 ## Next steps
 
-1. Clarify the assumptions in the
-   [overview](README.md#assumptions-please-confirm-or-correct) and the open
-   questions.
-2. Continue phase 0: the development environment according to
-   [08](08-development-setup.md) is set up and the skeleton builds; next, test
-   `core:fhem` against a demo FHEM from `fhem-mirror`.
-3. In parallel, build a clickable design prototype of the tiles and sliders
-   to agree on the look and feel early.
+Before the first beta:
+
+1. **Demo mode** (phase 0): try the app without an own FHEM. It is also the
+   source of the store screenshots, so that they show no private data.
+2. **Store screenshots** from the demo mode for `fastlane/metadata/android/`.
+3. **Local crash log** as planned in
+   [security 4.7](04-security.md#47-logging-and-privacy); version 0.1.0 does
+   not write one yet (see open question 2).
+4. **Setting for user CAs** ([security 4.3](04-security.md#certificate-validation)).
+5. Settle the open questions 1–3 and confirm the
+   [assumptions](README.md#assumptions-please-confirm-or-correct).
+6. Publish the repository on GitHub and set up the environment `release`
+   ([README](../README.md#releases)); then the maintainer pushes the first
+   beta tag.
+
+After that: the request in `fdroiddata` once the talks with the F-Droid team
+are done, the rest of phase 0 (Detekt/ktlint, screenshot tests, log data and
+`.gplot` fixtures) and phase 2.

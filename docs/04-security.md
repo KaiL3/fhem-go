@@ -183,7 +183,7 @@ Dialog on first contact ("trust on first use"):
   `redactHeader("Authorization")` and a redacted `fwcsrf`.
 - No third-party analytics or crash services. Crashes end up in a local file
   that the user can share themselves if needed (reviewed and without
-  credentials).
+  credentials). Version 0.1.0 does not write this file yet.
 - The app connects only to the configured endpoints. There are no other
   servers, no update check and no fonts from the network.
 
