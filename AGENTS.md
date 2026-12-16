@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Guide for coding agents, and for human contributors, who continue the
-development of **fhem-android**. The app is a native Android app (Kotlin,
+development of **FHEM Go** (repository `fhem-go`). The app is a native Android app (Kotlin,
 Jetpack Compose, Material 3) for the home automation server
 [FHEM](https://fhem.de). It talks to FHEMWEB only.
 

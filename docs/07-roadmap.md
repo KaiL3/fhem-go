@@ -84,12 +84,14 @@ this phase; it has not been published yet.
 | Self-signed certificates | Users do not understand the dialog | Clear wizard, instructions for comparing the fingerprint |
 | Quirks of FHEMWEB | Lost events, blocked WebSocket | Avoided by design (ADR-1, rebuilding the stream), report to FHEM |
 | Keystore behaviour of individual manufacturers | Password cannot be decrypted | StrongBox → TEE fallback, catch exceptions, ask for the password again |
-| Trademark rights to the name "FHEM" | Renaming after publication | Clarify before the first release (see open questions) |
+| Trademark rights to the name "FHEM" | Renaming after publication | Being clarified with the FHEM community, who suggested the name "FHEM Go"; settle before the first release (see open questions) |
 
 ## Open questions
 
-1. **Name and icon:** may or should "FHEM" be part of the app name? If
-   needed, coordinate with the FHEM community or FHEM e.V.
+1. **Name and icon:** the app is called **FHEM Go** (repository
+   `fhem-go`). The use of "FHEM" in the name is being clarified with the FHEM
+   community; the name "FHEM Go" was suggested in these talks. The outcome
+   has to be settled before the first release.
 2. ~~**Licence**~~ – decided: GPL-3.0-or-later, FOSS dependencies only
    ([overview](README.md#key-decisions)).
 3. ~~**Distribution**~~ – decided: F-Droid as the main channel; Google Play

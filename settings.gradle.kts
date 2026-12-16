@@ -21,7 +21,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "fhem-android"
+rootProject.name = "fhem-go"
 
 include(":app")
 

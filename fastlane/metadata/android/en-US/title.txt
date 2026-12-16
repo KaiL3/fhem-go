@@ -1,1 +1,1 @@
-fhem-android
+FHEM Go

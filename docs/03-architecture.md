@@ -43,7 +43,7 @@ ends up on the runtime classpath – even indirectly.
 ## 3.3 Module structure
 
 ```
-fhem-android/
+fhem-go/
 ├── app/                    Application, navigation, DI wiring, theme selection
 ├── build-logic/            Gradle convention plugins
 ├── core/

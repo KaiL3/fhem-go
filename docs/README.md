@@ -1,6 +1,6 @@
-# FHEM Android App – Concept
+# FHEM Go – Concept
 
-> Working title: **fhem-android** · As of: 2026-12-14 · Status: draft v0.1
+> App name: **FHEM Go** (repository `fhem-go`) · As of: 2026-12-16 · Status: draft v0.1
 
 Native Android app for operating one or more FHEM installations: switch and
 control devices (including sliders), live status over WebSocket, charts from

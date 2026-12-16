@@ -110,7 +110,7 @@ jobs:
             echo "::error::The variable RELEASE_CERT_SHA256 of the environment 'release' is missing (README.md, Releases)."
             exit 1
           fi
-          apk="fhem-android-$VERSION.apk"
+          apk="fhem-go-$VERSION.apk"
           cp app/build/outputs/apk/release/app-release.apk "$apk"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk" | tee certificates.txt
           if ! grep -q "certificate SHA-256 digest: $expected" certificates.txt; then
@@ -123,7 +123,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
-          path: fhem-android-*.apk*
+          path: fhem-go-*.apk*
           retention-days: 7
           if-no-files-found: error
 
@@ -167,7 +167,7 @@ jobs:
             echo
             cat "fastlane/metadata/android/de-DE/changelogs/$VERSION_CODE.txt"
             echo
-            echo "SHA-256: \`$(cut -d ' ' -f 1 "dist/fhem-android-$VERSION.apk.sha256")\`"
+            echo "SHA-256: \`$(cut -d ' ' -f 1 "dist/fhem-go-$VERSION.apk.sha256")\`"
           } > "$notes"
           if [ "$PRERELEASE" = "true" ]; then kind="--prerelease"; else kind="--latest"; fi
-          gh release create "$TAG" dist/* --verify-tag --title "fhem-android $VERSION" --notes-file "$notes" "$kind"
+          gh release create "$TAG" dist/* --verify-tag --title "FHEM Go $VERSION" --notes-file "$notes" "$kind"

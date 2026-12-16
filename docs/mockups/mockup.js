@@ -1,5 +1,5 @@
 /*
- * Shared helpers for the FHEM Android app mockups:
+ * Shared helpers for the FHEM Go mockups:
  * icons, system bars, navigation, deterministic demo data and SVG charts.
  */
 

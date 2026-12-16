@@ -1,4 +1,4 @@
-# fhem-android
+# FHEM Go
 
 Native Android app for FHEM (Kotlin, Jetpack Compose, Material 3).
 The concept is in [docs/](docs/README.md).
@@ -28,9 +28,9 @@ Where the implementation deviates from the concept for now is listed in
 What has to be installed on the computer is described in
 [docs/08-development-setup.md](docs/08-development-setup.md).
 
-1. Open the folder `fhem-android` in Android Studio (*File → Open*). Studio
-   creates `local.properties` with the SDK path. The Gradle wrapper downloads
-   Gradle 9.6.1 and checks the SHA-256 checksum from
+1. Open the project folder (the clone of `fhem-go`) in Android Studio
+   (*File → Open*). Studio creates `local.properties` with the SDK path. The
+   Gradle wrapper downloads Gradle 9.6.1 and checks the SHA-256 checksum from
    `gradle/wrapper/gradle-wrapper.properties`.
 2. Start the run configuration `app` (emulator or device).
 
@@ -120,7 +120,7 @@ the source code; betas are only published on GitHub.
    `changelogs/<versionCode>.txt` in `fastlane/metadata/android/en-US/` and
    `de-DE/`. Commit and push.
 2. Tag and push the tag:
-   `git tag -a v0.2.0-beta.1 -m "fhem-android 0.2.0-beta.1"`,
+   `git tag -a v0.2.0-beta.1 -m "FHEM Go 0.2.0-beta.1"`,
    `git push origin v0.2.0-beta.1`.
 3. Approve the run in *Actions* (environment `release`).
 
@@ -130,7 +130,7 @@ the source code; betas are only published on GitHub.
    above. Commit and push.
 2. Pull request `develop` → `main`, merged with a merge commit.
 3. Tag the merge commit on `main`: `git switch main`, `git pull`,
-   `git tag -a v0.2.0 -m "fhem-android 0.2.0"`, `git push origin v0.2.0`.
+   `git tag -a v0.2.0 -m "FHEM Go 0.2.0"`, `git push origin v0.2.0`.
 4. Approve the run in *Actions*.
 
 Before anything is built, `.github/scripts/check-release.sh` checks the tag:
@@ -258,7 +258,7 @@ The app is meant to be published on F-Droid. Therefore:
 
 ## Licence
 
-Copyright (C) 2026 The fhem-android authors
+Copyright (C) 2026 The FHEM Go authors
 
 This program is free software: you can redistribute it and/or modify it under
 the terms of the GNU General Public License as published by the Free Software
