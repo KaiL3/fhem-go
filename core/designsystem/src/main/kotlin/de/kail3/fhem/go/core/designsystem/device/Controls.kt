@@ -36,6 +36,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -68,23 +69,33 @@ import kotlin.math.log10
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
-/** Controls of a device row: buttons flow side by side, widgets take a line of their own. */
+/**
+ * Controls of a device row: buttons and switches flow side by side, widgets
+ * take a line of their own.
+ *
+ * @param pending the command sent to the device that it has not confirmed yet.
+ */
 @Composable
 fun ControlRows(
     rows: List<List<Control>>,
     enabled: Boolean,
     onCommand: (DeviceCommand) -> Unit,
     modifier: Modifier = Modifier,
+    pending: DeviceCommand? = null,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         for (row in rows) {
             val widgets = row.filterIsInstance<Control.Widget>()
             val others = row.filter { it !is Control.Widget }
-            if (others.any { it is Control.Button }) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (others.any { it is Control.Button || it is Control.Toggle }) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
                     for (control in others) {
                         when (control) {
                             is Control.Button -> CommandButton(control, enabled, onCommand)
+                            is Control.Toggle -> ToggleSwitch(control, pending, enabled, onCommand)
                             Control.Gap -> Spacer(Modifier.width(48.dp))
                             is Control.Widget -> Unit
                         }
@@ -102,6 +113,34 @@ fun ControlRows(
             }
         }
     }
+}
+
+/**
+ * The on/off switch of a device (docs/05-ui-ux.md, 5.6). While one of its
+ * commands is [pending], it shows the state that command sets; if the
+ * command fails, the pending mark ends and the switch shows
+ * [Control.Toggle.isOn] again.
+ */
+@Composable
+fun ToggleSwitch(
+    toggle: Control.Toggle,
+    pending: DeviceCommand?,
+    enabled: Boolean,
+    onCommand: (DeviceCommand) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val checked = when (pending) {
+        toggle.on -> true
+        toggle.off -> false
+        else -> toggle.isOn
+    }
+    Switch(
+        checked = checked,
+        onCheckedChange = { onCommand(if (it) toggle.on else toggle.off) },
+        enabled = enabled,
+        modifier = modifier,
+        colors = tileSwitchColors(),
+    )
 }
 
 @Composable

@@ -50,7 +50,7 @@ data class DevicePresentation(
     val stateLines: List<String>,
     val stateIcon: StateIcon?,
     val iconAction: IconAction,
-    /** Controls from `webCmd`, split into rows by `webCmdLabel`. */
+    /** Controls from `webCmd`, split into rows by `webCmdLabel`; `on` and `off` become a [Control.Toggle]. */
     val controlRows: List<List<Control>>,
     /** Whether the state means "on/active", for the tile colour. */
     val isActive: Boolean,
@@ -94,6 +94,14 @@ sealed interface Control {
     ) : Control {
         fun command(newValue: String): DeviceCommand = DeviceCommand(device, setName, listOf(newValue))
     }
+
+    /**
+     * The `on` and `off` entries of a row, and `toggle` if listed, shown as
+     * one switch (docs/05-ui-ux.md, 5.6). [isOn] is the current state; the
+     * switch sends [on] or [off], never `toggle`, so the state it shows is the
+     * state it sets.
+     */
+    data class Toggle(val on: DeviceCommand, val off: DeviceCommand, val isOn: Boolean) : Control
 
     /** An entry consisting of a single space: an empty cell. */
     data object Gap : Control

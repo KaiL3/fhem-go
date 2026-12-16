@@ -119,7 +119,7 @@ private fun DeviceRowItem(
     val current = presentation ?: return
     DeviceRow(
         presentation = current,
-        pending = name in pending,
+        pendingCommand = pending[name],
         enabled = state == ConnectionState.Live,
         onCommand = viewModel::send,
         onOpen = onOpen,

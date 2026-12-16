@@ -39,7 +39,7 @@
   <div class="cells">
 
     <div class="cell">
-      <div class="caption"><span class="num">1</span>webCmd + eventMap: buttons</div>
+      <div class="caption"><span class="num">1</span>webCmd + eventMap: switch and buttons</div>
       <div class="code">attr GardenLight eventMap on:On off:Off
 attr GardenLight webCmd On:Off:on-for-timer 300</div>
       <div class="arrow"><i data-icon="down" data-size="16"></i>in the app</div>
@@ -47,15 +47,16 @@ attr GardenLight webCmd On:Off:on-for-timer 300</div>
         <div class="row">
           <span class="ic"><i data-icon="bulb"></i></span>
           <div><div class="t">Garden light</div><div class="s">Off</div></div>
-          <span></span>
+          <span class="switch"></span>
           <div class="full btn-group">
-            <span class="btn">On</span><span class="btn selected">Off</span>
             <span class="btn"><i data-icon="timer" data-size="18"></i>5 min</span>
           </div>
         </div>
       </div>
-      <div class="note">Choice and order of the buttons come from <span class="mono">webCmd</span>; the command that matches
-        the current state is highlighted. <span class="mono">on-for-timer 300</span> is made readable as "5&nbsp;min".</div>
+      <div class="note"><span class="mono">On</span> and <span class="mono">Off</span> (the <span class="mono">eventMap</span> names of
+        <span class="mono">on</span> and <span class="mono">off</span>) become one switch, with <span class="mono">toggle</span> if listed.
+        The other entries stay buttons in the order of <span class="mono">webCmd</span>; <span class="mono">on-for-timer 300</span>
+        is made readable as "5&nbsp;min".</div>
     </div>
 
     <div class="cell">

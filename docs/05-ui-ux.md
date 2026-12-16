@@ -336,7 +336,7 @@ device row (room view) this means:
 | Tap on the icon | Command of the `devStateIcon` rule (with a widget → bottom sheet, `noFhemwebLink` → no action) › toggle on `on`/`off` |
 | Name | `alias_<room>` › `alias` › device name |
 | State | `showtime` → "3 min ago" › `STATE` (can be multi-line); colour from `devStateIcon`/`devStateStyle`; hidden with `hideState` |
-| Controls | `webCmd` with `webCmdLabel` and `cmdIcon` › module `webCmd` › FHEMWEB default › automatic tile type |
+| Controls | `webCmd` with `webCmdLabel` and `cmdIcon` › module `webCmd` › FHEMWEB default › automatic tile type; `on` and `off` become a switch at the end of the title line |
 | Tap on the row | Device detail |
 
 Further rules:
@@ -345,6 +345,17 @@ Further rules:
   FHEM. The command matching the current state is highlighted. Entries with a
   widget specification become the matching control (slider, selection).
   `webCmdLabel` with line breaks results in several labelled rows.
+- **On and off as a switch:** if a row of controls contains both `on` and
+  `off` (also in upper case or under their `eventMap` names), the two become
+  one switch, together with `toggle` if the row lists it. The first switch of
+  a device sits at the right end of the title line, a further one stays in
+  its row; rows left empty disappear. The switch sends `on` or `off`, never
+  `toggle`, so it sets the state it shows. While the command is pending it
+  already shows the new position; if the command fails, it falls back. It
+  is on in a state that says so, like the tile colour (a dimmer at any level
+  above zero); an unknown state such as `not_allowed` shows it as off.
+  `webCmdLabel` and `cmdIcon` of these entries are not shown. Other entries
+  of the row, such as `on-for-timer 600` or a `pct` slider, stay as they are.
 - **Readable timer commands:** commands of the FHEM SetExtensions get
   understandable labels: `on-for-timer 300` → "⏱ 5 min", `on-till 22:00` →
   "until 22:00". The original command is sent unchanged.

@@ -179,7 +179,11 @@ class PresentationTest {
         assertEquals(StateIcon("ev_car_charger", "white"), wallbox.stateIcon)
         // Without a command in the rule, a tap toggles on/off.
         assertEquals(IconAction.Send(DeviceCommand("myGoE", "on")), wallbox.iconAction)
-        assertEquals(listOf("on", "off"), wallbox.controlRows.single().map { (it as Control.Button).label })
+        // An unknown state such as not_allowed shows the switch as off.
+        assertEquals(
+            listOf(Control.Toggle(DeviceCommand("myGoE", "on"), DeviceCommand("myGoE", "off"), isOn = false)),
+            wallbox.controlRows.single(),
+        )
     }
 
     @Test
@@ -201,7 +205,11 @@ class PresentationTest {
         assertEquals("pct", pct.setName)
         assertInstanceOf(WidgetSpec.ColorSlider::class.java, pct.spec)
         assertEquals(ColorChannel.BRIGHTNESS, (pct.spec as WidgetSpec.ColorSlider).channel)
-        assertEquals(listOf("toggle", "on", "off"), controls.drop(1).map { (it as Control.Button).label })
+        // webCmd pct:toggle:on:off: toggle, on and off become one switch.
+        assertEquals(
+            listOf(Control.Toggle(DeviceCommand("HUEDevice7", "on"), DeviceCommand("HUEDevice7", "off"), isOn = true)),
+            controls.drop(1),
+        )
         assertEquals(TileType.Dimmer, star.tileType)
         assertTrue(star.isActive)
     }
@@ -269,8 +277,39 @@ class PresentationTest {
         val presentation = DevicePresentationResolver.resolve(device)
 
         assertEquals(IconAction.Send(DeviceCommand("Test", "Aus")), presentation.iconAction)
-        assertEquals(listOf("An", "Aus"), presentation.controlRows.single().map { (it as Control.Button).label })
+        assertEquals(
+            listOf(Control.Toggle(DeviceCommand("Test", "An"), DeviceCommand("Test", "Aus"), isOn = true)),
+            presentation.controlRows.single(),
+        )
         assertTrue(presentation.isActive)
+    }
+
+    @Test
+    fun `turns on, off and toggle into one switch and keeps other entries`() {
+        fun controls(webCmd: String, sets: String = "on:noArg off:noArg toggle:noArg on-for-timer:textField") =
+            DevicePresentationResolver.resolve(synthetic(sets, attributes = mapOf("webCmd" to webCmd))).controlRows.single()
+
+        val toggle = Control.Toggle(DeviceCommand("Test", "on"), DeviceCommand("Test", "off"), isOn = false)
+        assertEquals(
+            listOf(Control.Button("on-for-timer 600", DeviceCommand("Test", "on-for-timer", listOf("600")), false), toggle),
+            controls("on-for-timer 600:off:toggle:on"),
+        )
+        // Upper case commands, as some modules have them.
+        val upper = Control.Toggle(DeviceCommand("Test", "ON"), DeviceCommand("Test", "OFF"), isOn = false)
+        assertEquals(listOf(upper), controls("ON:OFF:TOGGLE", sets = "ON:noArg OFF:noArg TOGGLE:noArg"))
+        // Without both on and off there is nothing to switch: the buttons stay.
+        assertEquals(listOf("on", "toggle"), controls("on:toggle").map { (it as Control.Button).label })
+    }
+
+    @Test
+    fun `shows the switch of a dimmer as on at any level above zero`() {
+        fun isOn(state: String) = DevicePresentationResolver.resolve(synthetic("pct:slider,0,1,100 on:noArg off:noArg", state = state))
+            .controlRows.single().filterIsInstance<Control.Toggle>().single().isOn
+
+        assertTrue(isOn("dim18%"))
+        assertTrue(isOn("on"))
+        assertFalse(isOn("off"))
+        assertFalse(isOn("0"))
     }
 
     @Test

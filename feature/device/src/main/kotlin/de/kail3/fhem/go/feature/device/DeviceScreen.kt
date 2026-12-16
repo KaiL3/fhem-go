@@ -114,7 +114,7 @@ fun DeviceScreen(
             item(key = "header") {
                 DeviceRow(
                     presentation = header,
-                    pending = name in pending,
+                    pendingCommand = pending[name],
                     enabled = enabled,
                     onCommand = viewModel::send,
                     onOpen = null,

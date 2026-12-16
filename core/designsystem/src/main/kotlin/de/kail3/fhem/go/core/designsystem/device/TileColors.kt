@@ -7,6 +7,8 @@ import androidx.compose.material3.SegmentedButtonColors
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SwitchColors
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
@@ -66,6 +68,29 @@ internal fun tileSliderColors(): SliderColors = LocalTileColors.current?.let { t
         disabledInactiveTrackColor = tile.content.copy(alpha = DISABLED_ALPHA / 3),
     )
 } ?: SliderDefaults.colors()
+
+/** On an active tile the track of a switch that is on takes the tile's content colour. */
+@Composable
+internal fun tileSwitchColors(): SwitchColors = LocalTileColors.current?.let { tile ->
+    SwitchDefaults.colors(
+        checkedThumbColor = tile.container,
+        checkedTrackColor = tile.content,
+        checkedBorderColor = Color.Transparent,
+        checkedIconColor = tile.content,
+        uncheckedThumbColor = tile.content.copy(alpha = BORDER_ALPHA),
+        uncheckedTrackColor = Color.Transparent,
+        uncheckedBorderColor = tile.content.copy(alpha = BORDER_ALPHA),
+        uncheckedIconColor = tile.container,
+        disabledCheckedThumbColor = tile.container,
+        disabledCheckedTrackColor = tile.content.copy(alpha = DISABLED_ALPHA),
+        disabledCheckedBorderColor = Color.Transparent,
+        disabledCheckedIconColor = tile.content.copy(alpha = DISABLED_ALPHA),
+        disabledUncheckedThumbColor = tile.content.copy(alpha = DISABLED_ALPHA),
+        disabledUncheckedTrackColor = Color.Transparent,
+        disabledUncheckedBorderColor = tile.content.copy(alpha = DISABLED_ALPHA / 2),
+        disabledUncheckedIconColor = tile.container,
+    )
+} ?: SwitchDefaults.colors()
 
 @Composable
 internal fun segmentedColors(): SegmentedButtonColors = LocalTileColors.current?.let { tile ->

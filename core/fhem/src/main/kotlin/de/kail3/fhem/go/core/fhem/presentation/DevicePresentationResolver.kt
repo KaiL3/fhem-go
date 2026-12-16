@@ -38,6 +38,7 @@ object DevicePresentationResolver {
         val upperCase = "ON" in setNames && "OFF" in setNames
         val onText = eventMap.toDisplay(if (upperCase) "ON" else "on")
         val offText = eventMap.toDisplay(if (upperCase) "OFF" else "off")
+        val toggleText = eventMap.toDisplay(if (upperCase) "TOGGLE" else "toggle")
 
         var commandList = device.attributeOrInternal("webCmd")
         val hasOwnDisplay = listOf("stateFormat", "webCmd", "devStateIcon").any { !device.attributes[it].isNullOrEmpty() } ||
@@ -90,6 +91,9 @@ object DevicePresentationResolver {
         // The state reading keeps the plain value when stateFormat changes what STATE shows.
         val plainState = device.readings["state"]?.value?.trim()?.takeIf { it.isNotEmpty() } ?: firstState
         val tileType = tileType(device, sets)
+        // The switch of a dimmer is on at any level above zero, like its tile.
+        val isOn = isActive(if (tileType == TileType.Dimmer) tileType else TileType.Switch, plainState, onText, offText)
+        val onOff = OnOffTexts(onText, offText, toggleText)
         return DevicePresentation(
             name = device.name,
             displayName = device.displayName(room),
@@ -98,7 +102,7 @@ object DevicePresentationResolver {
             stateLines = stateLines,
             stateIcon = icon,
             iconAction = action,
-            controlRows = controls(device, commandList, sets, firstState),
+            controlRows = controls(device, commandList, sets, firstState).map { withToggle(it, onOff, isOn) },
             isActive = isActive(tileType, plainState, onText, offText),
         )
     }
@@ -187,6 +191,37 @@ object DevicePresentationResolver {
         }
         if (row.isNotEmpty()) rows += row
         return rows
+    }
+
+    /** The texts of `on`, `off` and `toggle` as `webCmd` shows them, after `eventMap`. */
+    private class OnOffTexts(val on: String, val off: String, val toggle: String)
+
+    /**
+     * Turns the `on` and `off` buttons of a row, and a `toggle` button, into
+     * one [Control.Toggle] at the place of the first of them
+     * (docs/05-ui-ux.md, 5.6). A row without both stays as it is; entries
+     * with arguments such as `on-for-timer 600` stay buttons.
+     */
+    private fun withToggle(row: List<Control>, texts: OnOffTexts, isOn: Boolean): List<Control> {
+        fun Control.isCommand(vararg names: String): Boolean = this is Control.Button &&
+            command.arguments.isEmpty() && names.any { command.name.equals(it, ignoreCase = true) }
+
+        val on = row.indexOfFirst { it.isCommand(texts.on, "on") }
+        val off = row.indexOfFirst { it.isCommand(texts.off, "off") }
+        if (on < 0 || off < 0) return row
+        val toggle = Control.Toggle(
+            on = (row[on] as Control.Button).command,
+            off = (row[off] as Control.Button).command,
+            isOn = isOn,
+        )
+        val first = minOf(on, off)
+        return row.mapIndexedNotNull { index, control ->
+            when {
+                index == first -> toggle
+                index == on || index == off || control.isCommand(texts.toggle, "toggle") -> null
+                else -> control
+            }
+        }
     }
 
     private fun control(device: Device, entry: String, label: String?, sets: List<SetCommand>, state: String): Control {

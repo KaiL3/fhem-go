@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
@@ -36,28 +37,38 @@ import de.kail3.fhem.go.core.designsystem.component.LocalDataStale
 import de.kail3.fhem.go.core.designsystem.component.STALE_ALPHA
 import de.kail3.fhem.go.core.designsystem.icon.DeviceIcon
 import de.kail3.fhem.go.core.designsystem.icon.FhemSymbols
+import de.kail3.fhem.go.core.model.Control
 import de.kail3.fhem.go.core.model.DeviceCommand
 import de.kail3.fhem.go.core.model.DevicePresentation
 import de.kail3.fhem.go.core.model.IconAction
 
 /**
  * A device as a row of the room view (docs/05-ui-ux.md, 5.6): state icon
- * (tap = FHEMWEB's icon command), name, state and the controls from
- * `webCmd`. A tap on the row opens the device detail.
+ * (tap = FHEMWEB's icon command), name, state, the on/off switch at the end
+ * of the title line and the other controls from `webCmd` below. A tap on the
+ * row opens the device detail.
  *
  * @param onOpen opens the device detail; null where the row is the detail's header.
- * @param pending a command was sent and the device has not confirmed it yet.
+ * @param pendingCommand the command sent to the device that it has not confirmed yet.
  * @param enabled false while not connected: commands are not queued (docs/05-ui-ux.md, 5.7).
  */
 @Composable
 fun DeviceRow(
     presentation: DevicePresentation,
-    pending: Boolean,
+    pendingCommand: DeviceCommand?,
     enabled: Boolean,
     onCommand: (DeviceCommand) -> Unit,
     onOpen: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    val pending = pendingCommand != null
+    // The first switch moves up into the title line, as in the mockups; rows left empty are dropped.
+    val headerToggle = presentation.controlRows.firstNotNullOfOrNull { row -> row.firstNotNullOfOrNull { it as? Control.Toggle } }
+    val controlRows = if (headerToggle == null) {
+        presentation.controlRows
+    } else {
+        presentation.controlRows.map { row -> row.filter { it !== headerToggle } }.filter { it.isNotEmpty() }
+    }
     val colors = MaterialTheme.colorScheme
     val container = if (presentation.isActive) colors.primaryContainer else colors.surfaceContainer
     val content = if (presentation.isActive) colors.onPrimaryContainer else colors.onSurface
@@ -88,25 +99,35 @@ fun DeviceRow(
     val shape = MaterialTheme.shapes.extraLarge
     val cardColors = CardDefaults.cardColors(containerColor = container, contentColor = content)
     val inner: @Composable () -> Unit = {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                StateIconButton(presentation, enabled, onCommand, onOpen ?: {})
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        presentation.displayName,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    for (line in presentation.stateLines.take(MAX_STATE_LINES)) {
-                        Text(line, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        CompositionLocalProvider(LocalTileColors provides tileColors) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    StateIconButton(presentation, enabled, onCommand, onOpen ?: {})
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            presentation.displayName,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        for (line in presentation.stateLines.take(MAX_STATE_LINES)) {
+                            Text(line, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                    if (headerToggle != null) {
+                        Spacer(Modifier.width(8.dp))
+                        ToggleSwitch(
+                            toggle = headerToggle,
+                            pending = pendingCommand,
+                            enabled = enabled,
+                            onCommand = onCommand,
+                            modifier = Modifier.semantics { contentDescription = presentation.displayName },
+                        )
                     }
                 }
-            }
-            if (presentation.controlRows.isNotEmpty()) {
-                CompositionLocalProvider(LocalTileColors provides tileColors) {
-                    ControlRows(presentation.controlRows, enabled, onCommand)
+                if (controlRows.isNotEmpty()) {
+                    ControlRows(controlRows, enabled, onCommand, pending = pendingCommand)
                 }
             }
         }

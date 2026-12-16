@@ -516,6 +516,12 @@ This is how FHEMWEB builds the controls of a device line
   `cmdIcon` applies. The app maps the icon to Material Symbols (otherwise the
   FHEM SVG) and keeps the command text as the description for TalkBack.
 
+The app deviates in one point of the appearance: `on` and `off` in the same
+row, together with `toggle` if listed, appear as one switch instead of
+buttons ([UI/UX 5.6](05-ui-ux.md#56-mapping-fhem-widgets)). The switch sends
+the same `set <device> on` or `off` as the buttons would; it never sends
+`toggle`.
+
 ### 2.8.4 `eventMap`
 
 `eventMap` translates values (e.g. `on` → `An` for a German label). `STATE`
