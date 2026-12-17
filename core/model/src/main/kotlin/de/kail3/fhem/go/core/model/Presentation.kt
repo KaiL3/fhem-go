@@ -55,7 +55,10 @@ data class DevicePresentation(
      * a shutter (app-style controls, docs/05-ui-ux.md, 5.6); empty otherwise.
      */
     val titleControls: List<Control>,
-    /** Controls from `webCmd`, split into rows by `webCmdLabel`, without [titleControls]. */
+    /**
+     * Controls from `webCmd`, split into rows by `webCmdLabel`, without
+     * [titleControls]; controls in the title line show no caption.
+     */
     val controlRows: List<List<Control>>,
     /** Whether the state means "on/active", for the tile colour. */
     val isActive: Boolean,
@@ -79,10 +82,18 @@ sealed interface IconAction {
 
 sealed interface Control {
     /**
-     * A button that sends [command]; [isCurrent] marks the command matching
-     * the current state. With an [icon] (FHEM's `cmdIcon` or `iconSwitch`) or
-     * a [symbol] it is drawn as an icon key and [label] becomes its
-     * description; the icon wins, the symbol marks a shutter key.
+     * The text placed before the control, as FHEMWEB places the `webCmdLabel`
+     * of its entry (docs/02-fhem-interface.md, 2.8.3), without HTML; null
+     * if there is none.
+     */
+    val caption: String?
+
+    /**
+     * A button that sends [command]; [label] is the text on it, the entry of
+     * `webCmd`. [isCurrent] marks the command matching the current state.
+     * With an [icon] (FHEM's `cmdIcon` or `iconSwitch`) or a [symbol] it is
+     * drawn as an icon key and [label] becomes its description; the icon
+     * wins, the symbol marks a shutter key.
      */
     data class Button(
         val label: String,
@@ -90,6 +101,7 @@ sealed interface Control {
         val isCurrent: Boolean,
         val symbol: CommandSymbol? = null,
         val icon: StateIcon? = null,
+        override val caption: String? = null,
     ) : Control
 
     /**
@@ -99,7 +111,7 @@ sealed interface Control {
      * the state.
      */
     data class Widget(
-        val label: String?,
+        override val caption: String?,
         val device: String,
         val setName: String,
         val spec: WidgetSpec,
@@ -114,10 +126,15 @@ sealed interface Control {
      * listed. [isOn] is the current state; the switch sends [on] or [off],
      * never `toggle`, so the state it shows is the state it sets.
      */
-    data class Toggle(val on: DeviceCommand, val off: DeviceCommand, val isOn: Boolean) : Control
+    data class Toggle(
+        val on: DeviceCommand,
+        val off: DeviceCommand,
+        val isOn: Boolean,
+        override val caption: String? = null,
+    ) : Control
 
-    /** An entry consisting of a single space: an empty cell. */
-    data object Gap : Control
+    /** An entry consisting of a single space: an empty cell, after its [caption] if any. */
+    data class Gap(override val caption: String? = null) : Control
 }
 
 /** Icons of the shutter keys (▲ ■ ▼) in app-style controls. */

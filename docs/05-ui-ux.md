@@ -357,6 +357,8 @@ Further rules:
 - **Buttons from `webCmd`** appear as a button group in the order given in
   FHEM. The command matching the current state is highlighted. Entries with a
   widget specification become the matching control (slider, selection).
+  As in FHEMWEB, a `webCmdLabel` entry stands before its control, and the
+  button keeps the command as its text; label and control wrap together.
   `webCmdLabel` with line breaks results in several labelled rows.
 - **Look set in FHEM** applies whatever the setting below says:
   - `cmdIcon`: the command becomes a round key with the FHEM icon of the
@@ -376,7 +378,8 @@ Further rules:
   keys of `shutter_v`/`shutter_h` and, on a shutter tile
   ([5.4](#54-tile-types)), the commands `up`/`open`, `stop` and
   `down`/`close`/`closed` (also under their `eventMap` names) that have a
-  `cmdIcon` or get a symbol from the setting below.
+  `cmdIcon` or get a symbol from the setting below. Controls in the title
+  line show no `webCmdLabel`.
 - **App-style controls** (setting, off by default after a new
   installation: the buttons as in FHEMWEB). FHEM decides which commands
   appear, in which order and what is sent; the setting only changes
@@ -394,8 +397,9 @@ Further rules:
   - **Shutter keys:** the up, stop and down commands of a shutter tile
     without a `cmdIcon` become round keys with the symbols ▲ ■ ▼. Other
     commands such as `half` stay buttons.
-  - `webCmdLabel` of these entries is not shown. Other entries, such as
-    `on-for-timer 600` or a `pct` slider, stay as they are.
+  - A switch takes the `webCmdLabel` of `on` or `off`, which it shows only
+    when it stays in a row. Other entries, such as `on-for-timer 600` or a
+    `pct` slider, stay as they are.
 - **Readable timer commands:** commands of the FHEM SetExtensions get
   understandable labels: `on-for-timer 300` → "⏱ 5 min", `on-till 22:00` →
   "until 22:00". The original command is sent unchanged.

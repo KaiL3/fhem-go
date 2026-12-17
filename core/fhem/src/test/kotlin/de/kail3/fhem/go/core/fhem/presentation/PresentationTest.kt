@@ -216,6 +216,47 @@ class PresentationTest {
         val pump = resolve("GF.Heating.HotWater.Pump").controlRows.single().map { it as Control.Button }
 
         assertEquals(DeviceCommand("GF.Heating.HotWater.Pump", "on-for-timer", listOf("600")), pump.first().command)
+        // webCmdLabel separated by commas is one label for two entries: FHEMWEB ignores it, so does the app.
+        assertEquals(listOf("on-for-timer 600", "on-for-timer 1200"), pump.map { it.label })
+        assertEquals(listOf(null, null), pump.map { it.caption })
+    }
+
+    @Test
+    fun `places webCmdLabel before its control as plain text like FHEMWEB`() {
+        val device = synthetic(
+            "on:noArg off:noArg pct:slider,0,1,100",
+            attributes = mapOf(
+                "webCmd" to "on-for-timer 600:on-for-timer 1200:pct",
+                "webCmdLabel" to "10 <b>minutes</b>:20&nbsp;minutes:Level",
+            ),
+        )
+
+        val controls = DevicePresentationResolver.resolve(device).controlRows.single()
+
+        val buttons = controls.take(2).map { it as Control.Button }
+        // The button keeps the command as its text; the label is the caption before it.
+        assertEquals(listOf("on-for-timer 600", "on-for-timer 1200"), buttons.map { it.label })
+        assertEquals(listOf("10 minutes", "20 minutes"), buttons.map { it.caption })
+        assertEquals(DeviceCommand("Test", "on-for-timer", listOf("1200")), buttons[1].command)
+        assertEquals("Level", (controls[2] as Control.Widget).caption)
+    }
+
+    @Test
+    fun `starts a new row after a webCmdLabel with a line break`() {
+        val device = synthetic(
+            "on:noArg off:noArg pct:slider,0,1,100",
+            attributes = mapOf("webCmd" to "on:off:pct", "webCmdLabel" to "Light: \n:Level"),
+        )
+
+        val rows = DevicePresentationResolver.resolve(device).controlRows
+
+        assertEquals(2, rows.size)
+        assertEquals(listOf("Light", null), rows[0].map { it.caption })
+        assertEquals("Level", (rows[1].single() as Control.Widget).caption)
+        // As a switch, on and off move into the title line; no caption stays behind on its own.
+        val switch = appStyle(device)
+        assertEquals("Light", (switch.titleControls.single() as Control.Toggle).caption)
+        assertEquals(listOf(listOf("Level")), switch.controlRows.map { row -> row.map { it.caption } })
     }
 
     @Test

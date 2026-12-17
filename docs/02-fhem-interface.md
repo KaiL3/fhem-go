@@ -510,10 +510,13 @@ This is how FHEMWEB builds the controls of a device line
   `on` **and** `off`, `on:off` applies (translated via `eventMap`); if it has
   `desired-temp` or `desiredTemperature` and neither `stateFormat` nor
   `devStateIcon`, that command applies.
-- **`webCmdLabel`:** `:`-separated labels placed **before** each entry. If
-  their number does not match `webCmd` **exactly**, FHEMWEB ignores them. A
-  line break at the end of a label starts a new row – this is how multi-row
-  control blocks are made. The app takes over labels and rows.
+- **`webCmdLabel`:** `:`-separated labels placed **before** each entry; a
+  button keeps the command as its text. If their number does not match
+  `webCmd` **exactly**, FHEMWEB ignores them. A label with a line break ends
+  its row – this is how multi-row control blocks are made. FHEMWEB writes a
+  label as HTML; the app shows it as text before its control (tags removed,
+  `&nbsp;` as a space) and builds the same rows. Controls that move into the
+  title line show no label.
 - **`cmdIcon`:** pairs `command:icon`, separated by spaces; the icon replaces
   the button text. Because FHEMWEB splits at `:` **and** at spaces, this only
   works for one-word commands. If the attribute is missing, the internal

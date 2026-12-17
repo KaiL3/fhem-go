@@ -197,7 +197,11 @@ object DevicePresentationResolver {
         return IconAction.Send(DeviceCommand(device.name, words.first(), words.drop(1)))
     }
 
-    /** Controls from the command list (`webCmd` or its default), with `webCmdLabel` rows. */
+    /**
+     * Controls from the command list (`webCmd` or its default). As in
+     * FHEMWEB, each `webCmdLabel` entry is the caption before its control,
+     * and a label with a line break ends the row.
+     */
     private fun controls(device: Device, commandList: String?, sets: List<SetCommand>, state: String): List<List<Control>> {
         if (commandList.isNullOrEmpty()) return emptyList()
         val entries = commandList.perlSplit(':')
@@ -212,8 +216,8 @@ object DevicePresentationResolver {
         var row = mutableListOf<Control>()
         entries.forEachIndexed { index, entry ->
             val label = labels?.get(index)
-            row += control(device, entry, label?.trim(), sets, state, icons)
-            if (label != null && label.endsWith('\n')) {
+            row += control(device, entry, label?.let(::caption), sets, state, icons)
+            if (label != null && '\n' in label) {
                 rows += row
                 row = mutableListOf()
             }
@@ -239,6 +243,7 @@ object DevicePresentationResolver {
                     on = control.command(spec.on),
                     off = control.command(spec.off),
                     isOn = control.value.orEmpty().split(',').any { it.trim() == spec.on },
+                    caption = control.caption,
                 ),
             )
             is WidgetSpec.IconSwitch -> listOfNotNull(iconSwitch(control, spec))
@@ -268,6 +273,7 @@ object DevicePresentationResolver {
             command = widget.command(next.value),
             isCurrent = false,
             icon = icon,
+            caption = widget.caption,
         )
     }
 
@@ -282,7 +288,7 @@ object DevicePresentationResolver {
             return Control.Button(command, DeviceCommand(device.name, words.first(), words.drop(1)), false, symbol)
         }
         val position = Control.Widget(
-            label = widget.label,
+            caption = widget.caption,
             device = device.name,
             setName = spec.setCommand,
             spec = WidgetSpec.Slider(0.0, 1.0, 100.0, isFloat = false),
@@ -301,10 +307,10 @@ object DevicePresentationResolver {
 
     /**
      * Turns the `on` and `off` buttons of a row, and a `toggle` button, into
-     * one [Control.Toggle] at the place of the first of them
-     * (docs/05-ui-ux.md, 5.6). A row without both stays as it is; entries
-     * with arguments such as `on-for-timer 600` stay buttons, and so do
-     * entries with a `cmdIcon`: FHEM's own look wins.
+     * one [Control.Toggle] at the place of the first of them, with the
+     * caption of `on` or `off` (docs/05-ui-ux.md, 5.6). A row without both
+     * stays as it is; entries with arguments such as `on-for-timer 600` stay
+     * buttons, and so do entries with a `cmdIcon`: FHEM's own look wins.
      */
     private fun withToggle(row: List<Control>, texts: OnOffTexts, isOn: Boolean): List<Control> {
         fun Control.isCommand(vararg names: String): Boolean = this is Control.Button && icon == null &&
@@ -313,12 +319,13 @@ object DevicePresentationResolver {
         val on = row.indexOfFirst { it.isCommand(texts.on, "on") }
         val off = row.indexOfFirst { it.isCommand(texts.off, "off") }
         if (on < 0 || off < 0) return row
+        val first = minOf(on, off)
         val toggle = Control.Toggle(
             on = (row[on] as Control.Button).command,
             off = (row[off] as Control.Button).command,
             isOn = isOn,
+            caption = row[first].caption ?: row[maxOf(on, off)].caption,
         )
-        val first = minOf(on, off)
         return row.mapIndexedNotNull { index, control ->
             when {
                 index == first -> toggle
@@ -355,13 +362,13 @@ object DevicePresentationResolver {
     private fun control(
         device: Device,
         entry: String,
-        label: String?,
+        caption: String?,
         sets: List<SetCommand>,
         state: String,
         icons: Map<String, StateIcon>,
     ): Control {
         val words = entry.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-        if (words.isEmpty()) return Control.Gap
+        if (words.isEmpty()) return Control.Gap(caption)
         val name = words.first()
         val set = if (name == "state") {
             // "state" stands for the value itself: a widget given to it by widgetOverride,
@@ -376,13 +383,14 @@ object DevicePresentationResolver {
             val value = device.readings[set.name]?.takeIf { set.name.isNotEmpty() }?.value ?: state
             // Like FHEMWEB, the widget of "state" sends only the value: `set <device> <value>`.
             val setName = if (set.name == "state") "" else set.name
-            return Control.Widget(label?.ifEmpty { null }, device.name, setName, set.widget, value)
+            return Control.Widget(caption, device.name, setName, set.widget, value)
         }
         return Control.Button(
-            label = label?.ifEmpty { null } ?: entry.trim(),
+            label = entry.trim(),
             command = DeviceCommand(device.name, name, words.drop(1)),
             isCurrent = entry.trim().equals(state, ignoreCase = true),
             icon = icons[entry.trim()],
+            caption = caption,
         )
     }
 
@@ -453,6 +461,10 @@ object DevicePresentationResolver {
     /** Perl's `split`: trailing empty fields are dropped. */
     private fun String.perlSplit(separator: Char): List<String> = split(separator).dropLastWhile { it.isEmpty() }
 
+    /** A `webCmdLabel` entry as text: FHEMWEB writes it as HTML, so tags go and white space collapses. */
+    private fun caption(label: String): String? = stripHtml(label).replace(WHITE_SPACE, " ").trim().ifEmpty { null }
+
+    private val WHITE_SPACE = Regex("\\s+")
     private val TAG = Regex("<[^>]*>")
     private val BREAK = Regex("<br\\s*/?>", RegexOption.IGNORE_CASE)
 

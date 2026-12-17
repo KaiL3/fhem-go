@@ -75,7 +75,8 @@ import kotlin.math.roundToInt
 
 /**
  * Controls of a device row: buttons and switches flow side by side, widgets
- * take a line of their own.
+ * take a line of their own. A caption (`webCmdLabel`) stands before its
+ * control, as in FHEMWEB.
  *
  * @param pending the command sent to the device that it has not confirmed yet.
  */
@@ -91,17 +92,17 @@ fun ControlRows(
         for (row in rows) {
             val widgets = row.filterIsInstance<Control.Widget>()
             val others = row.filter { it !is Control.Widget }
-            if (others.any { it is Control.Button || it is Control.Toggle }) {
+            if (others.any { it !is Control.Gap || it.caption != null }) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
-                    for (control in others) InlineControl(control, pending, enabled, onCommand)
+                    for (control in others) CaptionedControl(control, pending, enabled, onCommand)
                 }
             }
             for (widget in widgets) {
                 WidgetControl(
-                    label = widget.label ?: widget.setName.takeIf { it.isNotEmpty() && it != "state" },
+                    label = widget.caption ?: widget.setName.takeIf { it.isNotEmpty() && it != "state" },
                     spec = widget.spec,
                     value = widget.value,
                     enabled = enabled,
@@ -112,7 +113,30 @@ fun ControlRows(
     }
 }
 
-/** A control that fits into a line: button, icon key, switch or gap; widgets are left out. */
+/** A control with its caption before it; the two stay together when the row wraps. */
+@Composable
+private fun CaptionedControl(
+    control: Control,
+    pending: DeviceCommand?,
+    enabled: Boolean,
+    onCommand: (DeviceCommand) -> Unit,
+) {
+    val caption = control.caption
+    if (caption == null) {
+        InlineControl(control, pending, enabled, onCommand)
+        return
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        // The control is measured first, so a long caption wraps instead of pushing it out.
+        Text(caption, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f, fill = false))
+        InlineControl(control, pending, enabled, onCommand)
+    }
+}
+
+/**
+ * A control that fits into a line, without its caption: button, icon key,
+ * switch or gap; widgets are left out.
+ */
 @Composable
 internal fun InlineControl(
     control: Control,
@@ -124,7 +148,7 @@ internal fun InlineControl(
     when (control) {
         is Control.Button -> CommandButton(control, enabled, onCommand, modifier)
         is Control.Toggle -> ToggleSwitch(control, pending, enabled, onCommand, modifier)
-        Control.Gap -> Spacer(modifier.width(48.dp))
+        is Control.Gap -> Spacer(modifier.width(48.dp))
         is Control.Widget -> Unit
     }
 }
