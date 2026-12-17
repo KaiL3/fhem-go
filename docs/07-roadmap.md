@@ -27,7 +27,7 @@ data.
 | Instance management + wizard | INS-01…05. **Done** as a single editor screen with connection test instead of a multi-step wizard; cache per instance in `cache.db` | M |
 | Secure credentials, TLS with pinning | SEC-01…04. **Done**, including certificate authorities the user installed: trusted per instance (switch in the editor, offered in the certificate dialog) | M |
 | Session, endpoint, CSRF, event stream, synchronisation (connection layer from phase 0 already done) | EVT-01…04. **Done** | L |
-| Rooms, groups, devices, tile types, FHEMWEB presentation (`webCmd`, `devStateIcon` …) | DEV-01…04, DEV-12. **Done** for rooms, groups, devices and the FHEMWEB presentation, including `cmdIcon`, `uzsuToggle`, `iconSwitch`, the shutter widgets and the setting *App-style controls* ([UI 5.6](05-ui-ux.md#56-mapping-fhem-widgets)). The tile type is detected, but in 0.1.0 it only chooses the fallback icon and marks the shutter keys; the controls per tile type follow in phase 2 | L |
+| Rooms, groups, devices, tile types, FHEMWEB presentation (`webCmd`, `devStateIcon` …) | DEV-01…04, DEV-12. **Done** for rooms, groups, devices and the FHEMWEB presentation, including room icons (`roomIcons`, `ico<room>`), `cmdIcon`, `uzsuToggle`, `iconSwitch`, the shutter widgets and the setting *App-style controls* ([UI 5.6](05-ui-ux.md#56-mapping-fhem-widgets)). The tile type is detected, but in 0.1.0 it only chooses the fallback icon and marks the shutter keys; the controls per tile type follow in phase 2 | L |
 | Controls including sliders, optimistic display | DEV-05, DEV-07. **Done**; sliders send when released, the choice of continuous sending per device comes with the overrides (DEV-09). Known: a switch can flip back for a moment if another reading of the device changes before the confirmation. The finer slider behaviour follows in phase 2 | L |
 | Device detail | DEV-06. **Done** | M |
 | Charts: gplot parser, data retrieval, renderer, time ranges, crosshair/zoom | CHT-01…04. **Done**; the time range calculation is checked against 900 values computed by FHEM's own `SVG_calcOffsets` | L |
@@ -49,7 +49,7 @@ under [next steps](#next-steps). It has not been published yet.
 | Controls by tile type where FHEM sets none ([UI 5.4](05-ui-ux.md#54-tile-types)): tap to switch, drag across the row to dim, fill level, vertical slider for shutters, thermostat with − / + and a circular slider in the detail | DEV-04 | M |
 | Slider details ([UI 5.5](05-ui-ux.md#55-sliders)): value bubble, pulsing pending state with a mark for the last confirmed value, haptics, − / + in the detail, value lists such as `desired-temp` as a slider plus chips, gradient tracks for colour sliders | DEV-05 | M |
 | Room summary: temperature, active lights and open windows on the room cards and as chips in the room view ([UI 5.3.4](05-ui-ux.md#534-rooms-and-room-view)) | DEV-01 | S |
-| More FHEMWEB presentation: `showtime`, `devStateStyle`, `roomIcons`, `devStateIcon` in Perl form, the widgets `iconRadio`, `iconButtons` and `iconLabel` | DEV-13, DEV-04 | M |
+| More FHEMWEB presentation: `showtime`, `devStateStyle`, `devStateIcon` in Perl form, the widgets `iconRadio`, `iconButtons` and `iconLabel` | DEV-13, DEV-04 | M |
 | Colour picker, time, multiple choice | DEV-10 | M |
 | Charts: device detail, live updates, SVG fallback | CHT-05…07 | M |
 | App lock | SEC-05 | S |

@@ -1,10 +1,12 @@
 package de.kail3.fhem.go.core.fhem.presentation
 
+import de.kail3.fhem.go.core.fhem.isIconName
 import de.kail3.fhem.go.core.model.Device
 import de.kail3.fhem.go.core.model.DeviceOutline
 import de.kail3.fhem.go.core.model.GroupOutline
 import de.kail3.fhem.go.core.model.HomeStructure
 import de.kail3.fhem.go.core.model.RoomOutline
+import de.kail3.fhem.go.core.model.StateIcon
 import de.kail3.fhem.go.core.model.displayName
 
 /**
@@ -22,7 +24,7 @@ object StructureBuilder {
 
     /**
      * @param web the FHEMWEB instance the app talks to; its `hiddenroom`,
-     *   `hiddengroup` and `sortRooms` apply.
+     *   `hiddengroup`, `sortRooms` and `roomIcons` apply.
      * @param showHidden show the devices of the room `hidden`, in all their
      *   rooms and in `hidden` itself. Otherwise such a device is left out
      *   everywhere, even if it is in other rooms as well.
@@ -44,6 +46,7 @@ object StructureBuilder {
         }
 
         val roomOrder = roomComparator(web?.attributes?.get("sortRooms"))
+        val roomIcons = roomIconRules(web?.attributes?.get("roomIcons"))
         val rooms = byRoom.keys.sortedWith(roomOrder).map { room ->
             val members = byRoom.getValue(room)
             val charts = members.filter { it.type == "SVG" }.sortedWith(deviceOrder(room)).map { it.name }
@@ -64,6 +67,7 @@ object StructureBuilder {
                 groups = groups.map { (name, list) -> GroupOutline(name, list.sortedWith(deviceOrder(room)).map { it.name }) },
                 charts = charts,
                 system = system,
+                icon = roomIcon(room, roomIcons),
             )
         }
         return HomeStructure(rooms)
@@ -100,6 +104,35 @@ object StructureBuilder {
             .orEmpty()
         fun index(room: String): Int = patterns.indexOfFirst { it?.matches(room) == true }.let { if (it < 0) Int.MAX_VALUE else it }
         return compareBy<String> { index(it) }.thenBy { it }
+    }
+
+    /**
+     * `roomIcons`: space separated `regex:icon` pairs. As in FHEMWEB the
+     * pattern is matched as `^pattern$`, without grouping, and a pair without
+     * icon removes the icon; an invalid pattern is skipped.
+     */
+    private fun roomIconRules(roomIcons: String?): List<Pair<Regex, String?>> =
+        roomIcons?.trim()?.split(Regex("\\s+"))?.filter { it.isNotEmpty() }?.mapNotNull { rule ->
+            val parts = rule.split(':')
+            val pattern = try {
+                Regex("^${parts[0]}$")
+            } catch (e: IllegalArgumentException) {
+                return@mapNotNull null
+            }
+            pattern to parts.getOrNull(1)?.takeIf { it.isNotEmpty() }
+        }.orEmpty()
+
+    /**
+     * The icon FHEMWEB shows in front of [room] in its menu
+     * (`FW_roomOverview`): `ico<room>`, unless a rule of `roomIcons` matches;
+     * the last matching rule wins. `name@colour` carries a colour.
+     */
+    private fun roomIcon(room: String, rules: List<Pair<Regex, String?>>): StateIcon? {
+        val rule = rules.lastOrNull { (pattern) -> pattern.containsMatchIn(room) }
+        val icon = if (rule != null) rule.second else "ico$room"
+        val parts = icon?.split('@') ?: return null
+        val name = parts[0].takeIf(::isIconName) ?: return null
+        return StateIcon(name, parts.getOrNull(1)?.takeIf { it.isNotEmpty() })
     }
 
     private fun String?.splitList(): List<String> =

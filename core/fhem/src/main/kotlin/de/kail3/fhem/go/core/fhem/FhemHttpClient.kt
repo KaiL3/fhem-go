@@ -97,7 +97,7 @@ class FhemHttpClient(
      *   cannot be read (unknown format, larger than 256 KB).
      */
     suspend fun icon(name: String): FhemIconImage? = withContext(ioDispatcher) {
-        require(iconNamePattern.matches(name)) { "Invalid icon name: '$name'" }
+        require(isIconName(name)) { "Invalid icon name: '$name'" }
         val url = endpoint.baseUrl.newBuilder().addPathSegment("icons").addPathSegments(name).build()
         client.newCall(Request.Builder().url(url).get().build()).await().use { response ->
             response.requireAccess()
@@ -206,8 +206,6 @@ class FhemHttpClient(
         const val MEGABYTE = 1024 * 1024
         const val MAX_LOG_BYTES = 32 * MEGABYTE
 
-        /** FHEM icon names: letters, digits and `._-`, optionally in a sub folder. */
-        val iconNamePattern = Regex("^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)?$")
         val gplotNamePattern = Regex("^[A-Za-z0-9._-]+$")
         const val MAX_ERROR_TEXT = 200
         val COMMAND_READ_TIMEOUT = 30.seconds
@@ -216,3 +214,9 @@ class FhemHttpClient(
         val csrfInPage = Regex("""fwcsrf='([^']*)'""")
     }
 }
+
+/** FHEM icon names: letters, digits and `._-`, optionally in a sub folder. */
+private val iconNamePattern = Regex("^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)?$")
+
+/** Whether [name] can be requested with [FhemHttpClient.icon]. */
+internal fun isIconName(name: String): Boolean = iconNamePattern.matches(name)

@@ -135,6 +135,9 @@ warning colour, chart tile.*
 
 - Room overview as cards with a summary (temperature, number of active
   lights, open windows), as far as it can be derived from readings.
+- Each card shows the room icon FHEMWEB shows in its menu (`roomIcons`,
+  `ico<room>`, [2.8.6](02-fhem-interface.md#286-display-name-sorting-and-room-icons)),
+  otherwise the app's room symbol.
 - Room view: at the top the room summary as chips; FHEM `group`s as sections,
   devices as rows (dense) or tiles (switchable). The room's charts at the end.
 

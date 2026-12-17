@@ -22,6 +22,12 @@ data class RoomOutline(
     val charts: List<String>,
     /** Technical devices without a control value (FHEMWEB, notify, FileLog …). */
     val system: List<String>,
+    /**
+     * The room's icon as FHEMWEB picks it: `roomIcons` of the FHEMWEB
+     * instance, otherwise `ico<room>`. The instance may not have it; null if
+     * the name cannot be an icon name.
+     */
+    val icon: StateIcon? = null,
 ) {
     val deviceCount: Int get() = groups.sumOf { it.devices.size }
 
@@ -66,7 +72,8 @@ data class DevicePresentation(
 
 /**
  * A FHEM icon name with its colour (a name such as `red` or hex without `#`):
- * the state icon from `devStateIcon` or `icon`, or the icon of a command key.
+ * the state icon from `devStateIcon` or `icon`, the icon of a command key or
+ * of a room.
  */
 data class StateIcon(val name: String, val color: String?)
 

@@ -120,6 +120,32 @@ class PresentationTest {
     }
 
     @Test
+    fun `picks room icons like FHEMWEB, from roomIcons or ico and the room name`() {
+        val rules = "GF\\..*:house@orange GF.Basement:scene_cellar Out:wrong Weather: [bad:wrong Heating:sani_heating"
+        val configured = web.copy(attributes = web.attributes + ("roomIcons" to rules))
+
+        val structure = StructureBuilder.build(devices.values.map { it.outline() }, configured.outline())
+
+        fun icon(room: String) = structure.room(room)!!.icon
+        assertEquals(StateIcon("house", "orange"), icon("GF.LivingRoom"))
+        // The last matching rule wins.
+        assertEquals(StateIcon("scene_cellar", null), icon("GF.Basement"))
+        assertEquals(StateIcon("sani_heating", null), icon("Heating"))
+        // Patterns are anchored, an invalid one is skipped.
+        assertEquals(StateIcon("icoOutdoor", null), icon("Outdoor"))
+        assertEquals(StateIcon("icoUF.LivingRoom", null), icon("UF.LivingRoom"))
+        // A rule without icon removes it.
+        assertNull(icon("Weather"))
+    }
+
+    @Test
+    fun `a room name that cannot be an icon name has no icon`() {
+        val outlines = listOf(synthetic("").copy(name = "lamp", rooms = listOf("Küche"))).map { it.outline() }
+
+        assertNull(StructureBuilder.build(outlines, null).room("Küche")!!.icon)
+    }
+
+    @Test
     fun `sorts devices by sortby, room alias, alias and name`() {
         val outlines = listOf(
             synthetic("").copy(name = "b", alias = "Zeta", rooms = listOf("R")),

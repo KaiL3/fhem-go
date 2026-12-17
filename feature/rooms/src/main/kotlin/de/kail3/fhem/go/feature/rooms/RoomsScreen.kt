@@ -7,12 +7,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Card
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,11 +27,15 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.kail3.fhem.go.core.designsystem.component.LoadingState
 import de.kail3.fhem.go.core.designsystem.component.PlaceholderScreen
+import de.kail3.fhem.go.core.designsystem.icon.DeviceIcon
 import de.kail3.fhem.go.core.designsystem.icon.FhemSymbols
 import de.kail3.fhem.go.core.model.ConnectionState
 import de.kail3.fhem.go.core.model.RoomOutline
 
-/** Room overview (DEV-01): the rooms of the active instance in FHEMWEB's order. */
+/**
+ * Room overview (DEV-01): the rooms of the active instance in FHEMWEB's
+ * order, with FHEMWEB's room icons (DEV-13).
+ */
 @Composable
 fun RoomsScreen(
     onOpenRoom: (String) -> Unit,
@@ -64,7 +68,15 @@ fun RoomsScreen(
 private fun RoomCard(room: RoomOutline, onClick: () -> Unit) {
     Card(onClick = onClick, shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(FhemSymbols.Room, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            DeviceIcon(
+                name = room.icon?.name,
+                colorName = room.icon?.color,
+                fallback = FhemSymbols.Room,
+                contentDescription = null,
+                modifier = Modifier.size(28.dp),
+                tint = MaterialTheme.colorScheme.primary,
+                background = MaterialTheme.colorScheme.surfaceContainerHighest,
+            )
             Spacer(Modifier.width(12.dp))
             Column {
                 Text(

@@ -599,8 +599,14 @@ spacing).
   (there without a room, so `alias` › device name).
 - **Sorting:** `sortby` (the Perl form `{…}` is not evaluated; the display
   name applies instead), otherwise the display name.
-- **Room icons:** `roomIcons` of the FHEMWEB instance (`room-regex:icon`),
-  otherwise an icon named `ico<roomname>`, if it exists.
+- **Room icons:** as in FHEMWEB's room menu (`FW_roomOverview`): the icon
+  `ico<roomname>`, unless a rule of `roomIcons` of the FHEMWEB instance
+  matches. `roomIcons` holds space-separated `regex:icon` pairs; the regex is
+  matched as `^regex$`, the last matching rule wins, `icon@colour` colours
+  the icon and a rule without icon removes it. If the instance has no such
+  icon (FHEMWEB then answers with an empty page, see [2.10](#210-icons)) or
+  the name cannot be an icon name (e.g. with umlauts), the app shows its own
+  room symbol. The app shows the icon on the room cards.
 - Modules with their own summary presentation (`FW_summaryFn`, e.g.
   `readingsGroup`, `DOIF` with `uiTable`/`uiState`, `weekprofile`) produce
   HTML that the app does not rebuild in version 1: it shows `STATE` and offers
@@ -640,6 +646,7 @@ attr   allowed_WEBapp reportAuthAttempts 1
 | `GET /<webname>/icons/<iconname>` | Icon file (usually SVG) from `iconPath` (`fhemSVG`, `openautomation`, `default` …) |
 | `GET /<webname>/icons/<iconname>@<colour>` | SVG in the given colour |
 | `GET /<webname>/icons/<devicename>` | Current state icon of the device according to `devStateIcon` (not cacheable, `FW_dev2image`) |
+| `GET /<webname>/icons/<unknown>` | Neither icon nor device of that name: `200` with an empty body |
 
 The app prefers **Material Symbols** via a mapping table for common FHEM icon
 names (e.g. `light_*` → light bulb, `fts_shutter_*` → shutter) and otherwise
