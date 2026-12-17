@@ -1,6 +1,7 @@
 package de.kail3.fhem.go.core.testing
 
 import java.security.KeyStore
+import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import javax.net.ssl.KeyManagerFactory
 import javax.net.ssl.SSLContext
@@ -29,12 +30,39 @@ object Fixtures {
 
     const val SELF_SIGNED_PASSWORD = "fhem-test"
 
+    /**
+     * Certificate of a certificate authority as a user installs it in Android's
+     * settings for an own home PKI (`CN=FHEM Go Test CA`). Its key is not kept.
+     */
+    const val USER_CA_CERTIFICATE = "fixtures/user-ca.pem"
+
+    /**
+     * PKCS#12 key stores with a server certificate issued by [USER_CA_CERTIFICATE]
+     * and the chain up to it: one for `localhost` and `127.0.0.1`, one for
+     * `fhem.example` only. The password is [SELF_SIGNED_PASSWORD].
+     */
+    const val USER_CA_LOCALHOST_KEYSTORE = "fixtures/user-ca-localhost.p12"
+    const val USER_CA_OTHER_HOST_KEYSTORE = "fixtures/user-ca-other-host.p12"
+
     /** The key store of [SELF_SIGNED_KEYSTORE]. */
-    fun selfSignedKeyStore(): KeyStore {
-        val stream = requireNotNull(Fixtures::class.java.classLoader.getResourceAsStream(SELF_SIGNED_KEYSTORE)) {
-            "Fixture not found on the classpath: $SELF_SIGNED_KEYSTORE"
-        }
-        return KeyStore.getInstance("PKCS12").apply { stream.use { load(it, SELF_SIGNED_PASSWORD.toCharArray()) } }
+    fun selfSignedKeyStore(): KeyStore = keyStore(SELF_SIGNED_KEYSTORE)
+
+    /** The certificate of [USER_CA_CERTIFICATE]. */
+    fun userCaCertificate(): X509Certificate =
+        resource(USER_CA_CERTIFICATE).use { CertificateFactory.getInstance("X.509").generateCertificate(it) as X509Certificate }
+
+    /** A server-side TLS context that presents the key and chain of the PKCS#12 key store at [path]. */
+    fun serverContext(path: String): SSLContext {
+        val keys = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm())
+        keys.init(keyStore(path), SELF_SIGNED_PASSWORD.toCharArray())
+        return SSLContext.getInstance("TLS").apply { init(keys.keyManagers, null, null) }
+    }
+
+    private fun keyStore(path: String): KeyStore =
+        KeyStore.getInstance("PKCS12").apply { resource(path).use { load(it, SELF_SIGNED_PASSWORD.toCharArray()) } }
+
+    private fun resource(path: String) = requireNotNull(Fixtures::class.java.classLoader.getResourceAsStream(path)) {
+        "Fixture not found on the classpath: $path"
     }
 
     /** The certificate of [SELF_SIGNED_KEYSTORE]. */
@@ -44,17 +72,8 @@ object Fixtures {
     }
 
     /** A server-side TLS context that presents the certificate of [SELF_SIGNED_KEYSTORE]. */
-    fun selfSignedServerContext(): SSLContext {
-        val keys = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm())
-        keys.init(selfSignedKeyStore(), SELF_SIGNED_PASSWORD.toCharArray())
-        return SSLContext.getInstance("TLS").apply { init(keys.keyManagers, null, null) }
-    }
+    fun selfSignedServerContext(): SSLContext = serverContext(SELF_SIGNED_KEYSTORE)
 
     /** Reads a fixture from the classpath as UTF-8 text. */
-    fun read(path: String): String {
-        val stream = requireNotNull(Fixtures::class.java.classLoader.getResourceAsStream(path)) {
-            "Fixture not found on the classpath: $path"
-        }
-        return stream.use { it.readBytes().toString(Charsets.UTF_8) }
-    }
+    fun read(path: String): String = resource(path).use { it.readBytes().toString(Charsets.UTF_8) }
 }

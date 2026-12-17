@@ -8,7 +8,7 @@ Funktionen
 • Live-Aktualisierung über WebSocket oder Long Polling, automatischer Neuaufbau und Abgleich der Verbindung
 • Gerätedetails mit allen Readings, set- und get-Befehlen, Attributen und Internals
 • Native Diagramme für deine SVG-Plots: Zeiträume wie in FHEMWEB, Zoom, Fadenkreuz, Legende, zwei y-Achsen
-• HTTPS auch mit FHEMs selbst signierten Zertifikaten (Fingerabdruck prüfen und anheften), Anmeldung über das allowed-Modul
+• HTTPS auch mit FHEMs selbst signierten Zertifikaten (Fingerabdruck prüfen und anheften) und eigener Zertifizierungsstelle, Anmeldung über das allowed-Modul
 • Passwörter verschlüsselt mit dem Android Keystore und nie Teil einer Sicherung
 • Ein Demo-Haus zum Ausprobieren ohne FHEM
 

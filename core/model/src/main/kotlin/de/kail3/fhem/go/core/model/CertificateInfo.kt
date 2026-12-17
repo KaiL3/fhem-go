@@ -19,12 +19,21 @@ data class CertificateInfo(
     val issuer: String,
     val notBefore: Instant,
     val notAfter: Instant,
+    /**
+     * Distinguished name of a certificate authority the user installed on the
+     * device that vouches for this certificate and its host name; null if there
+     * is none. Trusting it is the alternative to pinning the certificate.
+     */
+    val userAuthority: String? = null,
 ) {
     /** The common name of [subject], or the whole name if it has none. */
     val subjectName: String get() = commonName(subject)
 
     /** The common name of [issuer], or the whole name if it has none. */
     val issuerName: String get() = commonName(issuer)
+
+    /** The common name of [userAuthority], or the whole name if it has none. */
+    val userAuthorityName: String? get() = userAuthority?.let(::commonName)
 
     /** Whether the certificate vouches for itself, as the one FHEM creates does. */
     val isSelfSigned: Boolean get() = subject == issuer

@@ -28,4 +28,9 @@ data class Endpoint(
     val priority: Int,
     /** SHA-256 hashes of trusted SubjectPublicKeyInfo values (certificate pinning). */
     val certificatePins: List<String> = emptyList(),
+    /**
+     * Whether certificate authorities the user installed on the device are
+     * trusted for this address, e.g. an own home PKI (docs/04-security.md, 4.3).
+     */
+    val trustUserAuthorities: Boolean = false,
 )

@@ -10,6 +10,8 @@ then anonymised. They are loaded with
 | `events-sample.txt` | 111 lines of the event stream, two minutes, 8 devices | `GET /fhem?XHR=1&inform=type=status;filter=.*;fmt=JSON` (long polling) |
 | `events-initial-states.txt` | The state line of 10 devices, sent right after opening | as above with `filter=<devices>;since=1` |
 | `self-signed.p12` | Self-signed EC certificate for `CN=fhem.example` with its key, password `fhem-test`; test material only, not recorded | `keytool -genkeypair -keyalg EC -storetype PKCS12 -validity 36500` |
+| `user-ca.pem` | EC certificate of a test certificate authority `CN=FHEM Go Test CA` (basic constraints CA), as a user installs it for an own home PKI; its key was discarded | `keytool -genkeypair -ext bc:c`, then `-exportcert -rfc` |
+| `user-ca-localhost.p12`, `user-ca-other-host.p12` | EC server keys with certificates issued by that CA and the chain up to it, for `localhost` and `127.0.0.1` or for `fhem.example` only; password `fhem-test` | `keytool -genkeypair`, `-certreq`, `-gencert -ext SAN=…` with the CA, `-importcert` of the reply |
 
 ## Anonymisation
 

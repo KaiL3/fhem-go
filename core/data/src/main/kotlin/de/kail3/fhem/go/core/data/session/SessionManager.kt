@@ -151,18 +151,20 @@ class SessionManager internal constructor(
 
     /**
      * Trusts [certificate] for the endpoints of the active instance at its
-     * address (SEC-03). The pin replaces earlier ones: a changed certificate
-     * the user accepted means the old key is no longer used. Saving changes
-     * the connection settings, so a new session starts with the pin.
+     * address (SEC-03): with [viaAuthority] the authority the user installed
+     * that issued it (see [CertificateInfo.userAuthority]), otherwise its pin.
+     * The pin replaces earlier ones: a changed certificate the user accepted
+     * means the old key is no longer used. Saving changes the connection
+     * settings, so a new session starts with the new trust.
      */
-    suspend fun trustCertificate(certificate: CertificateInfo) {
+    suspend fun trustCertificate(certificate: CertificateInfo, viaAuthority: Boolean = false) {
         val instance = activeInstance.value ?: return
         val endpoints = instance.endpoints.map { endpoint ->
             val url = endpoint.url.toHttpUrlOrNull()
-            if (url != null && url.isHttps && url.host == certificate.host && url.port == certificate.port) {
-                endpoint.copy(certificatePins = listOf(certificate.pin))
-            } else {
-                endpoint
+            when {
+                url == null || !url.isHttps || url.host != certificate.host || url.port != certificate.port -> endpoint
+                viaAuthority -> endpoint.copy(trustUserAuthorities = true)
+                else -> endpoint.copy(certificatePins = listOf(certificate.pin))
             }
         }
         if (endpoints == instance.endpoints) return
@@ -303,7 +305,9 @@ class SessionManager internal constructor(
         val endpoints = config.endpoints
             .sortedBy { it.priority }
             .mapNotNull { endpoint ->
-                runCatching { FhemEndpoint.parse(endpoint.url, login, endpoint.certificatePins.toSet()) }.getOrNull()
+                runCatching {
+                    FhemEndpoint.parse(endpoint.url, login, endpoint.certificatePins.toSet(), endpoint.trustUserAuthorities)
+                }.getOrNull()
             }
         if (endpoints.isEmpty()) return null
         return FhemSession(endpoints, httpClient, timings)

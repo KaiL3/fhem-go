@@ -289,6 +289,7 @@ data class Endpoint(
     val url: String,                // e.g. https://fhem.local:8084/fhem
     val priority: Int,
     val certificatePins: List<String>,   // SHA-256 of SubjectPublicKeyInfo
+    val trustUserAuthorities: Boolean,   // CAs the user installed (SEC-03)
     val clientCertAlias: String?,
     val extraHeaderKeys: List<String>,   // values stored encrypted
 )
@@ -374,7 +375,7 @@ Like FHEMWEB, so that users find their familiar structure:
 | Kind of error | Detection | Display / reaction |
 |---------------|-----------|--------------------|
 | No network / timeout | IOException, `NetworkCallback` | Banner "Offline – as of 10:32", automatic reconnection |
-| Unknown certificate | Own TrustManager | Dialog with fingerprint, confirmation required |
+| Unknown certificate | Own TrustManager | Dialog with fingerprint, confirmation required; if a CA the user installed vouches for it, the dialog offers to trust that CA for the instance |
 | Changed certificate | Pin does not match | Warning dialog (possible attack), no automatic continuation |
 | Login rejected | `401` | The instance's login dialog |
 | CSRF | `400` | Fetch the token again, repeat once, then show the error |

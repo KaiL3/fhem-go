@@ -224,6 +224,21 @@ class SessionManagerTest {
     }
 
     @Test
+    fun `trusts the user's authorities for the endpoint instead of pinning the certificate`() = runBlocking<Unit> {
+        FakeFhemServer().apply { useHttps() }.use { secure ->
+            instances.instances.value = listOf(testInstance("secure", secure.baseUrl.toString()))
+            manager.resume()
+            val certificate = manager.problem.await { it?.certificate != null }!!.certificate!!
+
+            manager.trustCertificate(certificate, viaAuthority = true)
+
+            val endpoint = instances.instances.value.single().endpoints.single()
+            assertTrue(endpoint.trustUserAuthorities)
+            assertEquals(emptyList<String>(), endpoint.certificatePins)
+        }
+    }
+
+    @Test
     fun `shows the cached devices as stale until the session is live`() = runBlocking<Unit> {
         val asOf = Instant.parse("2026-12-14T18:30:00Z")
         val lamp = Device(

@@ -8,7 +8,7 @@ Features
 • Live updates over WebSocket or long polling, automatic reconnection and resynchronisation
 • Device detail with all readings, set and get commands, attributes and internals
 • Native charts for your SVG plots: time ranges as in FHEMWEB, zoom, crosshair, legend, two y axes
-• HTTPS including FHEM's self-signed certificates (fingerprint check and pinning), login via the allowed module
+• HTTPS including FHEM's self-signed certificates (fingerprint check and pinning) and your own certificate authority, login via the allowed module
 • Passwords encrypted with the Android Keystore and never part of a backup
 • A demo house to try the app without FHEM
 

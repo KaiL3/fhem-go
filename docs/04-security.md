@@ -109,7 +109,10 @@ therefore checks in several steps (own `X509TrustManager` per endpoint):
    stored **pin** of this endpoint → trusted. The host name is not checked for
    pinned certificates, because FHEM certificates rarely match the host name
    or IP.
-3. Otherwise → abort the connection, ask the user.
+3. Otherwise: a **certificate authority the user installed** on the device
+   vouches for the chain **and** the host name matches → trusted if the
+   instance allows such authorities (see below).
+4. Otherwise → abort the connection, ask the user.
 
 Dialog on first contact ("trust on first use"):
 
@@ -125,9 +128,20 @@ Dialog on first contact ("trust on first use"):
   connection banner ("Check"); the session waits in the state
   `CertificateUntrusted` and does not retry on its own.
 - Pins on the public key survive a certificate renewal with the same key.
-- CA certificates installed by the user (own home PKI) are only trusted if
-  the user enables this in the settings (default: off). Version 0.1.0 has no such
-  setting yet: user CAs are never trusted.
+- **CA certificates installed by the user** (own home PKI, installed in
+  Android's settings under encryption and credentials): Android does not pass
+  them to apps by default, and the app's `network_security_config` keeps
+  system CAs as its only trust anchors. The app trusts them **per instance**,
+  only when the user allows it: the editor shows the switch "Trust own
+  certificate authorities" for `https://` addresses (default: off). The app
+  reads them from the `AndroidCAStore` key store (entries `user:`); the
+  certificate must match the host name, as with system CAs.
+- If such an authority vouches for a certificate the instance does not trust
+  yet, the dialog names it and offers two choices: trust the authority for
+  this instance (preselected; renewed certificates that match the address
+  are then accepted without asking) or trust only this certificate (pin).
+  Removing the authority in Android's settings ends the trust; the dialog
+  then offers the pin.
 - At least TLS 1.2.
 - HTTP client, WebSocket, icon loader and chart requests use **the same**
   OkHttp client per endpoint and therefore the same checks.

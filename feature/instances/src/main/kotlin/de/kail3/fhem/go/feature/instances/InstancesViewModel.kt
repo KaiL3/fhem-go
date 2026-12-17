@@ -29,6 +29,8 @@ data class InstanceDraft(
     val hasStoredPassword: Boolean = false,
     /** Public keys the user trusted for a self-signed certificate (SEC-03). */
     val certificatePins: List<String> = emptyList(),
+    /** Whether certificate authorities the user installed on the device vouch for the server (SEC-03). */
+    val trustUserAuthorities: Boolean = false,
 )
 
 /** Colours offered for an instance; the instance colour marks which house the app shows. */
@@ -108,6 +110,7 @@ class InstancesViewModel @Inject constructor(
             icon = instance.icon,
             hasStoredPassword = hasPassword,
             certificatePins = endpoint?.certificatePins.orEmpty(),
+            trustUserAuthorities = endpoint?.trustUserAuthorities ?: false,
         )
     }
 
@@ -118,7 +121,13 @@ class InstancesViewModel @Inject constructor(
     suspend fun test(draft: InstanceDraft, password: CharArray?): ConnectionTestResult {
         val effective = password ?: draft.id?.let { credentials.loadPassword(InstanceId(it)) }
         return try {
-            tester.test(normalizeUrl(draft.url), draft.username.ifBlank { null }, effective, draft.certificatePins)
+            tester.test(
+                normalizeUrl(draft.url),
+                draft.username.ifBlank { null },
+                effective,
+                draft.certificatePins,
+                draft.trustUserAuthorities,
+            )
         } finally {
             if (password == null) effective?.fill('\u0000')
         }
@@ -134,7 +143,14 @@ class InstancesViewModel @Inject constructor(
             name = draft.name.trim().ifEmpty { hostOf(draft.url) },
             color = draft.color,
             icon = draft.icon,
-            endpoints = listOf(Endpoint(url = normalizeUrl(draft.url), priority = 0, certificatePins = draft.certificatePins)),
+            endpoints = listOf(
+                Endpoint(
+                    url = normalizeUrl(draft.url),
+                    priority = 0,
+                    certificatePins = draft.certificatePins,
+                    trustUserAuthorities = draft.trustUserAuthorities,
+                ),
+            ),
             username = username,
             fhemWebName = existing?.fhemWebName,
         )

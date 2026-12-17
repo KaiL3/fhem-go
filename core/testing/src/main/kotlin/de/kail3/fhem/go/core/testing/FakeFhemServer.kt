@@ -27,6 +27,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import javax.net.ssl.SSLContext
 import kotlin.concurrent.thread
 
 /**
@@ -125,12 +126,13 @@ class FakeFhemServer(
     val openEventStreams: Int get() = streams.size
 
     /**
-     * Serves HTTPS with the self-signed certificate of [Fixtures.SELF_SIGNED_KEYSTORE],
-     * like FHEMWEB with `attr <web> HTTPS 1`. Call before the server starts.
+     * Serves HTTPS, by default with the self-signed certificate of
+     * [Fixtures.SELF_SIGNED_KEYSTORE] like FHEMWEB with `attr <web> HTTPS 1`.
+     * Call before the server starts.
      */
-    fun useHttps() {
+    fun useHttps(context: SSLContext = Fixtures.selfSignedServerContext()) {
         check(!server.started) { "useHttps must be called before the server starts" }
-        server.useHttps(Fixtures.selfSignedServerContext().socketFactory)
+        server.useHttps(context.socketFactory)
     }
 
     /** `http(s)://<host>:<port>/<webname>`; starts the server if needed. */

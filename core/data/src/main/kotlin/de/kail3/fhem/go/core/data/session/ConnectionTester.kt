@@ -44,16 +44,20 @@ class ConnectionTester @Inject constructor(
     private val httpClient: OkHttpClient,
 ) {
 
-    /** @param certificatePins public keys trusted for a self-signed certificate (SEC-03). */
+    /**
+     * @param certificatePins public keys trusted for a self-signed certificate (SEC-03).
+     * @param trustUserAuthorities whether authorities the user installed on the device are trusted.
+     */
     suspend fun test(
         url: String,
         username: String?,
         password: CharArray?,
         certificatePins: Collection<String> = emptyList(),
+        trustUserAuthorities: Boolean = false,
     ): ConnectionTestResult {
         val login = username?.takeIf { it.isNotBlank() }?.let { FhemCredentials(it, password?.let(::String).orEmpty()) }
         val endpoint = try {
-            FhemEndpoint.parse(url, login, certificatePins.toSet())
+            FhemEndpoint.parse(url, login, certificatePins.toSet(), trustUserAuthorities)
         } catch (e: IllegalArgumentException) {
             return ConnectionTestResult.InvalidUrl
         }

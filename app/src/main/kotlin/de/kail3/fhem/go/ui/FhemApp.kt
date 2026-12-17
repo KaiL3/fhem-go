@@ -176,9 +176,9 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
             CertificateDialog(
                 certificate = certificate,
                 changed = problem?.kind == ConnectionProblem.Kind.CertificateChanged,
-                onTrust = {
+                onTrust = { viaAuthority ->
                     certificateOpen = false
-                    viewModel.trustCertificate(certificate)
+                    viewModel.trustCertificate(certificate, viaAuthority)
                 },
                 onDismiss = { certificateOpen = false },
             )

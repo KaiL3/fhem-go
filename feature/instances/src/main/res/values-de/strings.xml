@@ -63,6 +63,15 @@
   <string name="feature_instances_certificate_compare">Vergleiche den Fingerabdruck auf dem FHEM-Server:</string>
   <string name="feature_instances_certificate_confirm_change">Ich weiß, warum sich das Zertifikat geändert hat</string>
   <string name="feature_instances_certificate_trust">Vertrauen</string>
+  <string name="feature_instances_certificate_user_authority_title">Eigene Zertifizierungsstelle</string>
+  <string name="feature_instances_certificate_user_authority_text">%1$s verwendet ein Zertifikat von %2$s, einer auf diesem Gerät installierten Zertifizierungsstelle. Die App vertraut solchen Stellen nur für die Instanzen, die du auswählst.</string>
+  <string name="feature_instances_certificate_user_authority_note">Das neue Zertifikat stammt von %1$s, einer auf diesem Gerät installierten Zertifizierungsstelle.</string>
+  <string name="feature_instances_certificate_trust_authority">Dieser Stelle für diese Instanz vertrauen</string>
+  <string name="feature_instances_certificate_trust_authority_hint">Akzeptiert auch erneuerte Zertifikate von %1$s, wenn sie zur Adresse passen.</string>
+  <string name="feature_instances_certificate_trust_only">Nur diesem Zertifikat vertrauen</string>
+  <string name="feature_instances_certificate_trust_only_hint">Ein erneuertes Zertifikat musst du erneut bestätigen.</string>
+  <string name="feature_instances_user_authorities">Eigenen Zertifizierungsstellen vertrauen</string>
+  <string name="feature_instances_user_authorities_hint">Zertifikate einer Zertifizierungsstelle, die du in den Android-Einstellungen installiert hast. Aus: nur offizielle Stellen und von dir bestätigte Zertifikate.</string>
   <string name="feature_instances_certificate_show">Zertifikat anzeigen</string>
   <string name="feature_instances_problem_login">FHEM hat die Anmeldung abgelehnt. Prüfe Benutzername und Passwort des allowed-Geräts.</string>
   <string name="feature_instances_problem_path">Der Server leitet um: Der Webname in der Adresse stimmt vermutlich nicht (z. B. /fhem).</string>

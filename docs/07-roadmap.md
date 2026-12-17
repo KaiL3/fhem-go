@@ -25,7 +25,7 @@ data.
 | Package | Requirements | Size |
 |---------|--------------|------|
 | Instance management + wizard | INS-01…05. **Done** as a single editor screen with connection test instead of a multi-step wizard; cache per instance in `cache.db` | M |
-| Secure credentials, TLS with pinning | SEC-01…04. **Done**; open: the setting for user-installed CAs (they are never trusted for now; a certificate from an own CA can be pinned like a self-signed one) | M |
+| Secure credentials, TLS with pinning | SEC-01…04. **Done**, including certificate authorities the user installed: trusted per instance (switch in the editor, offered in the certificate dialog) | M |
 | Session, endpoint, CSRF, event stream, synchronisation (connection layer from phase 0 already done) | EVT-01…04. **Done** | L |
 | Rooms, groups, devices, tile types, FHEMWEB presentation (`webCmd`, `devStateIcon` …) | DEV-01…04, DEV-12. **Done** for rooms, groups, devices and the FHEMWEB presentation, including `cmdIcon`, `uzsuToggle`, `iconSwitch`, the shutter widgets and the setting *App-style controls* ([UI 5.6](05-ui-ux.md#56-mapping-fhem-widgets)). The tile type is detected, but in 0.1.0 it only chooses the fallback icon and marks the shutter keys; the controls per tile type follow in phase 2 | L |
 | Controls including sliders, optimistic display | DEV-05, DEV-07. **Done**; sliders send when released, the choice of continuous sending per device comes with the overrides (DEV-09). Known: a switch can flip back for a moment if another reading of the device changes before the confirmation. The finer slider behaviour follows in phase 2 | L |
@@ -129,10 +129,9 @@ Before the first beta:
 2. **Local crash log** as planned in
    [security 4.7](04-security.md#47-logging-and-privacy); version 0.1.0 does
    not write one yet (see open question 2).
-3. **Setting for user CAs** ([security 4.3](04-security.md#certificate-validation)).
-4. Settle the open questions 1–3 and confirm the
+3. Settle the open questions 1–3 and confirm the
    [assumptions](README.md#assumptions-please-confirm-or-correct).
-5. Publish the repository on GitHub and set up the environment `release`
+4. Publish the repository on GitHub and set up the environment `release`
    ([README](../README.md#releases)); then the maintainer pushes the first
    beta tag.
 

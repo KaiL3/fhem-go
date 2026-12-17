@@ -63,6 +63,15 @@
   <string name="feature_instances_certificate_compare">Compare the fingerprint on the FHEM server:</string>
   <string name="feature_instances_certificate_confirm_change">I know why the certificate changed</string>
   <string name="feature_instances_certificate_trust">Trust</string>
+  <string name="feature_instances_certificate_user_authority_title">Own certificate authority</string>
+  <string name="feature_instances_certificate_user_authority_text">%1$s uses a certificate from %2$s, a certificate authority installed on this device. The app trusts such authorities only for the instances you choose.</string>
+  <string name="feature_instances_certificate_user_authority_note">The new certificate comes from %1$s, a certificate authority installed on this device.</string>
+  <string name="feature_instances_certificate_trust_authority">Trust this authority for this instance</string>
+  <string name="feature_instances_certificate_trust_authority_hint">Also accepts renewed certificates from %1$s if they match the address.</string>
+  <string name="feature_instances_certificate_trust_only">Trust only this certificate</string>
+  <string name="feature_instances_certificate_trust_only_hint">A renewed certificate has to be confirmed again.</string>
+  <string name="feature_instances_user_authorities">Trust own certificate authorities</string>
+  <string name="feature_instances_user_authorities_hint">Certificates from a certificate authority you installed in Android\'s settings. Off: only official authorities and certificates you confirmed.</string>
   <string name="feature_instances_certificate_show">Show certificate</string>
   <string name="feature_instances_problem_login">FHEM rejected the login. Check user name and password of the allowed device.</string>
   <string name="feature_instances_problem_path">The server redirects: the web name in the address is probably wrong (e.g. /fhem).</string>

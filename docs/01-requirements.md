@@ -53,7 +53,7 @@ Priority: **M** = must (MVP), **S** = should (version 1.x), **C** = could (later
 |----|-------------|------|
 | SEC-01 | HTTP Basic Auth as provided by the FHEM module `allowed` (user name + password). | M |
 | SEC-02 | Passwords are stored encrypted with an Android Keystore key, never in plain text, not in backups, not in logs. | M |
-| SEC-03 | HTTPS including self-signed certificates (FHEM creates them with `attr <web> HTTPS 1`): show the fingerprint, confirm, pin. | M |
+| SEC-03 | HTTPS including self-signed certificates (FHEM creates them with `attr <web> HTTPS 1`): show the fingerprint, confirm, pin. Certificate authorities the user installed on the device are trusted per instance, only if the user allows it. | M |
 | SEC-04 | Warning for unencrypted HTTP outside private networks. | M |
 | SEC-05 | Optional app lock with biometrics or device PIN. | S |
 | SEC-06 | Optional client certificate (mTLS) and additional HTTP headers per endpoint for reverse proxy setups. | C |

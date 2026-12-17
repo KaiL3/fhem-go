@@ -10,7 +10,8 @@ not published yet:
   shows the cached state of the target instance right away.
 - Login via the `allowed` module, passwords encrypted with the Android
   Keystore; HTTPS including FHEM's self-signed certificates (fingerprint
-  dialog and pinning); warning for HTTP outside the home network.
+  dialog and pinning) and certificates from your own certificate authority
+  (trusted per instance); warning for HTTP outside the home network.
 - Live connection over WebSocket or long poll with CSRF token, endpoint
   selection, reconnection and resynchronisation.
 - Rooms and groups as in FHEMWEB, device tiles with FHEM's presentation

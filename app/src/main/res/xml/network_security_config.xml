@@ -3,7 +3,9 @@
   FHEM addresses are only known at runtime, so cleartext cannot be limited to
   fixed domains here. The app enforces its own rule instead: HTTP only to
   private addresses, public addresses only after explicit consent
-  (docs/04-security.md, section 4.3). User CAs are not trusted by default.
+  (docs/04-security.md, section 4.3). Only system CAs are trust anchors here:
+  certificate authorities the user installed are trusted per instance, and
+  only when the user allows it, by the app's own trust manager (EndpointTrust).
 -->
 <network-security-config>
   <base-config cleartextTrafficPermitted="true">

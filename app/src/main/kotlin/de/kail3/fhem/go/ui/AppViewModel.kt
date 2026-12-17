@@ -45,9 +45,12 @@ class AppViewModel @Inject constructor(
 
     fun reconnectNow() = sessions.reconnectNow()
 
-    /** The user checked the certificate and trusts it; the session reconnects with the pin. */
-    fun trustCertificate(certificate: CertificateInfo) {
-        viewModelScope.launch { sessions.trustCertificate(certificate) }
+    /**
+     * The user checked the certificate and trusts it, or with [viaAuthority] the
+     * authority they installed that issued it; the session reconnects.
+     */
+    fun trustCertificate(certificate: CertificateInfo, viaAuthority: Boolean) {
+        viewModelScope.launch { sessions.trustCertificate(certificate, viaAuthority) }
     }
 
     suspend fun icon(name: String): FhemIconImage? = icons.icon(name)

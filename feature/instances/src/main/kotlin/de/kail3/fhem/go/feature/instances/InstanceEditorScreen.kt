@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
@@ -35,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -191,6 +193,33 @@ fun InstanceEditorScreen(
                     .semantics { contentType = ContentType.Password },
             )
         }
+        // Offered for HTTPS only; still shown when on, so it can be switched off after the URL changed.
+        if (normalized.startsWith("https://") || current.trustUserAuthorities) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .toggleable(
+                        value = current.trustUserAuthorities,
+                        role = Role.Switch,
+                        onValueChange = {
+                            draft = current.copy(trustUserAuthorities = it)
+                            result = null
+                        },
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.feature_instances_user_authorities), style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        stringResource(R.string.feature_instances_user_authorities_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.width(16.dp))
+                Switch(checked = current.trustUserAuthorities, onCheckedChange = null)
+            }
+        }
         OutlinedTextField(
             value = current.name,
             onValueChange = { draft = current.copy(name = it) },
@@ -262,9 +291,9 @@ fun InstanceEditorScreen(
         CertificateDialog(
             certificate = certificate,
             changed = problem.kind == ConnectionProblem.Kind.CertificateChanged,
-            onTrust = {
+            onTrust = { viaAuthority ->
                 certificateProblem = null
-                val trusted = current.withPins(listOf(certificate.pin))
+                val trusted = if (viaAuthority) current.copy(trustUserAuthorities = true) else current.withPins(listOf(certificate.pin))
                 draft = trusted
                 runTest(trusted)
             },
@@ -362,15 +391,16 @@ private data class InstanceDraftState(
     val hasStoredPassword: Boolean,
     /** Kept as an ArrayList so the state stays serializable. */
     val certificatePins: ArrayList<String>,
+    val trustUserAuthorities: Boolean,
 ) : java.io.Serializable {
-    fun toDraft() = InstanceDraft(id, name, url, username, color, icon, hasStoredPassword, certificatePins.toList())
+    fun toDraft() = InstanceDraft(id, name, url, username, color, icon, hasStoredPassword, certificatePins.toList(), trustUserAuthorities)
 
     fun withPins(pins: List<String>) = copy(certificatePins = ArrayList(pins))
 
     companion object {
         fun of(draft: InstanceDraft) = InstanceDraftState(
             draft.id, draft.name, draft.url, draft.username, draft.color, draft.icon, draft.hasStoredPassword,
-            ArrayList(draft.certificatePins),
+            ArrayList(draft.certificatePins), draft.trustUserAuthorities,
         )
     }
 }

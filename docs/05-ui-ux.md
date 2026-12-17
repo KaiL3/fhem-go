@@ -73,11 +73,16 @@ demo instance, the instance list offers "Try the demo" below the list as
 well.
 
 1. **Address:** URL field with the suggestion `https://`; port and `/fhem`
-   are added if missing. Option "Add another address" (LAN/external).
+   are added if missing. Option "Add another address" (LAN/external). For an
+   `https://` address the switch "Trust own certificate authorities" appears
+   (default: off).
 2. **Check:** step-by-step display with check marks: reachable → TLS →
    FHEMWEB detected → login → CSRF token → live connection. On an error, the
    cause is shown right at the step, with a concrete hint for solving it.
-3. **Certificate** (if self-signed): confirm the fingerprint
+3. **Certificate** (if no official authority vouches for it): confirm the
+   fingerprint. If a certificate authority installed on the device vouches
+   for it, the dialog offers "Trust this authority for this instance"
+   (preselected) or "Trust only this certificate"
    ([Security](04-security.md#43-transport-security)).
 4. **Login:** user name/password (autofill), only if FHEM returns `401`.
 5. **Appearance:** name, colour, icon of the instance (suggested from the
@@ -217,7 +222,8 @@ Details in [Charts](06-charts.md). In landscape, full screen with all tools.
   right).
 - **Control:** default send behaviour for sliders (on release / live),
   haptics on/off.
-- **Security:** app lock, lock timeout, prevent screenshots, trust user CAs.
+- **Security:** app lock, lock timeout, prevent screenshots. Own certificate
+  authorities are trusted per instance in the instance editor, not globally.
 - **Instances:** manage, order, endpoints, certificates, console on/off.
 - **About:** version, licences, help for the FHEM configuration.
 

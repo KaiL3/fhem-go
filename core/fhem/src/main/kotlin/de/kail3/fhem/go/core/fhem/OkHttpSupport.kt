@@ -17,8 +17,9 @@ internal const val CSRF_HEADER = "X-FHEM-csrfToken"
 
 /**
  * Derives a client for [endpoint] from the app-wide client. HTTPS endpoints
- * get their own trust: system CAs with host name check, or a pinned public
- * key (see [EndpointTrust]). Redirects are not followed: FHEMWEB only
+ * get their own trust: system CAs with host name check, a pinned public key,
+ * or authorities the user installed if the endpoint allows them (see
+ * [EndpointTrust]). Redirects are not followed: FHEMWEB only
  * redirects when the webname is wrong, and that must be reported.
  * [configure] adds settings such as timeouts.
  */
@@ -28,7 +29,7 @@ internal fun OkHttpClient.forEndpoint(
 ): OkHttpClient {
     val builder = newBuilder().followRedirects(false).followSslRedirects(false)
     if (endpoint.baseUrl.isHttps) {
-        val trust = EndpointTrust(endpoint.baseUrl.host, endpoint.baseUrl.port, endpoint.certificatePins)
+        val trust = EndpointTrust(endpoint.baseUrl.host, endpoint.baseUrl.port, endpoint.certificatePins, endpoint.trustUserAuthorities)
         builder.sslSocketFactory(trust.socketFactory, trust.trustManager).hostnameVerifier(trust.hostnameVerifier)
     }
     endpoint.credentials?.let { builder.addInterceptor(PreemptiveBasicAuth(it)) }

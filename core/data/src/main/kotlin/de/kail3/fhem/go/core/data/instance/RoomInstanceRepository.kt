@@ -65,14 +65,21 @@ private data class EndpointJson(
     val url: String,
     val priority: Int,
     val certificatePins: List<String> = emptyList(),
+    val trustUserAuthorities: Boolean = false,
 ) {
-    fun toModel() = Endpoint(url = url, priority = priority, certificatePins = certificatePins)
+    fun toModel() = Endpoint(
+        url = url,
+        priority = priority,
+        certificatePins = certificatePins,
+        trustUserAuthorities = trustUserAuthorities,
+    )
 
     companion object {
         fun from(endpoint: Endpoint) = EndpointJson(
             url = endpoint.url,
             priority = endpoint.priority,
             certificatePins = endpoint.certificatePins,
+            trustUserAuthorities = endpoint.trustUserAuthorities,
         )
     }
 }

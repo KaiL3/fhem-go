@@ -6,10 +6,12 @@ import de.kail3.fhem.go.core.testing.FakeFhemServer
 import de.kail3.fhem.go.core.testing.Fixtures
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -64,6 +66,46 @@ class EndpointTrustTest {
 
         assertTrue(failure.pinMismatch)
         assertEquals(pin, failure.certificate.pin)
+    }
+
+    /**
+     * Connects to a server whose certificate the test authority issued, with
+     * that authority installed as the user's; the URL uses `localhost`, the
+     * name the certificate of [Fixtures.USER_CA_LOCALHOST_KEYSTORE] is for.
+     */
+    private fun connectToUserAuthorityServer(keyStore: String, trustUserAuthorities: Boolean): Throwable? =
+        FakeFhemServer().apply { useHttps(Fixtures.serverContext(keyStore)) }.use { caServer ->
+            val url = caServer.baseUrl.newBuilder().host("localhost").build()
+            val trust = EndpointTrust(url.host, url.port, emptySet(), trustUserAuthorities) { listOf(Fixtures.userCaCertificate()) }
+            val client = okHttp.newBuilder().sslSocketFactory(trust.socketFactory, trust.trustManager).hostnameVerifier(trust.hostnameVerifier).build()
+            runCatching { client.newCall(Request.Builder().url(url).build()).execute().close() }.exceptionOrNull()
+        }
+
+    @Test
+    fun `connects via an authority the user installed when the endpoint allows it`() {
+        assertNull(connectToUserAuthorityServer(Fixtures.USER_CA_LOCALHOST_KEYSTORE, trustUserAuthorities = true))
+    }
+
+    @Test
+    fun `offers the user's authority instead of trusting it unasked`() {
+        val error = connectToUserAuthorityServer(Fixtures.USER_CA_LOCALHOST_KEYSTORE, trustUserAuthorities = false)
+
+        val failure = error?.untrustedCertificate()
+        assertNotNull(failure, "Expected an untrusted certificate, got $error")
+        assertFalse(failure!!.pinMismatch)
+        assertEquals("CN=FHEM Go Test CA", failure.certificate.userAuthority)
+        assertEquals("FHEM Go Test CA", failure.certificate.userAuthorityName)
+        assertEquals("FHEM Go Test CA", failure.certificate.issuerName)
+    }
+
+    @Test
+    fun `the user's authority does not vouch for a certificate of another host`() {
+        val error = connectToUserAuthorityServer(Fixtures.USER_CA_OTHER_HOST_KEYSTORE, trustUserAuthorities = true)
+
+        val failure = error?.untrustedCertificate()
+        assertNotNull(failure, "Expected an untrusted certificate, got $error")
+        assertEquals("fhem.example", failure!!.certificate.subjectName)
+        assertNull(failure.certificate.userAuthority)
     }
 
     @Test
