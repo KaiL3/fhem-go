@@ -339,6 +339,7 @@ Three separate database files, so that the backup rules apply cleanly
 | File | Table | Contents |
 |------|-------|----------|
 | `app.db` | `instance` | Instance without secrets; endpoints as a JSON column |
+| `app.db` | `room_color` | `instanceId`, `room`, colour (ARGB) the user chose in the app (DEV-14) |
 | `app.db` | `dashboard` | `id`, `instanceId`, name, icon, order, start page yes/no |
 | `app.db` | `dashboard_item` | `dashboardId`, kind (device, reading, chart, command), reference, position, size, display options |
 | `app.db` | `device_override` | `instanceId`, `device`, tile type, label, hidden, send behaviour, confirmation required |
@@ -346,6 +347,9 @@ Three separate database files, so that the backup rules apply cleanly
 | `cache.db` | `cache_state` | `instanceId`, `confirmedAt` (last time the cache matched FHEM) |
 | `cache.db` | `plot_definition_cache` | `instanceId`, `gplotFile`, contents, `fetchedAt` |
 | `secrets.db` | `credential` | Encrypted secrets (ciphertext, IV, key alias) per instance/endpoint – see [Security](04-security.md#42-storing-the-credentials) |
+
+`app.db` is at version 2: version 2 added `room_color`, by Room's automatic
+migration from the exported schemas (`core/data/schemas/`).
 
 The event monitor keeps events in memory only (ring buffer, 2000 entries).
 

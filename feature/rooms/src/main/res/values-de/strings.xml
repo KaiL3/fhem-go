@@ -17,4 +17,19 @@
     <item quantity="other">%1$d Diagramme</item>
   </plurals>
   <string name="feature_rooms_hidden">Versteckt</string>
+  <string name="feature_rooms_color_action">Farbe wählen</string>
+  <string name="feature_rooms_color_title">Farbe für %1$s</string>
+  <string name="feature_rooms_color_none">Keine Farbe</string>
+  <string name="feature_rooms_color_cancel">Abbrechen</string>
+  <string name="feature_rooms_color_teal">Petrol</string>
+  <string name="feature_rooms_color_blue">Blau</string>
+  <string name="feature_rooms_color_indigo">Indigo</string>
+  <string name="feature_rooms_color_purple">Lila</string>
+  <string name="feature_rooms_color_pink">Pink</string>
+  <string name="feature_rooms_color_red">Rot</string>
+  <string name="feature_rooms_color_orange">Orange</string>
+  <string name="feature_rooms_color_yellow">Gelb</string>
+  <string name="feature_rooms_color_green">Grün</string>
+  <string name="feature_rooms_color_brown">Braun</string>
+  <string name="feature_rooms_color_grey">Grau</string>
 </resources>

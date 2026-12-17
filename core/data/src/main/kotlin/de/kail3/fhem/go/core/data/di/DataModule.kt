@@ -19,6 +19,7 @@ import de.kail3.fhem.go.core.data.database.CacheDatabase
 import de.kail3.fhem.go.core.data.database.CredentialDao
 import de.kail3.fhem.go.core.data.database.DeviceCacheDao
 import de.kail3.fhem.go.core.data.database.InstanceDao
+import de.kail3.fhem.go.core.data.database.RoomColorDao
 import de.kail3.fhem.go.core.data.database.SecretsDatabase
 import de.kail3.fhem.go.core.data.device.DeviceRepository
 import de.kail3.fhem.go.core.data.device.IconRepository
@@ -27,6 +28,8 @@ import de.kail3.fhem.go.core.data.device.SessionDeviceRepository
 import de.kail3.fhem.go.core.data.instance.ActiveInstanceStore
 import de.kail3.fhem.go.core.data.instance.InstanceRepository
 import de.kail3.fhem.go.core.data.instance.PreferencesActiveInstanceStore
+import de.kail3.fhem.go.core.data.instance.DatabaseRoomColorStore
+import de.kail3.fhem.go.core.data.instance.RoomColorStore
 import de.kail3.fhem.go.core.data.instance.RoomInstanceRepository
 import de.kail3.fhem.go.core.data.session.ConnectivityNetworkMonitor
 import de.kail3.fhem.go.core.data.settings.AppSettings
@@ -51,6 +54,9 @@ object DatabaseModule {
 
     @Provides
     fun provideInstanceDao(database: AppDatabase): InstanceDao = database.instanceDao()
+
+    @Provides
+    fun provideRoomColorDao(database: AppDatabase): RoomColorDao = database.roomColorDao()
 
     @Provides
     @Singleton
@@ -109,6 +115,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindActiveInstanceStore(impl: PreferencesActiveInstanceStore): ActiveInstanceStore
+
+    @Binds
+    abstract fun bindRoomColorStore(impl: DatabaseRoomColorStore): RoomColorStore
 
     @Binds
     abstract fun bindCredentialStore(impl: VaultCredentialStore): CredentialStore

@@ -2,7 +2,7 @@ A native Android app for FHEM, the open source home automation server. It talks 
 
 Features
 • Several FHEM installations, switched with two taps; the last known state appears right away
-• Rooms and groups as FHEMWEB shows them, with FHEM's room icons
+• Rooms and groups as FHEMWEB shows them, with FHEM's room icons and colours of your choice
 • Device tiles with FHEM's own presentation: stateFormat, devStateIcon, webCmd, widgetOverride
 • Switches, sliders, selections and free commands; the new value shows at once and is confirmed by FHEM
 • Live updates over WebSocket or long polling, automatic reconnection and resynchronisation

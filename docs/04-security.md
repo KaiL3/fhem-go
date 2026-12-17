@@ -171,7 +171,7 @@ Dialog on first contact ("trust on first use"):
 
 | File | Contents | Backup / device transfer |
 |------|----------|--------------------------|
-| `app.db` | Instances (without secrets), dashboards, overrides | yes |
+| `app.db` | Instances (without secrets), room colours, dashboards, overrides | yes |
 | DataStore | App settings | yes |
 | `cache.db` | Device cache, plot definitions | no (reloaded) |
 | `secrets.db` | Encrypted passwords and headers | **no** |

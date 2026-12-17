@@ -39,7 +39,7 @@ Priority: **M** = must (MVP), **S** = should (version 1.x), **C** = could (later
 |----|-------------|------|
 | INS-01 | Create an instance with name, base URL (scheme, host, port, path = `webname`, default `/fhem`), optional user name/password, colour and icon. | M |
 | INS-02 | Connection test when creating and editing: reachability, TLS, login, CSRF token, WebSocket. Clear error messages for each step. | M |
-| INS-03 | Edit, sort and delete instances. Deleting removes the instance's credentials, cache and dashboards. | M |
+| INS-03 | Edit, sort and delete instances. Deleting removes the instance's credentials, cache, room colours and dashboards. | M |
 | INS-04 | Switch between instances from every main view with at most two taps. On start, the last active instance is opened. | M |
 | INS-05 | A local cache per instance: after switching, the last known state is visible immediately (marked as "stale" until the live connection is up). | M |
 | INS-06 | Several endpoints per instance (e.g. LAN and external) with automatic selection by reachability. | S |
@@ -74,6 +74,7 @@ Priority: **M** = must (MVP), **S** = should (version 1.x), **C** = could (later
 | DEV-10 | Special widgets: colour picker (`colorpicker`), time (`time`), multiple choice (`multiple`). | S |
 | DEV-12 | Tap on the status icon as in FHEMWEB: send the command of the `devStateIcon` rule, open the widget dialog as a bottom sheet, respect `noFhemwebLink`; without a rule, toggle on `on`/`off`. | M |
 | DEV-13 | `showtime` (time instead of state), `hideState`, `devStateStyle` (colour, font weight), `roomIcons`; `devStateIcon` in Perl form via the state HTML of the events. | S |
+| DEV-14 | Room colour per instance, chosen in the app (long press on the room card); FHEM has no attribute for it, so it stays in the app. | S |
 | DEV-11 | Further widgets (`uzsu*`, `weekprofile`, `sortable`, `bitfield`) as text input at first, own presentation later. | C |
 
 ### Dashboards (DSH)

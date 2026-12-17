@@ -1,5 +1,6 @@
 package de.kail3.fhem.go.feature.rooms
 
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,12 +14,18 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,7 +41,8 @@ import de.kail3.fhem.go.core.model.RoomOutline
 
 /**
  * Room overview (DEV-01): the rooms of the active instance in FHEMWEB's
- * order, with FHEMWEB's room icons (DEV-13).
+ * order, with FHEMWEB's room icons (DEV-13) and the colours the user gave
+ * them by a long press (DEV-14).
  */
 @Composable
 fun RoomsScreen(
@@ -44,6 +52,8 @@ fun RoomsScreen(
 ) {
     val home by viewModel.home.collectAsStateWithLifecycle()
     val state by viewModel.connectionState.collectAsStateWithLifecycle()
+    val colors by viewModel.roomColors.collectAsStateWithLifecycle()
+    var colorRoom by rememberSaveable { mutableStateOf<String?>(null) }
     val rooms = home?.rooms.orEmpty()
     when {
         rooms.isEmpty() && state != ConnectionState.Live -> LoadingState(stringResource(R.string.feature_rooms_loading), modifier)
@@ -59,14 +69,46 @@ fun RoomsScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            items(rooms, key = { it.name }) { room -> RoomCard(room, onClick = { onOpenRoom(room.name) }) }
+            items(rooms, key = { it.name }) { room ->
+                RoomCard(
+                    room = room,
+                    color = colors[room.name],
+                    onClick = { onOpenRoom(room.name) },
+                    onLongClick = { colorRoom = room.name },
+                )
+            }
         }
+    }
+    colorRoom?.let { name ->
+        RoomColorDialog(
+            room = roomLabel(name),
+            selected = colors[name],
+            onSelect = { color ->
+                viewModel.setRoomColor(name, color)
+                colorRoom = null
+            },
+            onDismiss = { colorRoom = null },
+        )
     }
 }
 
 @Composable
-private fun RoomCard(room: RoomOutline, onClick: () -> Unit) {
-    Card(onClick = onClick, shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth()) {
+private fun RoomCard(room: RoomOutline, color: Long?, onClick: () -> Unit, onLongClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val shape = MaterialTheme.shapes.extraLarge
+    val container = color?.let { scheme.roomContainer(Color(it)) } ?: scheme.surfaceContainerHighest
+    Card(
+        shape = shape,
+        colors = CardDefaults.cardColors(containerColor = container, contentColor = scheme.onSurface),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .combinedClickable(
+                onLongClickLabel = stringResource(R.string.feature_rooms_color_action),
+                onLongClick = onLongClick,
+                onClick = onClick,
+            ),
+    ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             DeviceIcon(
                 name = room.icon?.name,
@@ -74,8 +116,8 @@ private fun RoomCard(room: RoomOutline, onClick: () -> Unit) {
                 fallback = FhemSymbols.Room,
                 contentDescription = null,
                 modifier = Modifier.size(28.dp),
-                tint = MaterialTheme.colorScheme.primary,
-                background = MaterialTheme.colorScheme.surfaceContainerHighest,
+                tint = color?.let { scheme.roomAccent(Color(it)) } ?: scheme.primary,
+                background = container,
             )
             Spacer(Modifier.width(12.dp))
             Column {

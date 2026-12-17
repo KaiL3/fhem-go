@@ -17,4 +17,19 @@
     <item quantity="other">%1$d charts</item>
   </plurals>
   <string name="feature_rooms_hidden">Hidden</string>
+  <string name="feature_rooms_color_action">Choose colour</string>
+  <string name="feature_rooms_color_title">Colour of %1$s</string>
+  <string name="feature_rooms_color_none">No colour</string>
+  <string name="feature_rooms_color_cancel">Cancel</string>
+  <string name="feature_rooms_color_teal">Teal</string>
+  <string name="feature_rooms_color_blue">Blue</string>
+  <string name="feature_rooms_color_indigo">Indigo</string>
+  <string name="feature_rooms_color_purple">Purple</string>
+  <string name="feature_rooms_color_pink">Pink</string>
+  <string name="feature_rooms_color_red">Red</string>
+  <string name="feature_rooms_color_orange">Orange</string>
+  <string name="feature_rooms_color_yellow">Yellow</string>
+  <string name="feature_rooms_color_green">Green</string>
+  <string name="feature_rooms_color_brown">Brown</string>
+  <string name="feature_rooms_color_grey">Grey</string>
 </resources>

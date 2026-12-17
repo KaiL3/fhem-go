@@ -138,6 +138,11 @@ warning colour, chart tile.*
 - Each card shows the room icon FHEMWEB shows in its menu (`roomIcons`,
   `ico<room>`, [2.8.6](02-fhem-interface.md#286-display-name-sorting-and-room-icons)),
   otherwise the app's room symbol.
+- A long press on a card chooses its colour (DEV-14): eleven fixed colours or
+  none. The card is tinted with it and the symbol takes it, a bit darker in
+  the light and lighter in the dark theme, so the text stays readable. The
+  colour belongs to the instance and stays in the app; a room renamed in FHEM
+  loses it.
 - Room view: at the top the room summary as chips; FHEM `group`s as sections,
   devices as rows (dense) or tiles (switchable). The room's charts at the end.
 

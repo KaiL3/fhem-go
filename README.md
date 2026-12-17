@@ -14,8 +14,8 @@ not published yet:
   (trusted per instance); warning for HTTP outside the home network.
 - Live connection over WebSocket or long poll with CSRF token, endpoint
   selection, reconnection and resynchronisation.
-- Rooms and groups as in FHEMWEB with FHEM's room icons, device tiles with
-  FHEM's presentation
+- Rooms and groups as in FHEMWEB with FHEM's room icons and room colours of
+  your choice, device tiles with FHEM's presentation
   (`stateFormat`, `devStateIcon`, `webCmd`, `widgetOverride` …), controls with
   optimistic display, device detail with readings, set/get commands,
   attributes and internals.
