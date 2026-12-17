@@ -322,20 +322,10 @@ These points follow from `FW_Read` and shape the design:
    same stream – without any link to the request. **The app therefore sends
    no commands over the WebSocket** and uses HTTP POST instead
    ([2.7](#27-sending-commands)).
-2. **Ping frames stay in the receive buffer.** FHEMWEB answers a ping with a
-   pong, but does not remove the ping frame from `$hash->{BUF}`. For pure
-   keep-alive pings this is not critical (every new ping triggers a pong
-   again, the buffer grows by a few bytes per ping). After a ping, however,
-   further client messages are never processed again – one more reason
-   for point 1. The pong always has an empty payload (RFC 6455 wants the
-   ping's payload back), and a pong sent by the client is executed as a FHEM
-   command like a text frame. The app's pings have no payload and it sends
-   no pongs, so neither matters to it. Reproduced on a local test instance
-   (trunk r31937) and reported in the FHEM forum on 2026-12-16.
-3. **Keep-alive is needed.** Without events FHEM sends nothing; NAT routers and
+2. **Keep-alive is needed.** Without events FHEM sends nothing; NAT routers and
    mobile networks drop idle connections. The app sends a WebSocket ping every
    30 s (OkHttp `pingInterval`); a missing pong leads to a reconnection.
-4. **Large messages.** The first block after connecting can be large and is
+3. **Large messages.** The first block after connecting can be large and is
    sent by FHEMWEB with a 16- or 64-bit length field; the client library has
    to support this (OkHttp does).
 

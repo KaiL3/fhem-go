@@ -441,9 +441,8 @@ charts. There is no server socket and no MockWebServer in the app.
 
 **ADR-1: Commands via HTTP, events via WebSocket.**
 FHEMWEB executes WebSocket messages as commands, but does not match answers
-to requests and processes no further client messages after a ping
-([details](02-fhem-interface.md#263-websocket-quirks)). HTTP POST gives
-unambiguous answers and status codes.
+to requests ([details](02-fhem-interface.md#263-websocket-quirks)). HTTP
+POST gives unambiguous answers and status codes.
 
 **ADR-2: Own chart renderer instead of a library.**
 Needed are gnuplot-like presentations (`steps`, `fsteps`, `histeps`, areas,

@@ -116,9 +116,9 @@ under [next steps](#next-steps). It has not been published yet.
   release workflow ([README](../README.md#releases)); Google Play optional.
 - **Repository:** own Git repository `fhem-go`, later public on GitHub under
   the account *KaiL3*; package and application ID `de.kail3.fhem.go`.
-- **Report to FHEM:** both FHEMWEB findings were reproduced on a local test
-  instance (trunk r31937) and reported in the FHEM forum on 2026-12-16
-  ([FHEM interface 2.6.2 and 2.6.3](02-fhem-interface.md#262-message-format)).
+- **Report to FHEM:** the fixed device list of the event stream was
+  reproduced on a local test instance (trunk r31937) and reported in the FHEM
+  forum on 2026-12-16 ([FHEM interface 2.6.2](02-fhem-interface.md#262-message-format)).
 
 ## Next steps
 
