@@ -294,24 +294,20 @@ class SessionManager internal constructor(
     }
 
     /**
-     * The devices were confirmed until the moment the session stopped being
-     * live, or when they were loaded on request.
+     * Follows the session's confirmation time (the cache's time until then)
+     * and whether the devices were loaded on request.
      */
     private suspend fun trackConfirmation(session: FhemSession) {
-        var wasLive = false
         session.state.collect { state ->
-            val live = state == ConnectionState.Live
-            if (wasLive && !live) lastConfirmed.value = Instant.now()
-            wasLive = live
+            // Before the new time: otherwise freshly loaded devices would look stale for a moment.
             when (state) {
-                ConnectionState.Manual -> {
-                    lastConfirmed.value = Instant.now()
-                    loadedOnRequest.value = true
-                }
+                ConnectionState.Manual -> loadedOnRequest.value = true
                 // A new load on its way: the devices loaded before stay as current as before.
                 in LOADING_STATES -> Unit
                 else -> loadedOnRequest.value = false
             }
+            // The session sets its time before its state, so it is current here.
+            session.confirmedAt.value?.let { lastConfirmed.value = it }
         }
     }
 
@@ -339,7 +335,12 @@ class SessionManager internal constructor(
             val changed = current.values.filter { device -> written[device.name].let { it !== device && it != device } }
             val removed = written.keys - current.keys
             if (changed.isEmpty() && removed.isEmpty() && !final) return
-            val confirmedAt = if (session.state.value == ConnectionState.Live) Instant.now() else lastConfirmed.value
+            // Read from the session: right after it stopped, the time above may not have followed yet.
+            val confirmedAt = if (session.state.value == ConnectionState.Live) {
+                Instant.now()
+            } else {
+                session.confirmedAt.value ?: lastConfirmed.value
+            }
             try {
                 deviceCache.write(id, changed, removed, confirmedAt)
                 written = current

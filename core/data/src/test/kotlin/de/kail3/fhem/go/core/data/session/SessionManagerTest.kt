@@ -161,6 +161,8 @@ class SessionManagerTest {
 
     @Test
     fun `loads on request instead of opening the event stream in manual mode`() = runBlocking<Unit> {
+        val cachedAt = Instant.parse("2026-12-14T18:30:00Z")
+        cache.write(home, emptyList(), emptyList(), cachedAt)
         settings.connectionMode.value = ConnectionMode.Manual
         server.login = FakeFhemServer.Login("app", "secret")
         credentials.savePassword(home, "secret".toCharArray())
@@ -169,8 +171,9 @@ class SessionManagerTest {
         manager.connectionState.await { it == ConnectionState.Manual }
         assertTrue(manager.manualMode.value)
         assertEquals(18, devices.observeStructure().await { it.isNotEmpty() }.size)
-        assertNotNull(manager.dataAsOf.await { it != null })
-        assertFalse(manager.dataStale.value)
+        // As of the load, and current as far as the mode promises.
+        manager.dataAsOf.await { it != null && it.isAfter(cachedAt) }
+        manager.dataStale.await { !it }
 
         manager.reconnectNow()
         eventually { server.loads() == 2 }
@@ -310,12 +313,15 @@ class SessionManagerTest {
 
         manager.connectionState.await { it == ConnectionState.AuthFailed }
         assertEquals(setOf("Cached_Lamp"), devices.observeStructure().await { it.isNotEmpty() }.keys)
-        assertEquals(asOf, manager.dataAsOf.value)
+        // Derived from the state: it follows a moment later.
+        manager.dataAsOf.await { it == asOf }
+        manager.dataStale.await { it }
 
         credentials.savePassword(home, "secret".toCharArray())
         manager.connectionState.await { it == ConnectionState.Live }
         assertEquals(18, devices.observeStructure().await { "Cached_Lamp" !in it }.size)
-        assertNull(manager.dataAsOf.value)
+        manager.dataAsOf.await { it == null }
+        manager.dataStale.await { !it }
     }
 
     @Test

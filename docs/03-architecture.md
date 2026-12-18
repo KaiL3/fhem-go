@@ -223,7 +223,9 @@ sequenceDiagram
    [FHEM interface](02-fhem-interface.md#262-message-format)).
 6. **Write the cache:** store changed devices in Room in batches every 2 s
    and when pausing. `cache_state` records when the cached devices were last
-   known to match FHEM; that is the time of the "As of" note.
+   known to match FHEM; that is the time of the "As of" note. The session
+   takes that time itself before it changes its state
+   (`FhemSession.confirmedAt`), so the write right after a stop has it.
 
 ### Lifecycle (foreground only)
 

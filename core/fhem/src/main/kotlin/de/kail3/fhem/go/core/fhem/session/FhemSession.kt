@@ -23,6 +23,7 @@ import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import java.io.IOException
+import java.time.Instant
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.pow
 import kotlin.random.Random
@@ -56,6 +57,16 @@ class FhemSession(
 
     private val connectionState = MutableStateFlow(ConnectionState.Paused)
     val state: StateFlow<ConnectionState> = connectionState.asStateFlow()
+
+    private val confirmed = MutableStateFlow<Instant?>(null)
+
+    /**
+     * When [devices] were last known to match FHEM: the moment the session
+     * stopped being live, or the last load in [SyncMode.Manual]; null before.
+     * While [state] is Live, they match now. It is set before [state]
+     * changes, so whoever sees the new state also sees the time.
+     */
+    val confirmedAt: StateFlow<Instant?> = confirmed.asStateFlow()
 
     private val failure = MutableStateFlow<Exception?>(null)
 
@@ -107,8 +118,7 @@ class FhemSession(
                     // Loading again is up to the user (or a network change).
                     mode == SyncMode.Manual -> waitForRequest(ConnectionState.Offline)
                     else -> {
-                        connectionState.value =
-                            if (error is EndpointUnreachable) ConnectionState.Offline else ConnectionState.Reconnecting
+                        moveTo(if (error is EndpointUnreachable) ConnectionState.Offline else ConnectionState.Reconnecting)
                         withTimeoutOrNull(backoff(failures++)) { reconnectRequests.receive() }
                     }
                 }
@@ -116,7 +126,7 @@ class FhemSession(
         } finally {
             client = null
             currentEndpoint.value = null
-            connectionState.value = ConnectionState.Paused
+            moveTo(ConnectionState.Paused)
             running.set(false)
         }
     }
@@ -174,7 +184,7 @@ class FhemSession(
     }
 
     private suspend fun connectAndSync(mode: SyncMode, onLive: () -> Unit): Nothing {
-        connectionState.value = ConnectionState.SelectingEndpoint
+        moveTo(ConnectionState.SelectingEndpoint)
         val candidates = endpoints.indices.sortedBy { if (it == preferred) -1 else it }
         val selected = try {
             selector.select(candidates.map { endpoints[it] })
@@ -199,11 +209,13 @@ class FhemSession(
                         failure.value = null
                         onLive()
                     }
-                    connectionState.value = when (phase) {
-                        SyncPhase.ConnectingStream -> ConnectionState.ConnectingStream
-                        SyncPhase.Syncing -> ConnectionState.Syncing
-                        SyncPhase.Live -> ConnectionState.Live
-                    }
+                    moveTo(
+                        when (phase) {
+                            SyncPhase.ConnectingStream -> ConnectionState.ConnectingStream
+                            SyncPhase.Syncing -> ConnectionState.Syncing
+                            SyncPhase.Live -> ConnectionState.Live
+                        },
+                    )
                 },
             ).run()
         } finally {
@@ -214,18 +226,25 @@ class FhemSession(
 
     /** Manual mode: one snapshot, then the connection only serves commands until cancelled. */
     private suspend fun loadOnce(client: FhemHttpClient, onLive: () -> Unit): Nothing {
-        connectionState.value = ConnectionState.Syncing
+        moveTo(ConnectionState.Syncing)
         devices.replaceAll(client.jsonList2())
         // Cleared first, as for Live: whoever sees Manual must not see the old failure.
         failure.value = null
         onLive()
-        connectionState.value = ConnectionState.Manual
+        confirmed.value = Instant.now()
+        moveTo(ConnectionState.Manual)
         awaitCancellation()
     }
 
     private suspend fun waitForRequest(state: ConnectionState) {
-        connectionState.value = state
+        moveTo(state)
         reconnectRequests.receive()
+    }
+
+    /** Changes [state]; leaving Live first records until when the devices were confirmed. */
+    private fun moveTo(next: ConnectionState) {
+        if (connectionState.value == ConnectionState.Live && next != ConnectionState.Live) confirmed.value = Instant.now()
+        connectionState.value = next
     }
 
     private fun backoff(failures: Int): Duration {

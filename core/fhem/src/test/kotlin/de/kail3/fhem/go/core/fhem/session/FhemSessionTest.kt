@@ -20,13 +20,16 @@ import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertInstanceOf
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
 import org.junit.jupiter.api.assertThrows
 import java.io.IOException
 import java.net.ServerSocket
+import java.time.Instant
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
@@ -196,6 +199,32 @@ class FhemSessionTest {
     }
 
     @Test
+    fun `records until when the devices were confirmed before it leaves Live`() {
+        val session = session()
+        withRunning(session) {
+            // Read in the very moment the state changes, as another thread may read it.
+            val confirmedWhenLeaving = CopyOnWriteArrayList<Instant?>()
+            launch(Dispatchers.Unconfined) {
+                var wasLive = false
+                session.state.collect { state ->
+                    if (wasLive && state != ConnectionState.Live) confirmedWhenLeaving += session.confirmedAt.value
+                    wasLive = state == ConnectionState.Live
+                }
+            }
+            session.state.await { it == ConnectionState.Live }
+            assertNull(session.confirmedAt.value)
+            val before = Instant.now()
+
+            server.closeEventStreams()
+
+            eventually { confirmedWhenLeaving.isNotEmpty() }
+            val confirmed = confirmedWhenLeaving.first()
+            assertNotNull(confirmed)
+            assertFalse(confirmed!!.isBefore(before))
+        }
+    }
+
+    @Test
     fun `loads the devices once without an event stream in manual mode`() {
         val session = session()
         withRunning(session, SyncMode.Manual) {
@@ -203,6 +232,7 @@ class FhemSessionTest {
 
             assertEquals(18, session.devices.structure.value.size)
             assertEquals(server.baseUrl, session.endpoint.value?.baseUrl)
+            assertNotNull(session.confirmedAt.value)
             assertEquals(listOf("GET", "jsonlist2"), server.requests.map { it.parameters["cmd"] ?: it.method })
             // The connection stays for commands.
             assertNull(session.withConnection { it.setValue("Radio_Volume", "40") })
