@@ -21,6 +21,17 @@
   <string name="feature_settings_connection_manual_description">Loads the states when the app opens and when you pull down or tap Refresh. Saves battery and data</string>
   <string name="feature_settings_about">About</string>
   <string name="feature_settings_version">Version</string>
+  <string name="feature_settings_crash_reports">Crash reports</string>
+  <string name="feature_settings_crash_reports_none">None. Crashes are only kept on this device</string>
+  <plurals name="feature_settings_crash_reports_count">
+    <item quantity="one">%1$d report from %2$s</item>
+    <item quantity="other">%1$d reports, the latest from %2$s</item>
+  </plurals>
+  <string name="feature_settings_crash_reports_hint">The reports stay on this device until you share them. Known secrets such as passwords and CSRF tokens are removed; check the text for device names or addresses you do not want to pass on.</string>
+  <string name="feature_settings_crash_reports_share">Share</string>
+  <string name="feature_settings_crash_reports_delete">Delete</string>
+  <string name="feature_settings_crash_reports_close">Close</string>
+  <string name="feature_settings_crash_reports_subject">%1$s crash report</string>
   <string name="feature_settings_license">Licence</string>
   <string name="feature_settings_license_text">GNU General Public License, version 3 or later. Free software without any warranty.</string>
   <string name="feature_settings_fhem">FHEM</string>

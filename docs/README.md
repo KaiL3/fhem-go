@@ -73,7 +73,7 @@ are easy to change:
 - **UI languages** English and German.
 - **No telemetry** and no third-party analytics services.
 
-Further open questions (name, crash reporting) are in the
+Further open questions (name, minimum FHEM version) are in the
 [roadmap](07-roadmap.md#open-questions).
 
 ### Minimum version Android 13 (minSdk 33)

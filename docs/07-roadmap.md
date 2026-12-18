@@ -98,14 +98,12 @@ under [next steps](#next-steps). It has not been published yet.
    `fhem-go`). The use of "FHEM" in the name is being clarified with the FHEM
    community; the name "FHEM Go" was suggested in these talks. The outcome
    has to be settled before the first release.
-2. **Crash reports:** only local as planned, or additionally optional by
-   e-mail (e.g. ACRA, without a server)?
-3. **Minimum FHEM version:** is "current FHEM with `featurelevel` ≥ 5.8"
+2. **Minimum FHEM version:** is "current FHEM with `featurelevel` ≥ 5.8"
    enough, or should older installations without a CSRF token be tested
    explicitly? `csrfToken none` is already covered by the tests; the releases
    5.8 to 6.5 are tagged in `fhem-mirror` and can be tried on the local test
    instance.
-4. **Background notifications:** for the later extension – rather a permanent
+3. **Background notifications:** for the later extension – rather a permanent
    connection (simple, costs battery) or push via UnifiedPush/ntfy (frugal,
    needs configuration in FHEM)?
 
@@ -120,6 +118,9 @@ under [next steps](#next-steps). It has not been published yet.
 - **Report to FHEM:** the fixed device list of the event stream was
   reproduced on a local test instance (trunk r31937) and reported in the FHEM
   forum on 2026-12-16 ([FHEM interface 2.6.2](02-fhem-interface.md#262-message-format)).
+- **Crash reports:** only local; the user reads them in the app and shares
+  them with Android's share sheet. Sending by e-mail would need a mail server
+  and is not planned for now ([security 4.7](04-security.md#47-logging-and-privacy)).
 
 ## Next steps
 
@@ -127,12 +128,9 @@ Before the first beta:
 
 1. **Store screenshots** from the demo mode for `fastlane/metadata/android/`,
    so that they show no private data.
-2. **Local crash log** as planned in
-   [security 4.7](04-security.md#47-logging-and-privacy); version 0.1.0 does
-   not write one yet (see open question 2).
-3. Settle the open questions 1–3 and confirm the
+2. Settle the open questions 1 and 2 and confirm the
    [assumptions](README.md#assumptions-please-confirm-or-correct).
-4. Publish the repository on GitHub and set up the environment `release`
+3. Publish the repository on GitHub and set up the environment `release`
    ([README](../README.md#releases)); then the maintainer pushes the first
    beta tag.
 

@@ -17,7 +17,7 @@ hard.
 | Shoulder surfing / recents | Preview in the recents screen | Optional `FLAG_SECURE`, preview hidden while the app lock is active |
 | Command injection | Value with `;` in a text field | `CommandBuilder` with name check and `;` escaping ([2.7](02-fhem-interface.md#27-sending-commands)) |
 | Manipulated server responses | Compromised proxy delivers prepared data | All server data counts as untrusted: no rendering of FHEM HTML, SVG without script execution, tolerant parsers with size limits |
-| Leaks via logs | Logcat, crash reports | No credentials and command values in logs; no automatic crash reports |
+| Leaks via logs | Logcat, crash reports | No credentials and command values in logs; crash reports stay on the device without known secrets until the user shares them |
 
 ## 4.2 Storing the credentials
 
@@ -175,6 +175,7 @@ Dialog on first contact ("trust on first use"):
 | DataStore | App settings | yes |
 | `cache.db` | Device cache, plot definitions | no (reloaded) |
 | `secrets.db` | Encrypted passwords and headers | **no** |
+| `crash-reports/` | Up to five crash reports, in the folder without backup ([4.7](#47-logging-and-privacy)) | no |
 
 - Implemented via `dataExtractionRules` (cloud backup and device transfer).
 - After a restore the instances are present and show "Password required".
@@ -201,8 +202,17 @@ Dialog on first contact ("trust on first use"):
 - Debug builds use the OkHttp logging interceptor only with
   `redactHeader("Authorization")` and a redacted `fwcsrf`.
 - No third-party analytics or crash services. Crashes end up in a local file
-  that the user can share themselves if needed (reviewed and without
-  credentials). Version 0.1.0 does not write this file yet.
+  that the user can share themselves if needed: `CrashLog` (`core:data`)
+  writes an uncaught exception to a text file in the app's folder without
+  backup (`noBackupFilesDir`) and then hands it on to Android, which ends
+  the app as usual. A report holds the app version, Android version, device
+  model, time, thread and stack trace. User and password in URLs, `fwcsrf`
+  tokens, `cmd` values and `Authorization` values are replaced with `***`;
+  the newest five reports of at most 16 KiB each are kept.
+- Under Settings › About › Crash reports the user reads the reports, shares
+  them with Android's share sheet or deletes them. The dialog asks them to
+  check the text for device names or addresses before sharing. Nothing is
+  sent automatically, and the app contains no address to send to.
 - The app connects only to the configured endpoints. There are no other
   servers, no update check and no fonts from the network.
 
@@ -224,6 +234,7 @@ The app shows a copyable recommendation in the setup wizard
 ## 4.9 Release checklist
 
 - [ ] No secrets in logs (automated test with log capture).
+- [ ] No secrets in crash reports (`CrashLogTest`).
 - [ ] `secrets.db` and `cache.db` not in backups (test with `bmgr`).
 - [ ] A certificate change triggers the warning (MockWebServer with two
       certificates).

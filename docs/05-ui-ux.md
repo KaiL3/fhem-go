@@ -235,7 +235,9 @@ Details in [Charts](06-charts.md). In landscape, full screen with all tools.
 - **Security:** app lock, lock timeout, prevent screenshots. Own certificate
   authorities are trusted per instance in the instance editor, not globally.
 - **Instances:** manage, order, endpoints, certificates, console on/off.
-- **About:** version, licences, help for the FHEM configuration.
+- **About:** version, crash reports (read, share or delete the reports kept
+  on the device; [security 4.7](04-security.md#47-logging-and-privacy)),
+  licences, help for the FHEM configuration.
 
 ## 5.4 Tile types
 

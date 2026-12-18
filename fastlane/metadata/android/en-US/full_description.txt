@@ -11,6 +11,7 @@ Features
 • Native charts for your SVG plots: time ranges as in FHEMWEB, zoom, crosshair, legend, two y axes
 • HTTPS including FHEM's self-signed certificates (fingerprint check and pinning) and your own certificate authority, login via the allowed module
 • Passwords encrypted with the Android Keystore and never part of a backup
+• Crash reports stay on your phone; you read them and decide whether to share them
 • A demo house to try the app without FHEM
 
 Requirements

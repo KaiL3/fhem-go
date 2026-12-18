@@ -11,6 +11,7 @@ Funktionen
 • Native Diagramme für deine SVG-Plots: Zeiträume wie in FHEMWEB, Zoom, Fadenkreuz, Legende, zwei y-Achsen
 • HTTPS auch mit FHEMs selbst signierten Zertifikaten (Fingerabdruck prüfen und anheften) und eigener Zertifizierungsstelle, Anmeldung über das allowed-Modul
 • Passwörter verschlüsselt mit dem Android Keystore und nie Teil einer Sicherung
+• Absturzberichte bleiben auf deinem Handy; du liest sie und entscheidest, ob du sie teilst
 • Ein Demo-Haus zum Ausprobieren ohne FHEM
 
 Voraussetzungen

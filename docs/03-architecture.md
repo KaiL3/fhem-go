@@ -117,6 +117,7 @@ pure Kotlin: there it is tested on the JVM with JUnit 5 and the
 | `SessionManager` | core:data | Holds the active `FhemSession`, creates a new one when the instance, its endpoints, user name or password change, runs it while the app is in the foreground and reconnects on network changes |
 | `ConnectionTester` | core:data | Connection test of the instance wizard: connect (reachability, TLS, login, CSRF), `jsonlist2`, event stream |
 | `DeviceRepository` | core:data | Devices and commands of the active instance for the feature modules; follows instance switches |
+| `CrashLog` | core:data | Writes uncaught exceptions to local text files without known secrets and keeps the newest five ([security 4.7](04-security.md#47-logging-and-privacy)) |
 | `FhemSession` | core:fhem | Runtime object of a connected instance: endpoint selection, connection state, backoff, `DeviceStore`, `SyncEngine` |
 | `EndpointSelector` | core:fhem | "Happy Eyeballs" over the endpoints of an instance |
 | `DeviceStore` | core:fhem | In-memory state of all devices; one `StateFlow` per device plus a structure flow (`DeviceOutline`) for lists |

@@ -21,6 +21,17 @@
   <string name="feature_settings_connection_manual_description">Lädt die Zustände beim Öffnen der App und wenn du nach unten ziehst oder auf Aktualisieren tippst. Spart Akku und Datenvolumen</string>
   <string name="feature_settings_about">Über</string>
   <string name="feature_settings_version">Version</string>
+  <string name="feature_settings_crash_reports">Absturzberichte</string>
+  <string name="feature_settings_crash_reports_none">Keine. Abstürze werden nur auf diesem Gerät gespeichert</string>
+  <plurals name="feature_settings_crash_reports_count">
+    <item quantity="one">%1$d Bericht vom %2$s</item>
+    <item quantity="other">%1$d Berichte, der neueste vom %2$s</item>
+  </plurals>
+  <string name="feature_settings_crash_reports_hint">Die Berichte bleiben auf diesem Gerät, bis du sie teilst. Bekannte Geheimnisse wie Passwörter und CSRF-Token werden entfernt; prüfe den Text auf Gerätenamen oder Adressen, die du nicht weitergeben möchtest.</string>
+  <string name="feature_settings_crash_reports_share">Teilen</string>
+  <string name="feature_settings_crash_reports_delete">Löschen</string>
+  <string name="feature_settings_crash_reports_close">Schließen</string>
+  <string name="feature_settings_crash_reports_subject">%1$s Absturzbericht</string>
   <string name="feature_settings_license">Lizenz</string>
   <string name="feature_settings_license_text">GNU General Public License, Version 3 oder neuer. Freie Software ohne jede Gewährleistung.</string>
   <string name="feature_settings_fhem">FHEM</string>
