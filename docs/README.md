@@ -55,6 +55,10 @@ The app skeleton lives one level up; its structure and first steps are in the
 | Licence | GPL-3.0-or-later; only dependencies with a FOSS licence, no FHEM code in the app | Copyleft as usual around FHEM, compatible with Android's Apache-2.0 libraries |
 | Distribution | F-Droid as the main channel, source code public on GitHub (account *KaiL3*); Google Play remains possible | No Google Play Services or Firebase; the build rejects non-free libraries |
 | Android version | Android 13 and newer (minSdk 33), see [below](#minimum-version-android-13-minsdk-33) | Less legacy; app language and protection of the app preview come from the system |
+| FHEM version | Current FHEM with FHEMWEB and `featurelevel` ≥ 5.8 (NFR-10); older installations are not tested explicitly | The CSRF token exists from 5.8; `csrfToken none` still works and is covered by the tests |
+| Name | **FHEM Go**, repository `fhem-go`, package `de.kail3.fhem.go` | Suggested in the talks with the FHEM community; other FHEM clients carry "FHEM" in their names as well |
+| Languages | English as the default, German as a translation | The FHEM community is largely German-speaking; English opens the app to everyone else |
+| Privacy | No telemetry, no third-party analytics or crash services; crash reports stay on the device until the user shares them | Nothing about the house leaves the phone except to the user's own FHEM |
 
 ## Conventions
 
@@ -65,18 +69,7 @@ The app skeleton lives one level up; its structure and first steps are in the
 - UI texts live in `strings.xml` (English as default, German as translation),
   never in code.
 
-## Assumptions (please confirm or correct)
-
-These points were set without asking because they are common defaults. They
-are easy to change:
-
-- **UI languages** English and German.
-- **No telemetry** and no third-party analytics services.
-
-Further open questions (name, minimum FHEM version) are in the
-[roadmap](07-roadmap.md#open-questions).
-
-### Minimum version Android 13 (minSdk 33)
+## Minimum version Android 13 (minSdk 33)
 
 Android 8.0 was assumed at first. Android 13 brings concrete advantages for
 this app:

@@ -90,27 +90,26 @@ under [next steps](#next-steps). It has not been published yet.
 | Self-signed certificates | Users do not understand the dialog | Clear wizard, instructions for comparing the fingerprint |
 | Quirks of FHEMWEB | Lost events, blocked WebSocket | Avoided by design (ADR-1, rebuilding the stream), report to FHEM |
 | Keystore behaviour of individual manufacturers | Password cannot be decrypted | StrongBox → TEE fallback, catch exceptions, ask for the password again |
-| Trademark rights to the name "FHEM" | Renaming after publication | Being clarified with the FHEM community, who suggested the name "FHEM Go"; settle before the first release (see open questions) |
+| Trademark rights to the name "FHEM" | Renaming after publication | Settled: the FHEM community suggested the name "FHEM Go"; other FHEM clients carry "FHEM" in their names as well (see decided questions) |
 
 ## Open questions
 
-1. **Name and icon:** the app is called **FHEM Go** (repository
-   `fhem-go`). The use of "FHEM" in the name is being clarified with the FHEM
-   community; the name "FHEM Go" was suggested in these talks. The outcome
-   has to be settled before the first release.
-2. **Minimum FHEM version:** is "current FHEM with `featurelevel` ≥ 5.8"
-   enough, or should older installations without a CSRF token be tested
-   explicitly? `csrfToken none` is already covered by the tests; the releases
-   5.8 to 6.5 are tagged in `fhem-mirror` and can be tried on the local test
-   instance.
-3. **Background notifications:** for the later extension – rather a permanent
+1. **Background notifications:** for the later extension – rather a permanent
    connection (simple, costs battery) or push via UnifiedPush/ntfy (frugal,
    needs configuration in FHEM)?
 
 ## Decided questions
 
+- **Name:** **FHEM Go** (repository `fhem-go`). The name was suggested in
+  the talks with the FHEM community; other FHEM clients carry "FHEM" in
+  their names as well.
 - **Licence:** GPL-3.0-or-later, FOSS dependencies only
   ([overview](README.md#key-decisions)).
+- **Minimum FHEM version:** current FHEM with `featurelevel` ≥ 5.8 (NFR-10).
+  Older installations are not tested explicitly; `csrfToken none` stays
+  covered by the tests.
+- **Languages and privacy:** English and German; no telemetry and no
+  third-party analytics services ([overview](README.md#key-decisions)).
 - **Distribution:** F-Droid as the main channel; GitHub releases built by the
   release workflow ([README](../README.md#releases)); Google Play optional.
 - **Repository:** own Git repository `fhem-go`, later public on GitHub under
@@ -124,13 +123,9 @@ under [next steps](#next-steps). It has not been published yet.
 
 ## Next steps
 
-Before the first beta:
-
-1. Settle the open questions 1 and 2 and confirm the
-   [assumptions](README.md#assumptions-please-confirm-or-correct).
-2. Publish the repository on GitHub and set up the environment `release`
-   ([README](../README.md#releases)); then the maintainer pushes the first
-   beta tag.
+Before the first beta: publish the repository on GitHub and set up the
+environment `release` ([README](../README.md#releases)); then the maintainer
+pushes the first beta tag.
 
 After that: store screenshots from the demo mode for
 `fastlane/metadata/android/` (no private data) and the request in
