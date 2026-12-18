@@ -362,7 +362,7 @@ device row (room view) this means:
 | Icon on the left | Match in `devStateIcon` (icon and colour, per state) › `icon` › icon of the tile type |
 | Tap on the icon | Command of the `devStateIcon` rule (with a widget → bottom sheet, `noFhemwebLink` → no action) › toggle on `on`/`off` |
 | Name | `alias_<room>` › `alias` › device name |
-| State | `showtime` → "3 min ago" › `STATE` (can be multi-line); colour from `devStateIcon`/`devStateStyle`; hidden with `hideState` |
+| State | `showtime` → "3 min ago" › `STATE` (can be multi-line, all lines are shown); colour from `devStateIcon`/`devStateStyle`; hidden with `hideState` |
 | Controls | `webCmd` with `webCmdLabel` and `cmdIcon` › module `webCmd` › FHEMWEB default › automatic tile type; a switch or the shutter keys sit at the end of the title line |
 | Tap on the row | Device detail |
 

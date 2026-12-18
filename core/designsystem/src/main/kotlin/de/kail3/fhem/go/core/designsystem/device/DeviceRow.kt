@@ -104,7 +104,8 @@ fun DeviceRow(
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        for (line in presentation.stateLines.take(MAX_STATE_LINES)) {
+                        // All lines, as FHEMWEB shows them.
+                        for (line in presentation.stateLines) {
                             Text(line, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
@@ -179,5 +180,3 @@ private fun StateIconButton(
         )
     }
 }
-
-private const val MAX_STATE_LINES = 4

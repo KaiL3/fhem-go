@@ -345,6 +345,19 @@ class PresentationTest {
         assertTrue(presentation.isActive)
     }
 
+    @Test
+    fun `shows every STATE line with white space as FHEMWEB's HTML does`() {
+        val device = synthetic(
+            "",
+            state = "Room: 19.7 °C<br> Flow:  32.4 °C<br>&nbsp;Return: 29.6 °C<br>Boiler: 42.4 °C<br>Tank: 44.4 °C ",
+        )
+
+        assertEquals(
+            listOf("Room: 19.7 °C", "Flow: 32.4 °C", "\u00A0Return: 29.6 °C", "Boiler: 42.4 °C", "Tank: 44.4 °C"),
+            DevicePresentationResolver.resolve(device).stateLines,
+        )
+    }
+
     // --- App-style controls (docs/05-ui-ux.md, 5.6) ---
 
     private fun appStyle(device: Device, room: String? = null) =

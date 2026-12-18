@@ -538,7 +538,9 @@ on `set`. This also applies to the Perl form
 **`STATE`** comes fully computed from FHEM (including `stateFormat` and
 `eventMap`). Two special cases: `STATE` can be multi-line (FHEMWEB then shows
 one icon per line), and it can contain HTML – the app strips the tags and
-shows the text.
+shows the text with white space as HTML shows it: runs collapse to one
+space, spaces at the start and end of a line vanish, `&nbsp;` stays. Like
+FHEMWEB, the app shows every line.
 
 **`devStateIcon`, first form:** space-separated rules
 `regex:icon[@fillcolour[@strokecolour]]:command` (`FW_dev2image`):

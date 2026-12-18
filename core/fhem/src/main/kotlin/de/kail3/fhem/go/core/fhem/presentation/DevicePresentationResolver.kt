@@ -53,7 +53,10 @@ object DevicePresentationResolver {
         val hasOwnDisplay = listOf("stateFormat", "webCmd", "devStateIcon").any { !device.attributes[it].isNullOrEmpty() } ||
             !device.internals["webCmd"].isNullOrEmpty() || !device.internals["devStateIcon"].isNullOrEmpty()
 
-        var stateLines = stripHtml(device.state).split('\n').map { it.trimEnd() }.filter { it.isNotEmpty() }
+        // FHEMWEB shows STATE as HTML: runs of white space collapse, at the start and end of a line they vanish.
+        var stateLines = stripHtml(device.state).split('\n')
+            .map { it.replace(HTML_WHITE_SPACE, " ").trim(' ') }
+            .filter { it.isNotEmpty() }
         var icon: StateIcon? = null
         var action: IconAction = IconAction.None
 
@@ -462,15 +465,23 @@ object DevicePresentationResolver {
     private fun String.perlSplit(separator: Char): List<String> = split(separator).dropLastWhile { it.isEmpty() }
 
     /** A `webCmdLabel` entry as text: FHEMWEB writes it as HTML, so tags go and white space collapses. */
-    private fun caption(label: String): String? = stripHtml(label).replace(WHITE_SPACE, " ").trim().ifEmpty { null }
+    private fun caption(label: String): String? =
+        stripHtml(label).replace(NO_BREAK_SPACE, ' ').replace(WHITE_SPACE, " ").trim().ifEmpty { null }
 
+    private const val NO_BREAK_SPACE = '\u00A0'
     private val WHITE_SPACE = Regex("\\s+")
+
+    /** White space that collapses in HTML; `&nbsp;` does not. */
+    private val HTML_WHITE_SPACE = Regex("[ \\t\\r\\f]+")
     private val TAG = Regex("<[^>]*>")
     private val BREAK = Regex("<br\\s*/?>", RegexOption.IGNORE_CASE)
 
-    /** `STATE` may contain HTML: line breaks become new lines, other tags are removed. */
+    /**
+     * `STATE` may contain HTML: line breaks become new lines, other tags are
+     * removed, `&nbsp;` becomes a no-break space.
+     */
     fun stripHtml(text: String): String = text.replace(BREAK, "\n").replace(TAG, "")
-        .replace("&nbsp;", " ").replace("&deg;", "°").replace("&lt;", "<").replace("&gt;", ">")
+        .replace("&nbsp;", NO_BREAK_SPACE.toString()).replace("&deg;", "°").replace("&lt;", "<").replace("&gt;", ">")
         .replace("&quot;", "\"").replace("&amp;", "&")
 }
 
