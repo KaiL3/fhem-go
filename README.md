@@ -217,7 +217,7 @@ table as well. As of December 2026, matched to each other:
 |-----------|---------|
 | Gradle | 9.9.4 |
 | Android Gradle Plugin | 9.5.3 (with built-in Kotlin, no `kotlin-android` plugin any more) |
-| Kotlin / KSP | 2.4.21 / 2.3.15 |
+| Kotlin / KSP | 2.5.0 / 2.3.16 |
 | Compose BOM | 2026.12.00 (Compose 1.13, Material 3 1.5) |
 | Hilt / Room | 2.61 / 2.8.5 |
 | OkHttp (with Okio 3.18.1) | 5.5.1 |
