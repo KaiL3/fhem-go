@@ -57,7 +57,7 @@ class FhemSession(
 
     private val failure = MutableStateFlow<Exception?>(null)
 
-    /** The failure behind the current state; cleared once the session is live again. */
+    /** The failure behind the current state; cleared before [state] turns Live again. */
     val lastError: StateFlow<Exception?> = failure.asStateFlow()
 
     private val currentEndpoint = MutableStateFlow<FhemEndpoint?>(null)
@@ -171,14 +171,15 @@ class FhemSession(
                 events = { stream.events() },
                 store = devices,
                 onPhase = { phase ->
+                    // Clear the failure first: whoever sees Live must not see it any more.
+                    if (phase == SyncPhase.Live) {
+                        failure.value = null
+                        onLive()
+                    }
                     connectionState.value = when (phase) {
                         SyncPhase.ConnectingStream -> ConnectionState.ConnectingStream
                         SyncPhase.Syncing -> ConnectionState.Syncing
                         SyncPhase.Live -> ConnectionState.Live
-                    }
-                    if (phase == SyncPhase.Live) {
-                        failure.value = null
-                        onLive()
                     }
                 },
             ).run()

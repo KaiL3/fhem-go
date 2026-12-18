@@ -77,6 +77,18 @@ class FhemSessionTest {
         return states
     }
 
+    /**
+     * Records [FhemSession.lastError] each time the state turns Live, in the very
+     * moment it does, as a collector on another thread may see it.
+     */
+    private fun CoroutineScope.recordErrorsWhenLive(session: FhemSession): List<Exception?> {
+        val errors = CopyOnWriteArrayList<Exception?>()
+        launch(Dispatchers.Unconfined) {
+            session.state.collect { if (it == ConnectionState.Live) errors += session.lastError.value }
+        }
+        return errors
+    }
+
     private suspend fun eventually(condition: () -> Boolean) = withTimeout(5.seconds) {
         while (!condition()) delay(20.milliseconds)
     }
@@ -142,6 +154,7 @@ class FhemSessionTest {
         server.login = FakeFhemServer.Login("app", "secret")
         val session = session(FhemEndpoint(server.baseUrl, FhemCredentials("app", "wrong")))
         withRunning(session) {
+            val errorsWhenLive = recordErrorsWhenLive(session)
             session.state.await { it == ConnectionState.AuthFailed }
             assertInstanceOf(FhemAuthException::class.java, session.lastError.value)
             val attempts = server.requests.size
@@ -153,6 +166,9 @@ class FhemSessionTest {
             session.reconnectNow()
             session.state.await { it == ConnectionState.Live }
             assertNull(session.lastError.value)
+            // Whoever reacts to Live at once must not see the old error either.
+            eventually { errorsWhenLive.isNotEmpty() }
+            assertEquals(listOf(null), errorsWhenLive)
         }
     }
 
