@@ -3,35 +3,36 @@
 [← Overview](README.md)
 
 Sizes are relative (S/M/L) and serve to order the work, not as a schedule
-commitment.
+commitment. The last column shows the state: ✅ done, 🚧 partly done (the
+row says what is still open); empty means planned.
 
 ## Phase 0 – Foundations
 
-| Package | Contents | Size |
-|---------|----------|------|
-| Project setup | Gradle modules as in the [architecture](03-architecture.md#33-module-structure), version catalog, convention plugins, Detekt/ktlint, CI. **Skeleton created** ([project README](../README.md)), Gradle wrapper generated, first build with unit tests successful; CI with GitHub Actions and Renovate set up ([architecture 3.14](03-architecture.md#314-build-and-ci)); open: Detekt/ktlint | M |
-| Test data | Save `jsonlist2` responses, event recordings and log data as fixtures. **Done for `jsonlist2` and events:** recorded read-only from a real installation and anonymised (`core/testing`, see its fixture README); open: log data and `.gplot` files for the charts | S |
-| `core:fhem` parsers | `JsonList2Parser`, `EventLineParser`, `WidgetSpecParser`, `CommandBuilder` with unit tests. **Done**, tested against the recorded fixtures | M |
-| `FakeFhemServer` | MockWebServer-based FHEM simulator (HTTP, CSRF, WebSocket) for tests. **Done** (`core/testing`: Basic Auth, redirect, CSRF in header or page, `jsonlist2` from the fixture, WebSocket and long poll) | M |
-| Demo mode | INS-09: try the app without an own FHEM. **Done** without a server: `DemoFhem` (`core:demo`) answers the host `demo.invalid` inside the app's OkHttp client, from a simulated house with moving shutters, a heating thermostat, sensors and two charts ([architecture 3.12](03-architecture.md#312-test-strategy)) | M |
-| Connection layer | `FhemEndpoint`, `FhemHttpClient`, `FhemEventStream` in `core:fhem` with protocol tests. **Done** (OkHttp 5.5.1) | M |
-| Design system basics | Theme, colours, typography, `FhemSlider`, tile skeleton, screenshot tests. **Done** except the screenshot tests: theme with system colours or the app's teal scheme in light and dark, `FhemSlider`, device rows with tile colours; open: screenshot tests (Roborazzi, a new library) | M |
+| Package | Contents | Size | Status |
+|---------|----------|------|:------:|
+| Project setup | Gradle modules as in the [architecture](03-architecture.md#33-module-structure), version catalog, convention plugins, Detekt/ktlint, CI. Skeleton created ([project README](../README.md)), Gradle wrapper generated, first build with unit tests successful; CI with GitHub Actions and Renovate set up ([architecture 3.14](03-architecture.md#314-build-and-ci)); open: Detekt/ktlint | M | 🚧 |
+| Test data | Save `jsonlist2` responses, event recordings and log data as fixtures. For `jsonlist2` and events: recorded read-only from a real installation and anonymised (`core/testing`, see its fixture README); open: log data and `.gplot` files for the charts | S | 🚧 |
+| `core:fhem` parsers | `JsonList2Parser`, `EventLineParser`, `WidgetSpecParser`, `CommandBuilder` with unit tests, tested against the recorded fixtures | M | ✅ |
+| `FakeFhemServer` | MockWebServer-based FHEM simulator (HTTP, CSRF, WebSocket) for tests (`core/testing`): Basic Auth, redirect, CSRF in header or page, `jsonlist2` from the fixture, WebSocket and long poll | M | ✅ |
+| Demo mode | INS-09: try the app without an own FHEM, without a server: `DemoFhem` (`core:demo`) answers the host `demo.invalid` inside the app's OkHttp client, from a simulated house with moving shutters, a heating thermostat, sensors and two charts ([architecture 3.12](03-architecture.md#312-test-strategy)) | M | ✅ |
+| Connection layer | `FhemEndpoint`, `FhemHttpClient`, `FhemEventStream` in `core:fhem` with protocol tests (OkHttp 5.5.1) | M | ✅ |
+| Design system basics | Theme, colours, typography, `FhemSlider`, tile skeleton, screenshot tests. Theme with system colours or the app's teal scheme in light and dark, `FhemSlider`, device rows with tile colours; open: screenshot tests (Roborazzi, a new library) | M | 🚧 |
 
 **Result:** a working skeleton; the core logic is tested against real FHEM
 data.
 
 ## Phase 1 – MVP
 
-| Package | Requirements | Size |
-|---------|--------------|------|
-| Instance management + wizard | INS-01…05. **Done** as a single editor screen with connection test instead of a multi-step wizard; cache per instance in `cache.db` | M |
-| Secure credentials, TLS with pinning | SEC-01…04. **Done**, including certificate authorities the user installed: trusted per instance (switch in the editor, offered in the certificate dialog) | M |
-| Session, endpoint, CSRF, event stream, synchronisation (connection layer from phase 0 already done) | EVT-01…04, EVT-06. **Done**, including the connection modes live, live on Wi-Fi only and manual ([architecture 3.6](03-architecture.md#manual-mode-evt-06)) | L |
-| Rooms, groups, devices, tile types, FHEMWEB presentation (`webCmd`, `devStateIcon` …) | DEV-01…04, DEV-12, DEV-14. **Done** for rooms, groups, devices and the FHEMWEB presentation, including room icons (`roomIcons`, `ico<room>`), room colours chosen in the app (DEV-14), `cmdIcon`, `uzsuToggle`, `iconSwitch`, the shutter widgets and the setting *App-style controls* ([UI 5.6](05-ui-ux.md#56-mapping-fhem-widgets)). The tile type is detected, but in 0.1.0 it only chooses the fallback icon and marks the shutter keys; the controls per tile type follow in phase 2 | L |
-| Controls including sliders, optimistic display | DEV-05, DEV-07. **Done**; sliders send when released, the choice of continuous sending per device comes with the overrides (DEV-09). Known: a switch can flip back for a moment if another reading of the device changes before the confirmation. The finer slider behaviour follows in phase 2 | L |
-| Device detail | DEV-06. **Done** | M |
-| Charts: gplot parser, data retrieval, renderer, time ranges, crosshair/zoom | CHT-01…04. **Done**; the time range calculation is checked against 900 values computed by FHEM's own `SVG_calcOffsets` | L |
-| Publication on F-Droid: store texts under `fastlane/metadata/android/`, reproducible release build, signing key, request in `fdroiddata` | **Prepared:** store texts (English, German), release build with R8 and optional signing from `keystore.properties`, no dependency metadata in the APK, GitHub releases from version tags with betas as pre-releases ([README](../README.md#releases)); open: screenshots, public repository, request in `fdroiddata` after talking to the F-Droid team | M |
+| Package | Requirements | Size | Status |
+|---------|--------------|------|:------:|
+| Instance management + wizard | INS-01…05. A single editor screen with connection test instead of a multi-step wizard; cache per instance in `cache.db` | M | ✅ |
+| Secure credentials, TLS with pinning | SEC-01…04, including certificate authorities the user installed: trusted per instance (switch in the editor, offered in the certificate dialog) | M | ✅ |
+| Session, endpoint, CSRF, event stream, synchronisation (connection layer from phase 0 already done) | EVT-01…04, EVT-06, including the connection modes live, live on Wi-Fi only and manual ([architecture 3.6](03-architecture.md#manual-mode-evt-06)) | L | ✅ |
+| Rooms, groups, devices, tile types, FHEMWEB presentation (`webCmd`, `devStateIcon` …) | DEV-01…04, DEV-12, DEV-14. Rooms, groups, devices and the FHEMWEB presentation, including room icons (`roomIcons`, `ico<room>`), room colours chosen in the app (DEV-14), `cmdIcon`, `uzsuToggle`, `iconSwitch`, the shutter widgets and the setting *App-style controls* ([UI 5.6](05-ui-ux.md#56-mapping-fhem-widgets)). The tile type is detected, but in 0.1.0 it only chooses the fallback icon and marks the shutter keys; the controls per tile type follow in phase 2 | L | ✅ |
+| Controls including sliders, optimistic display | DEV-05, DEV-07. Sliders send when released, the choice of continuous sending per device comes with the overrides (DEV-09). Known: a switch can flip back for a moment if another reading of the device changes before the confirmation. The finer slider behaviour follows in phase 2 | L | ✅ |
+| Device detail | DEV-06 | M | ✅ |
+| Charts: gplot parser, data retrieval, renderer, time ranges, crosshair/zoom | CHT-01…04. The time range calculation is checked against 900 values computed by FHEM's own `SVG_calcOffsets` | L | ✅ |
+| Publication on F-Droid: store texts under `fastlane/metadata/android/`, reproducible release build, signing key, request in `fdroiddata` | Prepared: store texts (English, German), release build with R8 and optional signing from `keystore.properties`, no dependency metadata in the APK, GitHub releases from version tags with betas as pre-releases ([README](../README.md#releases)); open: screenshots, public repository, request in `fdroiddata` after talking to the F-Droid team | M | 🚧 |
 
 **Result:** the first published version – first as a beta via GitHub
 releases, then on F-Droid. **Status:** version 0.1.0 covers this phase except
@@ -40,32 +41,32 @@ under [next steps](#next-steps). It has not been published yet.
 
 ## Phase 2 – Convenience
 
-| Package | Requirements | Size |
-|---------|--------------|------|
-| Favourite dashboards with edit mode | DSH-01…04 | L |
-| Event monitor | EVT-05 | S |
-| Global search | DEV-08 | S |
-| Overrides per device, including the precedence FHEM presentation or app automatic mapping | DEV-09 | S |
-| Controls by tile type where FHEM sets none ([UI 5.4](05-ui-ux.md#54-tile-types)): tap to switch, drag across the row to dim, fill level, vertical slider for shutters, thermostat with − / + and a circular slider in the detail | DEV-04 | M |
-| Slider details ([UI 5.5](05-ui-ux.md#55-sliders)): value bubble, pulsing pending state with a mark for the last confirmed value, haptics, − / + in the detail, value lists such as `desired-temp` as a slider plus chips, gradient tracks for colour sliders | DEV-05 | M |
-| Room summary: temperature, active lights and open windows on the room cards and as chips in the room view ([UI 5.3.4](05-ui-ux.md#534-rooms-and-room-view)) | DEV-01 | S |
-| More FHEMWEB presentation: `showtime`, `devStateStyle`, `devStateIcon` in Perl form, the widgets `iconRadio`, `iconButtons` and `iconLabel` | DEV-13, DEV-04 | M |
-| Colour picker, time, multiple choice | DEV-10 | M |
-| Charts: device detail, live updates, SVG fallback | CHT-05…07 | M |
-| App lock | SEC-05 | S |
-| Tablet and foldable layouts | NFR-07 | M |
+| Package | Requirements | Size | Status |
+|---------|--------------|------|:------:|
+| Favourite dashboards with edit mode | DSH-01…04 | L |  |
+| Event monitor | EVT-05 | S |  |
+| Global search | DEV-08 | S |  |
+| Overrides per device, including the precedence FHEM presentation or app automatic mapping | DEV-09 | S |  |
+| Controls by tile type where FHEM sets none ([UI 5.4](05-ui-ux.md#54-tile-types)): tap to switch, drag across the row to dim, fill level, vertical slider for shutters, thermostat with − / + and a circular slider in the detail | DEV-04 | M |  |
+| Slider details ([UI 5.5](05-ui-ux.md#55-sliders)): value bubble, pulsing pending state with a mark for the last confirmed value, haptics, − / + in the detail, value lists such as `desired-temp` as a slider plus chips, gradient tracks for colour sliders | DEV-05 | M |  |
+| Room summary: temperature, active lights and open windows on the room cards and as chips in the room view ([UI 5.3.4](05-ui-ux.md#534-rooms-and-room-view)) | DEV-01 | S |  |
+| More FHEMWEB presentation: `showtime`, `devStateStyle`, `devStateIcon` in Perl form, the widgets `iconRadio`, `iconButtons` and `iconLabel` | DEV-13, DEV-04 | M |  |
+| Colour picker, time, multiple choice | DEV-10 | M |  |
+| Charts: device detail, live updates, SVG fallback | CHT-05…07 | M |  |
+| App lock | SEC-05 | S |  |
+| Tablet and foldable layouts | NFR-07 | M |  |
 
 ## Phase 3 – System integration
 
-| Package | Requirements | Size |
-|---------|--------------|------|
-| Several endpoints per instance, automatic selection | INS-06 | M |
-| Launcher shortcuts per instance | INS-07 | S |
-| Home screen widgets (Glance) and Quick Settings tiles | MSC-02 | L |
-| Command console | MSC-01 | S |
-| Export/import of the configuration | INS-08 | S |
-| Client certificates and additional headers | SEC-06 | M |
-| Ad-hoc charts for readings | CHT-08 | M |
+| Package | Requirements | Size | Status |
+|---------|--------------|------|:------:|
+| Several endpoints per instance, automatic selection | INS-06. The session already selects among several endpoints by reachability ([architecture 3.5](03-architecture.md#endpoint-selection-several-addresses-per-instance)); open: the editor offers one address so far | M | 🚧 |
+| Launcher shortcuts per instance | INS-07 | S |  |
+| Home screen widgets (Glance) and Quick Settings tiles | MSC-02 | L |  |
+| Command console | MSC-01 | S |  |
+| Export/import of the configuration | INS-08 | S |  |
+| Client certificates and additional headers | SEC-06 | M |  |
+| Ad-hoc charts for readings | CHT-08 | M |  |
 
 ## Phase 4 – Optional
 
