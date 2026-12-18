@@ -5,10 +5,13 @@ import de.kail3.fhem.go.core.data.credential.CredentialStore
 import de.kail3.fhem.go.core.data.di.ApplicationScope
 import de.kail3.fhem.go.core.data.instance.ActiveInstanceStore
 import de.kail3.fhem.go.core.data.instance.InstanceRepository
+import de.kail3.fhem.go.core.data.settings.AppSettings
+import de.kail3.fhem.go.core.data.settings.ConnectionMode
 import de.kail3.fhem.go.core.fhem.FhemCredentials
 import de.kail3.fhem.go.core.fhem.FhemEndpoint
 import de.kail3.fhem.go.core.fhem.session.FhemSession
 import de.kail3.fhem.go.core.fhem.session.SessionTimings
+import de.kail3.fhem.go.core.fhem.session.SyncMode
 import de.kail3.fhem.go.core.model.CertificateInfo
 import de.kail3.fhem.go.core.model.ConnectionState
 import de.kail3.fhem.go.core.model.Device
@@ -59,6 +62,9 @@ import kotlin.time.Duration.Companion.seconds
  *   another app do not cause a reconnect; [resume] starts it again. The
  *   devices stay in the session in between, so the UI keeps the last state.
  * - A change of the default network makes the session pick an endpoint again.
+ * - The connection mode of the settings decides between the event stream
+ *   and loading on request; with [ConnectionMode.LiveOnUnmetered] it follows
+ *   the network (docs/03-architecture.md, 3.6).
  * - The devices are cached per instance and shown right away after a start
  *   or a switch, until the session is live (INS-05).
  */
@@ -71,6 +77,7 @@ class SessionManager internal constructor(
     private val httpClient: OkHttpClient,
     private val networkMonitor: NetworkMonitor,
     private val deviceCache: DeviceCache,
+    private val settings: AppSettings,
     scope: CoroutineScope,
     private val pauseGrace: Duration,
     private val timings: SessionTimings,
@@ -83,9 +90,10 @@ class SessionManager internal constructor(
         httpClient: OkHttpClient,
         networkMonitor: NetworkMonitor,
         deviceCache: DeviceCache,
+        settings: AppSettings,
         @ApplicationScope scope: CoroutineScope,
     ) : this(
-        repository, activeInstanceStore, credentials, httpClient, networkMonitor, deviceCache, scope,
+        repository, activeInstanceStore, credentials, httpClient, networkMonitor, deviceCache, settings, scope,
         pauseGrace = PAUSE_GRACE,
         timings = SessionTimings(),
     )
@@ -98,6 +106,11 @@ class SessionManager internal constructor(
 
     /** When the devices of the active session were last known to match FHEM. */
     private val lastConfirmed = MutableStateFlow<Instant?>(null)
+
+    /** Loaded on request and not given up since: a new load keeps the devices current. */
+    private val loadedOnRequest = MutableStateFlow(false)
+
+    private val manual = MutableStateFlow(false)
 
     /** All configured instances, in the user's order. */
     val instances: StateFlow<List<Instance>?> = repository.observeInstances()
@@ -128,6 +141,17 @@ class SessionManager internal constructor(
     val dataAsOf: StateFlow<Instant?> = combine(connectionState, lastConfirmed) { state, confirmed ->
         if (state == ConnectionState.Live) null else confirmed
     }.stateIn(scope, SharingStarted.Eagerly, null)
+
+    /**
+     * Whether the devices shown may no longer match FHEM, e.g. from the cache
+     * or after the connection was lost. Loaded on request, they are as current
+     * as the mode promises, also while the next load is on its way.
+     */
+    val dataStale: StateFlow<Boolean> = combine(dataAsOf, loadedOnRequest) { asOf, loaded -> asOf != null && !loaded }
+        .stateIn(scope, SharingStarted.Eagerly, false)
+
+    /** True while the session loads on request instead of following the event stream. */
+    val manualMode: StateFlow<Boolean> = manual.asStateFlow()
 
     init {
         scope.launch {
@@ -172,7 +196,7 @@ class SessionManager internal constructor(
         repository.save(instance.copy(endpoints = endpoints), order)
     }
 
-    /** Connects again right away, e.g. after the user tapped "retry". */
+    /** Connects again right away, e.g. after the user tapped "retry"; in manual mode, loads again. */
     fun reconnectNow() {
         activeSession.value?.reconnectNow()
     }
@@ -212,7 +236,11 @@ class SessionManager internal constructor(
             val cacheWriter = CacheWriter(config.id, session)
             coroutineScope {
                 launch { trackConfirmation(session) }
-                keepAlive().collectLatest { active -> if (active) runSession(session, cacheWriter) }
+                // The network is only watched while the connection is wanted.
+                keepAlive()
+                    .flatMapLatest { active -> if (active) syncMode() else flowOf(null) }
+                    .distinctUntilChanged()
+                    .collectLatest { mode -> if (mode != null) runSession(session, cacheWriter, mode) }
             }
         } finally {
             activeSession.value = null
@@ -228,7 +256,19 @@ class SessionManager internal constructor(
         }
         .distinctUntilChanged()
 
-    private suspend fun runSession(session: FhemSession, cacheWriter: CacheWriter): Unit = coroutineScope {
+    /** The connection mode of the settings, with [ConnectionMode.LiveOnUnmetered] resolved by the network. */
+    private fun syncMode(): Flow<SyncMode> = settings.connectionMode
+        .flatMapLatest { mode ->
+            when (mode) {
+                ConnectionMode.Live -> flowOf(SyncMode.Live)
+                ConnectionMode.Manual -> flowOf(SyncMode.Manual)
+                ConnectionMode.LiveOnUnmetered -> networkMonitor.unmetered.map { if (it) SyncMode.Live else SyncMode.Manual }
+            }
+        }
+        .distinctUntilChanged()
+
+    private suspend fun runSession(session: FhemSession, cacheWriter: CacheWriter, mode: SyncMode): Unit = coroutineScope {
+        manual.value = mode == SyncMode.Manual
         launch { cacheWriter.run() }
         launch { networkMonitor.defaultNetworkChanges.collect { session.reconnectNow() } }
         launch {
@@ -237,7 +277,7 @@ class SessionManager internal constructor(
                 if (session.state.value in WAITING_STATES) session.reconnectNow()
             }
         }
-        session.run()
+        session.run(mode)
     }
 
     /** Shows the cached devices until the first snapshot arrives; the cache is a convenience only. */
@@ -253,13 +293,25 @@ class SessionManager internal constructor(
         lastConfirmed.value = cached.confirmedAt
     }
 
-    /** The devices were confirmed until the moment the session stopped being live. */
+    /**
+     * The devices were confirmed until the moment the session stopped being
+     * live, or when they were loaded on request.
+     */
     private suspend fun trackConfirmation(session: FhemSession) {
         var wasLive = false
         session.state.collect { state ->
             val live = state == ConnectionState.Live
             if (wasLive && !live) lastConfirmed.value = Instant.now()
             wasLive = live
+            when (state) {
+                ConnectionState.Manual -> {
+                    lastConfirmed.value = Instant.now()
+                    loadedOnRequest.value = true
+                }
+                // A new load on its way: the devices loaded before stay as current as before.
+                in LOADING_STATES -> Unit
+                else -> loadedOnRequest.value = false
+            }
         }
     }
 
@@ -335,5 +387,11 @@ class SessionManager internal constructor(
         val PAUSE_GRACE = 30.seconds
         val CACHE_INTERVAL = 2.seconds
         val WAITING_STATES = setOf(ConnectionState.Reconnecting, ConnectionState.Offline)
+        val LOADING_STATES = setOf(
+            ConnectionState.SelectingEndpoint,
+            ConnectionState.Authenticating,
+            ConnectionState.ConnectingStream,
+            ConnectionState.Syncing,
+        )
     }
 }

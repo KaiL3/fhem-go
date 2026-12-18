@@ -36,8 +36,8 @@ import de.kail3.fhem.go.core.designsystem.component.LoadingState
 import de.kail3.fhem.go.core.designsystem.component.PlaceholderScreen
 import de.kail3.fhem.go.core.designsystem.icon.DeviceIcon
 import de.kail3.fhem.go.core.designsystem.icon.FhemSymbols
-import de.kail3.fhem.go.core.model.ConnectionState
 import de.kail3.fhem.go.core.model.RoomOutline
+import de.kail3.fhem.go.core.model.isConnected
 
 /**
  * Room overview (DEV-01): the rooms of the active instance in FHEMWEB's
@@ -56,7 +56,7 @@ fun RoomsScreen(
     var colorRoom by rememberSaveable { mutableStateOf<String?>(null) }
     val rooms = home?.rooms.orEmpty()
     when {
-        rooms.isEmpty() && state != ConnectionState.Live -> LoadingState(stringResource(R.string.feature_rooms_loading), modifier)
+        rooms.isEmpty() && !state.isConnected -> LoadingState(stringResource(R.string.feature_rooms_loading), modifier)
         rooms.isEmpty() -> PlaceholderScreen(
             title = stringResource(R.string.feature_rooms_empty_title),
             description = stringResource(R.string.feature_rooms_empty_description),

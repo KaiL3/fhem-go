@@ -6,6 +6,7 @@ Funktionen
 • Gerätekacheln mit FHEMs eigener Darstellung: stateFormat, devStateIcon, webCmd, widgetOverride
 • Schalter, Schieberegler, Auswahllisten und freie Befehle; der neue Wert erscheint sofort und wird von FHEM bestätigt
 • Live-Aktualisierung über WebSocket oder Long Polling, automatischer Neuaufbau und Abgleich der Verbindung
+• Manuelle Aktualisierung, die Akku und Datenvolumen spart: nach unten ziehen oder auf Aktualisieren tippen, auf Wunsch nur bei mobilen Daten
 • Gerätedetails mit allen Readings, set- und get-Befehlen, Attributen und Internals
 • Native Diagramme für deine SVG-Plots: Zeiträume wie in FHEMWEB, Zoom, Fadenkreuz, Legende, zwei y-Achsen
 • HTTPS auch mit FHEMs selbst signierten Zertifikaten (Fingerabdruck prüfen und anheften) und eigener Zertifizierungsstelle, Anmeldung über das allowed-Modul

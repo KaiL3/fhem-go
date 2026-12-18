@@ -79,6 +79,7 @@
   <string name="feature_instances_problem_not_fhem">Der Server antwortet, aber nicht wie FHEMWEB.</string>
   <string name="feature_instances_problem_other">Die Verbindung ist fehlgeschlagen.</string>
   <string name="feature_instances_state_live">Live</string>
+  <string name="feature_instances_state_manual">Manuell</string>
   <string name="feature_instances_state_connecting">Verbinde …</string>
   <string name="feature_instances_state_syncing">Lade Geräte …</string>
   <string name="feature_instances_state_reconnecting">Verbindung verloren – verbinde neu …</string>

@@ -50,6 +50,7 @@ import de.kail3.fhem.go.core.model.ChartData
 import de.kail3.fhem.go.core.model.ConnectionState
 import de.kail3.fhem.go.core.model.PlotZoom
 import de.kail3.fhem.go.core.model.RoomOutline
+import de.kail3.fhem.go.core.model.isConnected
 import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -66,7 +67,7 @@ fun ChartsScreen(
     val state by viewModel.connectionState.collectAsStateWithLifecycle()
     val groups = overview.orEmpty()
     when {
-        groups.isEmpty() && state != ConnectionState.Live -> LoadingState(stringResource(R.string.feature_charts_loading), modifier)
+        groups.isEmpty() && !state.isConnected -> LoadingState(stringResource(R.string.feature_charts_loading), modifier)
         groups.isEmpty() -> PlaceholderScreen(
             title = stringResource(R.string.feature_charts_empty_title),
             description = stringResource(R.string.feature_charts_empty_description),
@@ -109,8 +110,14 @@ fun ChartScreen(
         if (!opened) viewModel.open(name) else viewModel.load(name)
         opened = true
     }
+    // In manual mode, each new load of the devices loads the plot again as well.
+    var reloadWhenLoaded by remember { mutableStateOf(false) }
     LaunchedEffect(connection) {
-        if (connection == ConnectionState.Live && uiState.result !is ChartResult.Success && !uiState.loading) viewModel.load(name, force = true)
+        val missing = uiState.result !is ChartResult.Success && !uiState.loading
+        if ((connection == ConnectionState.Manual && reloadWhenLoaded) || (connection.isConnected && missing)) {
+            viewModel.load(name, force = true)
+        }
+        reloadWhenLoaded = !connection.isConnected
     }
     // A progress indicator only for requests taking longer than 500 ms (docs/06-charts.md, 6.4).
     var showProgress by remember { mutableStateOf(false) }

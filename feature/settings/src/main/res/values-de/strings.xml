@@ -12,6 +12,13 @@
   <string name="feature_settings_dynamic_color_description">Die Farben, die Android aus deinem Hintergrundbild oder deinem gewählten Farbschema ableitet. Aus: die eigenen Petrol-Farben der App. Diagrammlinien behalten immer ihre festen Farben.</string>
   <string name="feature_settings_axis_panels">Diagrammachsen in eigenen Panels</string>
   <string name="feature_settings_axis_panels_description">Jede Y-Achse als eigenes Diagramm, untereinander. Aus: zweite Achse rechts, wie in FHEM</string>
+  <string name="feature_settings_connection">Verbindung</string>
+  <string name="feature_settings_connection_live">Live</string>
+  <string name="feature_settings_connection_live_description">Änderungen erscheinen sofort. Solange die App sichtbar ist, bleibt eine Verbindung offen</string>
+  <string name="feature_settings_connection_unmetered">Live nur im WLAN</string>
+  <string name="feature_settings_connection_unmetered_description">Live im WLAN, manuell bei mobilen Daten und anderen getakteten Netzen</string>
+  <string name="feature_settings_connection_manual">Manuell</string>
+  <string name="feature_settings_connection_manual_description">Lädt die Zustände beim Öffnen der App und wenn du nach unten ziehst oder auf Aktualisieren tippst. Spart Akku und Datenvolumen</string>
   <string name="feature_settings_about">Über</string>
   <string name="feature_settings_version">Version</string>
   <string name="feature_settings_license">Lizenz</string>

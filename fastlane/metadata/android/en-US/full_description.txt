@@ -6,6 +6,7 @@ Features
 • Device tiles with FHEM's own presentation: stateFormat, devStateIcon, webCmd, widgetOverride
 • Switches, sliders, selections and free commands; the new value shows at once and is confirmed by FHEM
 • Live updates over WebSocket or long polling, automatic reconnection and resynchronisation
+• Manual updates to save battery and data: pull down or tap refresh, if you like only on mobile data
 • Device detail with all readings, set and get commands, attributes and internals
 • Native charts for your SVG plots: time ranges as in FHEMWEB, zoom, crosshair, legend, two y axes
 • HTTPS including FHEM's self-signed certificates (fingerprint check and pinning) and your own certificate authority, login via the allowed module

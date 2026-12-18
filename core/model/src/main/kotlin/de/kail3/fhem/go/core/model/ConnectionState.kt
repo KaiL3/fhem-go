@@ -7,6 +7,12 @@ enum class ConnectionState {
     ConnectingStream,
     Syncing,
     Live,
+
+    /**
+     * Loaded on request (manual mode, docs/03-architecture.md, 3.6): no event
+     * stream, the devices are as of the last load; commands can be sent.
+     */
+    Manual,
     Reconnecting,
     Offline,
     AuthFailed,
@@ -19,3 +25,7 @@ enum class ConnectionState {
     ConfigurationError,
     Paused,
 }
+
+/** Connected, with the devices loaded: live, or loaded on request. Commands can be sent. */
+val ConnectionState.isConnected: Boolean
+    get() = this == ConnectionState.Live || this == ConnectionState.Manual

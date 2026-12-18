@@ -9,6 +9,7 @@ import de.kail3.fhem.go.core.data.instance.ActiveInstanceStore
 import de.kail3.fhem.go.core.data.instance.InstanceRepository
 import de.kail3.fhem.go.core.data.session.NetworkMonitor
 import de.kail3.fhem.go.core.data.settings.AppSettings
+import de.kail3.fhem.go.core.data.settings.ConnectionMode
 import de.kail3.fhem.go.core.model.Device
 import de.kail3.fhem.go.core.model.Endpoint
 import de.kail3.fhem.go.core.model.Instance
@@ -92,6 +93,7 @@ class FakeCredentialStore : CredentialStore {
 class FakeNetworkMonitor : NetworkMonitor {
     val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     override val defaultNetworkChanges: Flow<Unit> = changes
+    override val unmetered = MutableStateFlow(true)
 }
 
 class InMemoryCredentialDao : CredentialDao {
@@ -170,6 +172,7 @@ class FakeAppSettings : AppSettings {
     override val appStyleControls = MutableStateFlow(false)
     override val dynamicColor = MutableStateFlow(true)
     override val chartAxisPanels = MutableStateFlow(false)
+    override val connectionMode = MutableStateFlow(ConnectionMode.Live)
 
     override fun setShowHiddenDevices(show: Boolean) {
         showHiddenDevices.value = show
@@ -185,5 +188,9 @@ class FakeAppSettings : AppSettings {
 
     override fun setChartAxisPanels(enabled: Boolean) {
         chartAxisPanels.value = enabled
+    }
+
+    override fun setConnectionMode(mode: ConnectionMode) {
+        connectionMode.value = mode
     }
 }

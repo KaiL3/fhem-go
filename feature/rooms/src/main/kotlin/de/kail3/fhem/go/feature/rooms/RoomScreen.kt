@@ -28,8 +28,8 @@ import de.kail3.fhem.go.core.designsystem.component.PlaceholderScreen
 import de.kail3.fhem.go.core.designsystem.component.SectionHeader
 import de.kail3.fhem.go.core.designsystem.device.DeviceRow
 import de.kail3.fhem.go.core.designsystem.icon.FhemSymbols
-import de.kail3.fhem.go.core.model.ConnectionState
 import de.kail3.fhem.go.core.model.displayName
+import de.kail3.fhem.go.core.model.isConnected
 
 /**
  * A room as FHEMWEB shows it (DEV-02…05, DEV-07, DEV-12): its groups with one
@@ -51,7 +51,7 @@ fun RoomScreen(
 
     val outline = home?.room(room)
     if (outline == null) {
-        if (state == ConnectionState.Live && home != null) {
+        if (state.isConnected && home != null) {
             PlaceholderScreen(
                 title = roomLabel(room),
                 description = stringResource(R.string.feature_rooms_room_missing),
@@ -120,7 +120,7 @@ private fun DeviceRowItem(
     DeviceRow(
         presentation = current,
         pendingCommand = pending[name],
-        enabled = state == ConnectionState.Live,
+        enabled = state.isConnected,
         onCommand = viewModel::send,
         onOpen = onOpen,
         modifier = modifier,

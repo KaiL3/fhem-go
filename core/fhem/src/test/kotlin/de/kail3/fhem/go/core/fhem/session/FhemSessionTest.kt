@@ -58,8 +58,12 @@ class FhemSessionTest {
         FhemSession(endpoints.toList(), okHttp, timings)
 
     /** Runs the session in the background of [block] and stops it, and any helper [block] launched, afterwards. */
-    private fun withRunning(session: FhemSession, block: suspend CoroutineScope.() -> Unit) = runBlocking<Unit> {
-        val job = launch(Dispatchers.Default) { session.run() }
+    private fun withRunning(
+        session: FhemSession,
+        mode: SyncMode = SyncMode.Live,
+        block: suspend CoroutineScope.() -> Unit,
+    ) = runBlocking<Unit> {
+        val job = launch(Dispatchers.Default) { session.run(mode) }
         try {
             block()
         } finally {
@@ -187,6 +191,74 @@ class FhemSessionTest {
                 session.state.await { it == ConnectionState.Offline }
                 assertInstanceOf(IOException::class.java, session.lastError.value)
                 eventually { attempts.get() >= 3 }
+            }
+        }
+    }
+
+    @Test
+    fun `loads the devices once without an event stream in manual mode`() {
+        val session = session()
+        withRunning(session, SyncMode.Manual) {
+            session.state.await { it == ConnectionState.Manual }
+
+            assertEquals(18, session.devices.structure.value.size)
+            assertEquals(server.baseUrl, session.endpoint.value?.baseUrl)
+            assertEquals(listOf("GET", "jsonlist2"), server.requests.map { it.parameters["cmd"] ?: it.method })
+            // The connection stays for commands.
+            assertNull(session.withConnection { it.setValue("Radio_Volume", "40") })
+            assertEquals("set Radio_Volume 40", server.commands.last())
+        }
+    }
+
+    @Test
+    fun `loads again on request in manual mode`() {
+        val session = session()
+        withRunning(session, SyncMode.Manual) {
+            session.state.await { it == ConnectionState.Manual }
+            server.jsonList2 = server.jsonList2.replace("\"STATE\": \"93\"", "\"STATE\": \"40\"")
+
+            session.reconnectNow()
+
+            session.devices.device("Radio_Volume")!!.await { it.state == "40" }
+            session.state.await { it == ConnectionState.Manual }
+            assertEquals(2, server.requests.count { it.parameters["cmd"] == "jsonlist2" })
+            assertEquals(0, server.requests.count { it.isWebSocket })
+        }
+    }
+
+    @Test
+    fun `reads a single device again`() {
+        val session = session()
+        withRunning(session, SyncMode.Manual) {
+            session.state.await { it == ConnectionState.Manual }
+            server.jsonList2 = server.jsonList2.replace("\"STATE\": \"93\"", "\"STATE\": \"40\"")
+
+            session.reload("Radio_Volume")
+
+            assertEquals("40", session.devices.device("Radio_Volume")?.value?.state)
+            assertEquals("jsonlist2 Radio_Volume", server.requests.last().parameters["cmd"])
+        }
+    }
+
+    @Test
+    fun `waits for a request after a failed load in manual mode`() {
+        val attempts = AtomicInteger()
+        ServerSocket(0).use { socket ->
+            thread(isDaemon = true) {
+                while (!socket.isClosed) {
+                    runCatching { socket.accept().close() }.onSuccess { attempts.incrementAndGet() }
+                }
+            }
+            val session = session(FhemEndpoint.parse("http://127.0.0.1:${socket.localPort}/fhem"))
+            withRunning(session, SyncMode.Manual) {
+                session.state.await { it == ConnectionState.Offline }
+                val tried = attempts.get()
+                // Live mode would have retried several times by now (backoff at most 200 ms).
+                delay(600.milliseconds)
+                assertEquals(tried, attempts.get())
+
+                session.reconnectNow()
+                eventually { attempts.get() > tried }
             }
         }
     }

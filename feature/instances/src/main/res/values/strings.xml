@@ -79,6 +79,7 @@
   <string name="feature_instances_problem_not_fhem">The server answers, but not like FHEMWEB.</string>
   <string name="feature_instances_problem_other">The connection failed.</string>
   <string name="feature_instances_state_live">Live</string>
+  <string name="feature_instances_state_manual">Manual</string>
   <string name="feature_instances_state_connecting">Connecting …</string>
   <string name="feature_instances_state_syncing">Loading devices …</string>
   <string name="feature_instances_state_reconnecting">Connection lost – reconnecting …</string>

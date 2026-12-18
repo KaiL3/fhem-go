@@ -13,6 +13,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,7 +31,8 @@ import kotlin.time.Duration
 /**
  * Runtime object of one connected FHEM instance (docs/03-architecture.md, 3.4
  * to 3.6): picks an endpoint, keeps the devices in sync and reconnects with
- * exponential backoff after failures.
+ * exponential backoff after failures. In [SyncMode.Manual] it loads the
+ * devices once per [reconnectNow] instead and does not retry by itself.
  *
  * The session is idle until [run] is called and stops when that call is
  * cancelled; [devices] keeps its content in between, so the UI can show the
@@ -57,7 +59,7 @@ class FhemSession(
 
     private val failure = MutableStateFlow<Exception?>(null)
 
-    /** The failure behind the current state; cleared before [state] turns Live again. */
+    /** The failure behind the current state; cleared before [state] turns Live or Manual again. */
     val lastError: StateFlow<Exception?> = failure.asStateFlow()
 
     private val currentEndpoint = MutableStateFlow<FhemEndpoint?>(null)
@@ -84,20 +86,26 @@ class FhemSession(
      * Connects and stays connected until the calling coroutine is cancelled.
      * Failures do not end the call: they are shown in [state] and [lastError].
      * Only one call may run at a time.
+     *
+     * In [SyncMode.Manual], the devices are loaded at the start and on every
+     * [reconnectNow]; the connection stays for commands, without an event
+     * stream. After a failure the session waits for the next request.
      */
-    suspend fun run(): Nothing {
+    suspend fun run(mode: SyncMode = SyncMode.Live): Nothing {
         check(running.compareAndSet(false, true)) { "The session is already running" }
         try {
             var failures = 0
             while (true) {
                 reconnectRequests.tryReceive()
-                val error = connectUntilFailure(onLive = { failures = 0 }) ?: continue
+                val error = connectUntilFailure(mode, onLive = { failures = 0 }) ?: continue
                 failure.value = (error as? EndpointUnreachable)?.cause as? Exception ?: error
                 when {
                     error is FhemAuthException -> waitForRequest(ConnectionState.AuthFailed)
                     // Only the user can decide to trust the certificate; retrying would not help.
                     error.untrustedCertificate() != null -> waitForRequest(ConnectionState.CertificateUntrusted)
                     error.isConfigurationError() -> waitForRequest(ConnectionState.ConfigurationError)
+                    // Loading again is up to the user (or a network change).
+                    mode == SyncMode.Manual -> waitForRequest(ConnectionState.Offline)
                     else -> {
                         connectionState.value =
                             if (error is EndpointUnreachable) ConnectionState.Offline else ConnectionState.Reconnecting
@@ -116,7 +124,8 @@ class FhemSession(
     /**
      * Connects again right away: skips a running backoff, retries after a
      * rejected login, or replaces a working connection, e.g. after the network
-     * changed and another endpoint may be the better one.
+     * changed and another endpoint may be the better one. In
+     * [SyncMode.Manual] this loads the devices again.
      */
     fun reconnectNow() {
         reconnectRequests.trySend(Unit)
@@ -132,9 +141,22 @@ class FhemSession(
         return block(current)
     }
 
+    /**
+     * Reads [device] again and updates it in [devices], or removes it if FHEM
+     * no longer knows it. Without an event stream (manual mode), this is how a
+     * command's effect becomes visible.
+     *
+     * @throws NotConnectedException if there is no connection at the moment.
+     */
+    suspend fun reload(device: String) {
+        val current = client ?: throw NotConnectedException()
+        val loaded = current.jsonList2(device).firstOrNull { it.name == device }
+        if (loaded != null) devices.put(loaded) else devices.remove(device)
+    }
+
     /** Returns the failure, or null if [reconnectNow] interrupted the connection. */
-    private suspend fun connectUntilFailure(onLive: () -> Unit): Exception? = supervisorScope {
-        val connection = async { connectAndSync(onLive) }
+    private suspend fun connectUntilFailure(mode: SyncMode, onLive: () -> Unit): Exception? = supervisorScope {
+        val connection = async { connectAndSync(mode, onLive) }
         try {
             select {
                 connection.onAwait { it }
@@ -151,7 +173,7 @@ class FhemSession(
         }
     }
 
-    private suspend fun connectAndSync(onLive: () -> Unit): Nothing {
+    private suspend fun connectAndSync(mode: SyncMode, onLive: () -> Unit): Nothing {
         connectionState.value = ConnectionState.SelectingEndpoint
         val candidates = endpoints.indices.sortedBy { if (it == preferred) -1 else it }
         val selected = try {
@@ -165,6 +187,7 @@ class FhemSession(
         client = selected.client
         currentEndpoint.value = endpoint
         try {
+            if (mode == SyncMode.Manual) loadOnce(selected.client, onLive)
             val stream = FhemEventStream(endpoint, httpClient, ioDispatcher)
             SyncEngine(
                 snapshot = { device -> selected.client.jsonList2(device) },
@@ -187,6 +210,17 @@ class FhemSession(
             client = null
             currentEndpoint.value = null
         }
+    }
+
+    /** Manual mode: one snapshot, then the connection only serves commands until cancelled. */
+    private suspend fun loadOnce(client: FhemHttpClient, onLive: () -> Unit): Nothing {
+        connectionState.value = ConnectionState.Syncing
+        devices.replaceAll(client.jsonList2())
+        // Cleared first, as for Live: whoever sees Manual must not see the old failure.
+        failure.value = null
+        onLive()
+        connectionState.value = ConnectionState.Manual
+        awaitCancellation()
     }
 
     private suspend fun waitForRequest(state: ConnectionState) {

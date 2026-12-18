@@ -5,10 +5,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,10 +24,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.kail3.fhem.go.core.data.settings.ConnectionMode
 import de.kail3.fhem.go.core.designsystem.component.SectionHeader
 import de.kail3.fhem.go.core.designsystem.icon.FhemSymbols
 
-/** Settings (docs/05-ui-ux.md, 5.3.8): instances, display options and information about the app. */
+/** Settings (docs/05-ui-ux.md, 5.3.8): instances, display options, connection mode and information about the app. */
 @Composable
 fun SettingsScreen(
     onManageInstances: () -> Unit,
@@ -37,6 +41,7 @@ fun SettingsScreen(
     val appStyle by viewModel.appStyleControls.collectAsStateWithLifecycle()
     val dynamicColor by viewModel.dynamicColor.collectAsStateWithLifecycle()
     val axisPanels by viewModel.chartAxisPanels.collectAsStateWithLifecycle()
+    val connectionMode by viewModel.connectionMode.collectAsStateWithLifecycle()
     Column(
         modifier
             .fillMaxSize()
@@ -77,6 +82,18 @@ fun SettingsScreen(
             onCheckedChange = viewModel::setChartAxisPanels,
         )
 
+        SectionHeader(stringResource(R.string.feature_settings_connection))
+        Column(Modifier.selectableGroup()) {
+            for ((mode, title, description) in CONNECTION_MODES) {
+                RadioItem(
+                    title = stringResource(title),
+                    description = stringResource(description),
+                    selected = connectionMode == mode,
+                    onClick = { viewModel.setConnectionMode(mode) },
+                )
+            }
+        }
+
         SectionHeader(stringResource(R.string.feature_settings_about))
         ListItem(
             leadingContent = { Icon(FhemSymbols.Info, contentDescription = null) },
@@ -94,6 +111,22 @@ fun SettingsScreen(
 
 private fun versionOf(context: Context): String =
     context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
+
+private val CONNECTION_MODES = listOf(
+    Triple(ConnectionMode.Live, R.string.feature_settings_connection_live, R.string.feature_settings_connection_live_description),
+    Triple(ConnectionMode.LiveOnUnmetered, R.string.feature_settings_connection_unmetered, R.string.feature_settings_connection_unmetered_description),
+    Triple(ConnectionMode.Manual, R.string.feature_settings_connection_manual, R.string.feature_settings_connection_manual_description),
+)
+
+/** A list item with a radio button; the whole row selects it. */
+@Composable
+private fun RadioItem(title: String, description: String, selected: Boolean, onClick: () -> Unit) {
+    ListItem(
+        modifier = Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        leadingContent = { RadioButton(selected = selected, onClick = null) },
+        supportingContent = { Text(description) },
+    ) { Text(title) }
+}
 
 /** A list item with a switch; the whole row toggles it. */
 @Composable

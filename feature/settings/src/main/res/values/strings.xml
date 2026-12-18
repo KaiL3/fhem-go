@@ -12,6 +12,13 @@
   <string name="feature_settings_dynamic_color_description">The colours Android derives from your wallpaper or your chosen colour scheme. Off: the app\'s own teal colours. Chart lines always keep their fixed colours.</string>
   <string name="feature_settings_axis_panels">Chart axes in separate panels</string>
   <string name="feature_settings_axis_panels_description">Each y axis in a chart of its own, stacked. Off: second axis on the right, as in FHEM</string>
+  <string name="feature_settings_connection">Connection</string>
+  <string name="feature_settings_connection_live">Live</string>
+  <string name="feature_settings_connection_live_description">Changes appear at once. A connection stays open while the app is visible</string>
+  <string name="feature_settings_connection_unmetered">Live on Wi-Fi only</string>
+  <string name="feature_settings_connection_unmetered_description">Live on Wi-Fi, manual on mobile data and other metered networks</string>
+  <string name="feature_settings_connection_manual">Manual</string>
+  <string name="feature_settings_connection_manual_description">Loads the states when the app opens and when you pull down or tap Refresh. Saves battery and data</string>
   <string name="feature_settings_about">About</string>
   <string name="feature_settings_version">Version</string>
   <string name="feature_settings_license">Licence</string>

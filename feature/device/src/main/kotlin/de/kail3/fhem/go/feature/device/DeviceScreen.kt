@@ -52,11 +52,11 @@ import de.kail3.fhem.go.core.designsystem.component.SectionHeader
 import de.kail3.fhem.go.core.designsystem.device.DeviceRow
 import de.kail3.fhem.go.core.designsystem.device.WidgetControl
 import de.kail3.fhem.go.core.designsystem.device.readableCommand
-import de.kail3.fhem.go.core.model.ConnectionState
 import de.kail3.fhem.go.core.model.DeviceCommand
 import de.kail3.fhem.go.core.model.Reading
 import de.kail3.fhem.go.core.model.SetCommand
 import de.kail3.fhem.go.core.model.WidgetSpec
+import de.kail3.fhem.go.core.model.isConnected
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -81,7 +81,7 @@ fun DeviceScreen(
     val presentation by remember(name, room) { viewModel.presentation(name, room) }.collectAsStateWithLifecycle(null)
     val pending by viewModel.pendingCommands.collectAsStateWithLifecycle()
     val state by viewModel.connectionState.collectAsStateWithLifecycle()
-    val enabled = state == ConnectionState.Live
+    val enabled = state.isConnected
     var showGets by rememberSaveable(name) { mutableStateOf(false) }
     var showReadings by rememberSaveable(name) { mutableStateOf(true) }
     var showAttributes by rememberSaveable(name) { mutableStateOf(false) }
@@ -92,7 +92,7 @@ fun DeviceScreen(
 
     val current = device
     if (current == null) {
-        if (state == ConnectionState.Live) {
+        if (state.isConnected) {
             PlaceholderScreen(name, stringResource(R.string.feature_device_missing), modifier)
         } else {
             LoadingState(stringResource(R.string.feature_device_loading), modifier)

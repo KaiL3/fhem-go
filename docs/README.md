@@ -47,7 +47,7 @@ The app skeleton lives one level up; its structure and first steps are in the
 | Platform | Native Android: Kotlin, Jetpack Compose, Material 3 (Expressive) | Modern look and feel, Material You, best system integration (Keystore, widgets, Quick Settings) |
 | Server side | FHEMWEB only (HTTP + WebSocket), no additional modules in FHEM | Works with every current FHEM installation |
 | Multiple instances | Any number of instances, exactly **one** active session, switch at any time | Clear separation, low resource use, cache per instance for instant display |
-| Live events | Only while the app is in the foreground; it resynchronises afterwards | Battery, simplicity; background notifications are a later extension |
+| Live events | Only while the app is in the foreground; it resynchronises afterwards. Optionally manual updates instead, also only on mobile data | Battery, simplicity; background notifications are a later extension |
 | Device structure | Taken automatically from FHEM (`room`, `group`, `webCmd`, `widgetOverride` …) **plus** the app's own favourite dashboards per instance | No duplicate maintenance, but still a personal start page |
 | Commands / events | Commands via HTTP POST, WebSocket only as the event channel | Responses can be matched unambiguously; quirk of the FHEMWEB WebSocket implementation (see [02](02-fhem-interface.md#263-websocket-quirks)) |
 | Charts | Native rendering from raw data (FileLog/DbLog) based on the `.gplot` definition; FHEM SVG as fallback | Zoom, touch interaction, dark mode, Material colours |

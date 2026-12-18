@@ -165,12 +165,15 @@ stateDiagram-v2
   Authenticating --> CertificateUntrusted: unknown/changed certificate
   ConnectingStream --> Syncing: stream open
   Syncing --> Live: snapshot applied
+  Syncing --> Manual: snapshot applied (manual mode)
   Live --> Reconnecting: stream dropped / pong missing
+  Manual --> SelectingEndpoint: refresh / network change
   Reconnecting --> SelectingEndpoint: backoff elapsed / network change
   Offline --> SelectingEndpoint: network available
   AuthFailed --> Authenticating: user enters credentials
   CertificateUntrusted --> Authenticating: user confirms certificate
   Live --> Paused: app in background (after 30 s)
+  Manual --> Paused: app in background (after 30 s)
   Paused --> SelectingEndpoint: app in foreground
 ```
 
@@ -239,6 +242,37 @@ sequenceDiagram
 - After a FHEM restart (`global-SHUTDOWN`, then disconnect), the CSRF token is
   fetched again.
 
+### Manual mode (EVT-06)
+
+The live connection costs battery and data volume while the app is visible:
+the WebSocket ping every 30 s keeps waking the mobile radio, and every FHEM
+event is transferred. The setting *Connection* (`AppSettings.connectionMode`)
+offers three modes:
+
+| Mode | Behaviour |
+|------|-----------|
+| **Live** (default) | As described above |
+| **Live on Wi-Fi only** | Live while the default network has no data limit (`NET_CAPABILITY_NOT_METERED` or `…_TEMPORARILY_NOT_METERED`), manual otherwise, e.g. on mobile data or a phone's hotspot; a change switches at once |
+| **Manual** | Loads on request |
+
+- **Loading:** the session (`FhemSession.run(SyncMode.Manual)`) selects the
+  endpoint and logs in as usual, loads `jsonlist2` and keeps the connection
+  (CSRF token) for commands; it opens no event stream. State `Manual`, shown
+  as "Manual · as of 10:32"; the tiles are not muted, also while the next
+  load is on its way.
+- **When:** when the app comes to the foreground after the grace period, after
+  a network change, and on request: pull down on a screen of the instance,
+  or the refresh button in the title bar (for devices without pull gestures
+  and for TalkBack). After a failure the state is `Offline` with "Try again";
+  there is no automatic retry with backoff.
+- **Commands** are sent as in live mode. No event confirms them, so the
+  device is read again with `jsonlist2 <device>` after 1, 3 and 6 s, until
+  it changed ([3.7](#37-commands-and-optimistic-display)).
+- **Structural changes** (EVT-04) and new chart values arrive with the next
+  load; an open plot is loaded again with every load.
+- The network is only watched while the connection is wanted (foreground and
+  grace period); the mode can change while the app is open.
+
 ## 3.7 Commands and optimistic display
 
 Every control goes through these states:
@@ -260,7 +294,8 @@ stateDiagram-v2
 - **Confirmation:** event on the reading of the same name (set `pct` →
   reading `pct`) or on `state`/`STATE`. Values are compared normalised
   (numbers numerically, units cut off). If the reported value differs (e.g.
-  the device rounds), the reported value wins.
+  the device rounds), the reported value wins. In manual mode, without
+  events, the device is read again instead ([3.6](#manual-mode-evt-06)).
 - **Coalescing:** per device and command at most one value is queued; a new
   value replaces one that has not been sent yet.
 - **Order:** commands to the same device are sent one after the other,

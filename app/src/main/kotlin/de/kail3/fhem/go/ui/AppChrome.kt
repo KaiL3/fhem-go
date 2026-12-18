@@ -59,15 +59,17 @@ internal fun AppTopBar(
     outlines: Map<String, DeviceOutline>,
     instance: Instance?,
     state: ConnectionState,
+    asOf: Instant?,
     canGoBack: Boolean,
     onBack: () -> Unit,
     onOpenSwitcher: () -> Unit,
     onOpenSettings: () -> Unit,
+    refresh: Refresh?,
 ) {
     TopAppBar(
         title = {
             when {
-                screen is Screen.TopLevel && instance != null -> InstanceChip(instance, state, onOpenSwitcher)
+                screen is Screen.TopLevel && instance != null -> InstanceChip(instance, state, asOf, onOpenSwitcher)
                 screen is Screen.TopLevel -> Text(stringResource(R.string.app_name))
                 else -> Text(titleOf(screen, outlines), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -80,6 +82,12 @@ internal fun AppTopBar(
             }
         },
         actions = {
+            // Also for devices without pull gestures, and for TalkBack (docs/05-ui-ux.md, 5.7).
+            if (refresh != null) {
+                IconButton(onClick = refresh.onRefresh, enabled = !refresh.refreshing) {
+                    Icon(FhemSymbols.Refresh, contentDescription = stringResource(R.string.action_refresh))
+                }
+            }
             if (screen is Screen.TopLevel) {
                 IconButton(onClick = onOpenSettings) {
                     Icon(painterResource(FhemIcons.Settings), contentDescription = stringResource(R.string.nav_settings))
@@ -102,9 +110,12 @@ private fun titleOf(screen: Screen, outlines: Map<String, DeviceOutline>): Strin
     Screen.Charts -> stringResource(R.string.nav_charts)
 }
 
+/** Refreshing in manual mode: what the button does and whether a load is on its way. */
+internal class Refresh(val refreshing: Boolean, val onRefresh: () -> Unit)
+
 /** The active instance with its connection state; opens the switcher (docs/05-ui-ux.md, 5.3.2). */
 @Composable
-private fun InstanceChip(instance: Instance, state: ConnectionState, onClick: () -> Unit) {
+private fun InstanceChip(instance: Instance, state: ConnectionState, asOf: Instant?, onClick: () -> Unit) {
     val switchLabel = stringResource(R.string.instance_switch)
     Row(
         Modifier
@@ -124,7 +135,11 @@ private fun InstanceChip(instance: Instance, state: ConnectionState, onClick: ()
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    stateLabel(state),
+                    if (state == ConnectionState.Manual && asOf != null) {
+                        stringResource(R.string.state_manual_as_of, asOfText(asOf))
+                    } else {
+                        stateLabel(state)
+                    },
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

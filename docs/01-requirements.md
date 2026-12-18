@@ -90,11 +90,12 @@ Priority: **M** = must (MVP), **S** = should (version 1.x), **C** = could (later
 
 | ID | Requirement | Prio |
 |----|-------------|------|
-| EVT-01 | Real-time update of all displayed values while the app is in the foreground. | M |
+| EVT-01 | Real-time update of all displayed values while the app is in the foreground (in live mode, see EVT-06). | M |
 | EVT-02 | Automatic reconnection (network change, FHEM restart) with a visible connection status. | M |
 | EVT-03 | Resynchronisation when returning to the app and after every reconnection, without lost changes. | M |
 | EVT-04 | Structural changes in FHEM (device created/deleted/renamed, attribute changed) are picked up automatically. | M |
 | EVT-05 | Event monitor: running list of all events, filter by device and text/regex, pause, copy. | S |
+| EVT-06 | Connection mode in the settings: live (default), live only on networks without a data limit (Wi-Fi), or manual. Manual loads the states when the app opens, after a network change and on request (pull down, refresh button), without an event stream; commands are confirmed by reading the device again. Saves battery and data volume. | S |
 
 ### Charts (CHT)
 
@@ -123,7 +124,7 @@ Priority: **M** = must (MVP), **S** = should (version 1.x), **C** = could (later
 |----|-------------|
 | NFR-01 | **Performance:** cold start to display of cached data under 1 s on a mid-range device; event to display under 250 ms; smooth scrolling and dragging of sliders (60/120 Hz). |
 | NFR-02 | **Scaling:** installations with more than 1000 devices and a `jsonlist2` response of several MB without stutter (parsing in the background, streaming). |
-| NFR-03 | **Battery and data volume:** no connection in the background; gzip compression; no unnecessary requests. |
+| NFR-03 | **Battery and data volume:** no connection in the background; gzip compression; no unnecessary requests; manual mode without an event stream (EVT-06). |
 | NFR-04 | **Robustness:** network changes (Wi-Fi ↔ mobile), FHEM restarts and a new CSRF token are handled without user action. |
 | NFR-05 | **Security:** see [Security](04-security.md). |
 | NFR-06 | **Accessibility:** fully usable with TalkBack, font size up to 200 %, contrast according to WCAG AA, touch targets at least 48 dp. |

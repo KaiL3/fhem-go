@@ -19,9 +19,12 @@ import de.kail3.fhem.go.core.model.DevicePresentation
 import de.kail3.fhem.go.core.model.HomeStructure
 import de.kail3.fhem.go.core.model.SetCommand
 import de.kail3.fhem.go.core.model.outline
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -65,7 +68,8 @@ interface DeviceRepository {
     /**
      * Commands sent but not yet confirmed by an event, by device name
      * (docs/03-architecture.md, 3.7). An entry is removed when the device
-     * changes, the command fails or after 10 s.
+     * changes, the command fails or after 10 s. Without an event stream
+     * (manual mode), the device is read again to see the change.
      */
     val pendingCommands: StateFlow<Map<String, DeviceCommand>>
 
@@ -152,7 +156,13 @@ class SessionDeviceRepository @Inject constructor(
             return result
         }
         scope.launch {
-            withTimeoutOrNull(CONFIRMATION_TIMEOUT) { observeDevice(command.device).first { it != before } }
+            withTimeoutOrNull(CONFIRMATION_TIMEOUT) {
+                coroutineScope {
+                    val reloads = launch { if (connectionState.value == ConnectionState.Manual) reloadUntilChanged(command.device) }
+                    observeDevice(command.device).first { it != before }
+                    reloads.cancel()
+                }
+            }
             clearPending(command)
         }
         return result
@@ -165,6 +175,21 @@ class SessionDeviceRepository @Inject constructor(
         val answer = command { it.execute(CommandBuilder.getChoices(device)) } as? CommandResult.Message
             ?: return emptyList()
         return WidgetSpecParser.parseChoices(answer.text)
+    }
+
+    /** Without events, reads [device] a few times after a command; observing it notices the change. */
+    private suspend fun reloadUntilChanged(device: String) {
+        for (wait in RELOAD_DELAYS) {
+            delay(wait)
+            val session = sessions.session.value ?: return
+            try {
+                session.reload(device)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The next attempt or the confirmation timeout settles it.
+            }
+        }
     }
 
     /** Only the command that is still pending is cleared; a newer one stays. */
@@ -206,6 +231,9 @@ class SessionDeviceRepository @Inject constructor(
 
     private companion object {
         val CONFIRMATION_TIMEOUT = 10.seconds
+
+        /** Waits before each reload in manual mode: after 1, 3 and 6 s, within the timeout. */
+        val RELOAD_DELAYS = listOf(1.seconds, 2.seconds, 3.seconds)
     }
 }
 

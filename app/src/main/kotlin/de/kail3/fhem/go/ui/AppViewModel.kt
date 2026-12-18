@@ -39,10 +39,17 @@ class AppViewModel @Inject constructor(
     /** Since when the devices shown are not live; null while live. */
     val dataAsOf: StateFlow<Instant?> = sessions.dataAsOf
 
+    /** The devices shown may no longer match FHEM; tiles are drawn muted. */
+    val dataStale: StateFlow<Boolean> = sessions.dataStale
+
+    /** Loaded on request: the user refreshes by pulling down or with the button. */
+    val manualMode: StateFlow<Boolean> = sessions.manualMode
+
     /** The devices of the active instance by name, for the display names in the title bar. */
     val outlines: StateFlow<Map<String, DeviceOutline>> = devices.observeStructure()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyMap())
 
+    /** Connects again; in manual mode, loads the devices again. */
     fun reconnectNow() = sessions.reconnectNow()
 
     /**

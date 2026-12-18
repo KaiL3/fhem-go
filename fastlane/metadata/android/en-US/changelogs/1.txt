@@ -1,1 +1,1 @@
-First test version: instances with connection test, rooms, devices with controls, device detail, native charts, HTTPS with self-signed certificates or your own certificate authority, cached state per instance, a demo house to try the app without FHEM.
+First test version: instances with connection test, rooms, devices with controls, live or manual updates, device detail, native charts, HTTPS with self-signed certificates or your own certificate authority, cached state per instance, a demo house to try the app without FHEM.

@@ -13,7 +13,9 @@ not published yet:
   dialog and pinning) and certificates from your own certificate authority
   (trusted per instance); warning for HTTP outside the home network.
 - Live connection over WebSocket or long poll with CSRF token, endpoint
-  selection, reconnection and resynchronisation.
+  selection, reconnection and resynchronisation; to save battery and data,
+  manual updates instead (pull down or refresh button), if wanted only on
+  mobile data.
 - Rooms and groups as in FHEMWEB with FHEM's room icons and room colours of
   your choice, device tiles with FHEM's presentation
   (`stateFormat`, `devStateIcon`, `webCmd`, `widgetOverride` …), controls with

@@ -230,6 +230,8 @@ Details in [Charts](06-charts.md). In landscape, full screen with all tools.
   right).
 - **Control:** default send behaviour for sliders (on release / live),
   haptics on/off.
+- **Connection:** "Live" (default), "Live on Wi-Fi only" or "Manual", as
+  radio buttons ([architecture 3.6](03-architecture.md#manual-mode-evt-06)).
 - **Security:** app lock, lock timeout, prevent screenshots. Own certificate
   authorities are trusted per instance in the instance editor, not globally.
 - **Instances:** manage, order, endpoints, certificates, console on/off.
@@ -440,8 +442,14 @@ Further rules:
 ## 5.7 Connection status
 
 - Below the instance name in the title bar: **Live**, **Connecting …**,
-  **Offline – as of 10:32** or **Login required**.
+  **Offline – as of 10:32** or **Login required**; in manual mode
+  **Manual · as of 10:32**.
 - When offline/stale, additionally a subtle banner with "Try again".
+- In manual mode (EVT-06), the screens of the instance (rooms, room, device,
+  charts, chart) load again when pulled down (Material 3 pull-to-refresh),
+  and the title bar has a refresh button: not every device or user can pull
+  (TalkBack, keyboard, some launchers). While loading, the pull indicator
+  turns and the button is disabled; the tiles stay as they are.
 - Commands are disabled while offline (no queue across restarts – a delayed
   "open garage door" is more dangerous than a lost one).
 

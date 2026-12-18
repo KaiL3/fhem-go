@@ -302,6 +302,7 @@ fun InstanceSwitcherSheet(
 fun stateLabel(state: ConnectionState): String = stringResource(
     when (state) {
         ConnectionState.Live -> R.string.feature_instances_state_live
+        ConnectionState.Manual -> R.string.feature_instances_state_manual
         ConnectionState.SelectingEndpoint, ConnectionState.Authenticating, ConnectionState.ConnectingStream ->
             R.string.feature_instances_state_connecting
         ConnectionState.Syncing -> R.string.feature_instances_state_syncing

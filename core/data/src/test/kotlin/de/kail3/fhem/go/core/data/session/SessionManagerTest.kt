@@ -8,6 +8,7 @@ import de.kail3.fhem.go.core.data.FakeInstanceRepository
 import de.kail3.fhem.go.core.data.FakeNetworkMonitor
 import de.kail3.fhem.go.core.data.device.CommandResult
 import de.kail3.fhem.go.core.data.device.SessionDeviceRepository
+import de.kail3.fhem.go.core.data.settings.ConnectionMode
 import de.kail3.fhem.go.core.data.testInstance
 import de.kail3.fhem.go.core.fhem.session.SessionTimings
 import de.kail3.fhem.go.core.model.ConnectionState
@@ -27,6 +28,7 @@ import kotlinx.coroutines.withTimeout
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -50,6 +52,7 @@ class SessionManagerTest {
     private val credentials = FakeCredentialStore()
     private val network = FakeNetworkMonitor()
     private val cache = FakeDeviceCache()
+    private val settings = FakeAppSettings()
 
     private val manager = SessionManager(
         repository = instances,
@@ -58,6 +61,7 @@ class SessionManagerTest {
         httpClient = okHttp,
         networkMonitor = network,
         deviceCache = cache,
+        settings = settings,
         scope = scope,
         pauseGrace = 300.milliseconds,
         timings = SessionTimings(
@@ -68,7 +72,7 @@ class SessionManagerTest {
             jitter = 0.0,
         ),
     )
-    private val devices = SessionDeviceRepository(manager, FakeAppSettings(), scope)
+    private val devices = SessionDeviceRepository(manager, settings, scope)
 
     private val home = InstanceId("home")
 
@@ -151,6 +155,59 @@ class SessionManagerTest {
 
         assertEquals(CommandResult.Message("Unknown argument"), devices.get("Radio_Volume", "status"))
         assertEquals(listOf("status", "level"), devices.getCommands("Radio_Volume").map { it.name })
+    }
+
+    private fun FakeFhemServer.loads() = requests.count { it.parameters["cmd"] == "jsonlist2" }
+
+    @Test
+    fun `loads on request instead of opening the event stream in manual mode`() = runBlocking<Unit> {
+        settings.connectionMode.value = ConnectionMode.Manual
+        server.login = FakeFhemServer.Login("app", "secret")
+        credentials.savePassword(home, "secret".toCharArray())
+        manager.resume()
+
+        manager.connectionState.await { it == ConnectionState.Manual }
+        assertTrue(manager.manualMode.value)
+        assertEquals(18, devices.observeStructure().await { it.isNotEmpty() }.size)
+        assertNotNull(manager.dataAsOf.await { it != null })
+        assertFalse(manager.dataStale.value)
+
+        manager.reconnectNow()
+        eventually { server.loads() == 2 }
+        manager.connectionState.await { it == ConnectionState.Manual }
+        assertEquals(0, server.streamsOpened())
+    }
+
+    @Test
+    fun `confirms a command by reading the device again in manual mode`() = runBlocking<Unit> {
+        settings.connectionMode.value = ConnectionMode.Manual
+        manager.resume()
+        manager.connectionState.await { it == ConnectionState.Manual }
+        server.onCommand = { command ->
+            if (command == "set Radio_Volume 40") server.jsonList2 = server.jsonList2.replace("\"STATE\": \"93\"", "\"STATE\": \"40\"")
+        }
+
+        assertEquals(CommandResult.Done, devices.send(DeviceCommand("Radio_Volume", "", listOf("40"))))
+
+        devices.pendingCommands.await { it.isEmpty() }
+        assertEquals("40", devices.observeDevice("Radio_Volume").first()?.state)
+        assertTrue(server.requests.any { it.parameters["cmd"] == "jsonlist2 Radio_Volume" })
+    }
+
+    @Test
+    fun `is live on unmetered networks and loads on request on metered ones`() = runBlocking<Unit> {
+        settings.connectionMode.value = ConnectionMode.LiveOnUnmetered
+        goLiveWithPassword()
+
+        network.unmetered.value = false
+        manager.connectionState.await { it == ConnectionState.Manual }
+        eventually { server.openEventStreams == 0 }
+        assertTrue(manager.manualMode.value)
+
+        network.unmetered.value = true
+        manager.connectionState.await { it == ConnectionState.Live }
+        assertEquals(2, server.streamsOpened())
+        assertFalse(manager.manualMode.value)
     }
 
     @Test

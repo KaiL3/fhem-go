@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -19,6 +20,9 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.pullToRefresh
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -39,6 +44,7 @@ import de.kail3.fhem.go.core.designsystem.component.LocalDataStale
 import de.kail3.fhem.go.core.designsystem.component.LocalSnackbarHostState
 import de.kail3.fhem.go.core.designsystem.icon.FhemIcons
 import de.kail3.fhem.go.core.designsystem.icon.LocalFhemIconLoader
+import de.kail3.fhem.go.core.model.ConnectionState
 import de.kail3.fhem.go.core.model.FhemIconImage
 import de.kail3.fhem.go.feature.charts.ChartScreen
 import de.kail3.fhem.go.feature.charts.ChartsScreen
@@ -58,6 +64,7 @@ import de.kail3.fhem.go.navigation.Screen
  * tablets, title bar with the instance switcher, the connection banner and
  * a snackbar host for command feedback.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
     val navigator = rememberSaveable(saver = Navigator.Saver) { Navigator(listOf(Screen.Rooms)) }
@@ -68,6 +75,8 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
     val state by viewModel.connectionState.collectAsStateWithLifecycle()
     val problem by viewModel.problem.collectAsStateWithLifecycle()
     val dataAsOf by viewModel.dataAsOf.collectAsStateWithLifecycle()
+    val dataStale by viewModel.dataStale.collectAsStateWithLifecycle()
+    val manualMode by viewModel.manualMode.collectAsStateWithLifecycle()
     val outlines by viewModel.outlines.collectAsStateWithLifecycle()
     var switcherOpen by rememberSaveable { mutableStateOf(false) }
     var certificateOpen by rememberSaveable { mutableStateOf(false) }
@@ -86,6 +95,10 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
 
     val current = navigator.current
     val hasInstances = !instances.isNullOrEmpty()
+    val showsInstance = hasInstances && (current is Screen.TopLevel || current.isInstanceSpecific)
+    // In manual mode, the user loads the devices again by pulling down or with the button (docs/05-ui-ux.md, 5.7).
+    val refresh = if (manualMode && showsInstance) Refresh(state in REFRESHING_STATES, viewModel::reconnectNow) else null
+    val pullState = rememberPullToRefreshState()
     BackHandler(enabled = navigator.stack.size > 1 || navigator.topLevel != Screen.Rooms) {
         if (navigator.stack.size > 1) back() else forget(navigator.select(Screen.Rooms))
     }
@@ -93,7 +106,7 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
     val iconLoader: suspend (String) -> FhemIconImage? = remember(viewModel) { viewModel::icon }
     CompositionLocalProvider(
         LocalSnackbarHostState provides snackbar,
-        LocalDataStale provides (dataAsOf != null),
+        LocalDataStale provides dataStale,
         LocalFhemIconLoader provides iconLoader,
     ) {
         NavigationSuiteScaffold(
@@ -121,10 +134,12 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
                         outlines = outlines,
                         instance = active.takeIf { hasInstances },
                         state = state,
+                        asOf = dataAsOf,
                         canGoBack = navigator.stack.size > 1,
                         onBack = back,
                         onOpenSwitcher = { switcherOpen = true },
                         onOpenSettings = { open(Screen.Settings) },
+                        refresh = refresh,
                     )
                 },
                 snackbarHost = { SnackbarHost(snackbar) },
@@ -134,7 +149,7 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
                         .padding(padding)
                         .fillMaxSize(),
                 ) {
-                    if (hasInstances && (current is Screen.TopLevel || current.isInstanceSpecific)) {
+                    if (showsInstance) {
                         ConnectionBanner(
                             state = state,
                             problem = problem,
@@ -150,16 +165,34 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
                             },
                         )
                     }
-                    AnimatedContent(
-                        targetState = current,
-                        transitionSpec = { fadeIn() togetherWith fadeOut() },
-                        label = "screen",
-                        modifier = Modifier.weight(1f),
-                    ) { screen ->
-                        saveableState.SaveableStateProvider(screen.key) {
-                            Box(Modifier.fillMaxSize()) {
-                                ScreenContent(screen, instancesLoaded = instances != null, hasInstances, open, back)
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .pullToRefresh(
+                                isRefreshing = refresh?.refreshing == true,
+                                state = pullState,
+                                enabled = refresh != null,
+                                onRefresh = viewModel::reconnectNow,
+                            ),
+                    ) {
+                        AnimatedContent(
+                            targetState = current,
+                            transitionSpec = { fadeIn() togetherWith fadeOut() },
+                            label = "screen",
+                            modifier = Modifier.fillMaxSize(),
+                        ) { screen ->
+                            saveableState.SaveableStateProvider(screen.key) {
+                                Box(Modifier.fillMaxSize()) {
+                                    ScreenContent(screen, instancesLoaded = instances != null, hasInstances, open, back)
+                                }
                             }
+                        }
+                        if (refresh != null) {
+                            PullToRefreshDefaults.Indicator(
+                                state = pullState,
+                                isRefreshing = refresh.refreshing,
+                                modifier = Modifier.align(Alignment.TopCenter),
+                            )
                         }
                     }
                 }
@@ -226,6 +259,14 @@ private fun ScreenContent(
 }
 
 private data class TopLevelItem(val screen: Screen.TopLevel, val label: Int, val icon: Int)
+
+/** A load of the devices is on its way. */
+private val REFRESHING_STATES = setOf(
+    ConnectionState.SelectingEndpoint,
+    ConnectionState.Authenticating,
+    ConnectionState.ConnectingStream,
+    ConnectionState.Syncing,
+)
 
 private val TOP_LEVEL = listOf(
     TopLevelItem(Screen.Rooms, R.string.nav_rooms, FhemIcons.Rooms),
