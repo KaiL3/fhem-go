@@ -107,7 +107,7 @@ object DevicePresentationResolver {
         val controlSets = setCommands(device, web, commandNames(commandList))
         var rows = controls(device, commandList, controlSets, firstState)
             .map { row -> row.flatMap { fromWidget(device, it) } }
-        if (appStyle) {
+        if (appStyle && hasSwitchState(device, tileType, plainState, onText, offText)) {
             // The switch of a dimmer is on at any level above zero, like its tile.
             val switchType = if (tileType == TileType.Dimmer) tileType else TileType.Switch
             val isOn = isActive(switchType, plainState, onText, offText)
@@ -436,6 +436,20 @@ object DevicePresentationResolver {
             TileType.Contact -> lower == "open" || lower == "tilted"
             else -> false
         }
+    }
+
+    /**
+     * Whether the device has a state a switch can show: the `state` reading,
+     * a `STATE` without `stateFormat`, or a state that says on or off. A
+     * `stateFormat` text without `state` reading, such as the values of an
+     * inverter, tells nothing; there `on` and `off` stay buttons, as in
+     * FHEMWEB, instead of a switch that would always show off.
+     */
+    private fun hasSwitchState(device: Device, tileType: TileType, state: String, onText: String, offText: String): Boolean {
+        if (tileType == TileType.Dimmer || "state" in device.readings || device.attributes["stateFormat"].isNullOrEmpty()) return true
+        val lower = state.lowercase()
+        return isActive(TileType.Switch, state, onText, offText) ||
+            state.equals(offText, true) || lower == "off" || lower.startsWith("off-") || lower.startsWith("off ")
     }
 
     private val numericZero = Regex("""(?:dim)?0+(?:[.,]0+)?\s*%?""")

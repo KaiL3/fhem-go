@@ -407,7 +407,17 @@ Further rules:
     state it shows. While the command is pending it already shows the new
     position; if the command fails, it falls back. It is on in a state that
     says so, like the tile colour (a dimmer at any level above zero); an
-    unknown state such as `not_allowed` shows it as off.
+    unknown state such as `not_allowed` shows it as off. The switch needs a
+    state to show: the `state` reading, a `STATE` without `stateFormat`, or
+    a state that says on or off. A device whose `stateFormat` shows
+    something else, such as the values of an inverter, and that has no
+    `state` reading keeps the `on` and `off` buttons, as in FHEMWEB. A
+    switch with a real state is set up in FHEM: either a widget that takes
+    its value from the reading named like the command
+    (`attr <device> widgetOverride <set>:uzsuToggle,<off>,<on>` with
+    `attr <device> webCmd <set>`; FHEMWEB then shows a switch too, and the
+    app does so without this setting), or a `state` reading with `on` and
+    `off`, for an MQTT2_DEVICE through its `readingList`.
   - **Shutter keys:** the up, stop and down commands of a shutter tile
     without a `cmdIcon` become round keys with the symbols ▲ ■ ▼. Other
     commands such as `half` stay buttons.

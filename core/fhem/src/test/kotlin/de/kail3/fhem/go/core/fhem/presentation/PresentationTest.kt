@@ -360,6 +360,25 @@ class PresentationTest {
 
     // --- App-style controls (docs/05-ui-ux.md, 5.6) ---
 
+    @Test
+    fun `keeps on and off as buttons when a stateFormat text cannot tell the switch state`() {
+        val inverter = synthetic(
+            "on:noArg off:noArg",
+            state = "PV: 34.6 W<br>Yield: 245 Wh",
+            attributes = mapOf("stateFormat" to "PV: power W<br>Yield: yieldday Wh"),
+        )
+
+        val presentation = appStyle(inverter)
+
+        assertTrue(presentation.titleControls.isEmpty())
+        assertEquals(listOf("on", "off"), presentation.controlRows.flatten().map { (it as Control.Button).label })
+        // With a state reading, or a stateFormat that shows on or off, the switch knows its state.
+        val withReading = appStyle(inverter.copy(readings = mapOf("state" to Reading("state", "on", null))))
+        assertEquals(true, (withReading.titleControls.single() as Control.Toggle).isOn)
+        val sayingOn = appStyle(inverter.copy(state = "on"))
+        assertEquals(true, (sayingOn.titleControls.single() as Control.Toggle).isOn)
+    }
+
     private fun appStyle(device: Device, room: String? = null) =
         DevicePresentationResolver.resolve(device, room, web, appStyle = true)
 
