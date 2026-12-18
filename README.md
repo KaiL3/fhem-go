@@ -277,4 +277,4 @@ Included third-party parts:
 
 | Part | Where | Licence |
 |------|-------|---------|
-| Material Icons / Material Symbols (Google) – path data of individual icons | `core/designsystem/src/main/res/drawable/`, `app/src/main/res/drawable/ic_launcher_foreground.xml`, `docs/mockups/mockup.js` | Apache-2.0 |
+| Material Icons / Material Symbols (Google) – path data of individual icons | `core/designsystem/src/main/res/drawable/`, `docs/mockups/mockup.js` | Apache-2.0 |

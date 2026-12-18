@@ -14,6 +14,7 @@ control centre of the home, not like a web page in a frame.
 | Light/dark | Follows the system; additionally "pure black" for OLED. |
 | Shapes | Cards and tiles with large radii (24–28 dp). When pressed, the shape changes slightly (shape morphing); active tiles become rounder. |
 | Typography | Roboto Flex, bundled with the app (no fonts from the network). Measured values large and weighted (`displaySmall`/`headlineMedium`), labels restrained. |
+| App icon | A house with a switch that is on, white on the app's teal (`#006a60`). Adaptive icon with a monochrome layer, so that Android 13 can tint it as a themed icon. The store icon for F-Droid is rendered from [`icon.html`](mockups/icon.html) with the same paths. |
 | Icons | **Material Symbols Rounded** as a variable font: the fill animates from 0 to 1 when switching on (the light bulb "lights up"). FHEM's own icons as fallback, tinted in the theme colour. |
 | Motion | Spring animations of the M3 motion scheme "expressive"; shared element transition from the tile to the device detail; numbers visibly count up/down on changes. |
 | Haptics | Light tick per slider step, stronger feedback at min/max and when switching. |

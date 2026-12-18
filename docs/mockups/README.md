@@ -21,6 +21,7 @@ with a fixed seed).
 | `tablet.html` | Tablet in landscape (list-detail) | `tablet.png` |
 | `sliders.html` | Overview of the slider variants | `sliders.png` |
 | `fhem-config.html` | FHEM attributes (`webCmd`, `devStateIcon` …) and how they appear in the app | `fhem-config.png` |
+| `icon.html` | Store icon: the launcher icon (`app/src/main/res/drawable/ic_launcher_foreground.xml`) as a full square | `fastlane/metadata/android/en-US/images/icon.png` (512 × 512) |
 
 Every page can be opened directly in the browser.
 
@@ -28,11 +29,13 @@ Every page can be opened directly in the browser.
 
 `render.ps1` renders all pages with a Chromium browser (Chrome, Edge or Brave)
 in headless mode into `../images/` – at double pixel density and with a
-transparent background:
+transparent background. The store icon goes to the fastlane metadata instead;
+render it again whenever the launcher icon changes:
 
 ```powershell
 .\render.ps1                                   # all images
 .\render.ps1 -Only chart.png,chart-dark.png    # selected ones only
+.\render.ps1 -Only icon.png                    # the store icon
 .\render.ps1 -Browser "C:\path\to\chrome.exe"  # specify the browser explicitly
 ```
 
