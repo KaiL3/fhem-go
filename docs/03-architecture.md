@@ -549,6 +549,12 @@ locally by the app, per instance.
   the minor updates of GitHub Actions come as one pull request each. Nothing
   is merged automatically. Renovate runs as the GitHub app *Mend Renovate*,
   which has to be installed for the repository.
+- **Hilt and new Kotlin versions:** Hilt's processor reads Kotlin metadata
+  with the `kotlin-metadata-jvm` it brings along. That can lag behind a new
+  Kotlin version and then fails the build ("maximum supported version").
+  `HiltConventionPlugin` constrains it to the catalog's Kotlin version
+  ([google/dagger#5415](https://github.com/google/dagger/issues/5415)), so a
+  Kotlin update does not have to wait for a Dagger release.
 - Planned: screenshot tests, Detekt/ktlint, integration test against FHEM from
   `fhem-mirror` (Linux runner with Perl).
 - R8 in release builds, reproducible builds (a prerequisite for F-Droid).

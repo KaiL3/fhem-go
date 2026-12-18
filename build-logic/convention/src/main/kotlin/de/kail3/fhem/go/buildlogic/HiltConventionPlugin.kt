@@ -15,6 +15,13 @@ class HiltConventionPlugin : Plugin<Project> {
             dependencies {
                 add("implementation", libs.library("hilt-android"))
                 add("ksp", libs.library("hilt-compiler"))
+                constraints {
+                    // Hilt reads Kotlin metadata with the kotlin-metadata-jvm it brings
+                    // along, which can lag behind a new Kotlin version and then fails
+                    // the build (google/dagger#5415). Keep it at our Kotlin version; a
+                    // constraint only raises what hilt-compiler pulls in anyway.
+                    addProvider("ksp", libs.library("kotlin-metadata-jvm"))
+                }
             }
         }
     }
