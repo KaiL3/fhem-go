@@ -111,12 +111,13 @@ pure Kotlin: there it is tested on the JVM with JUnit 5 and the
 | `GplotParser`, `LogDataParser` | core:fhem | Plot definition and log data, see [Charts](06-charts.md) |
 | `CredentialVault` | core:security | Encrypts/decrypts passwords with a Keystore key |
 | `TrustStore` | core:security | Certificate pins per endpoint, checked in the `X509TrustManager` |
-| `InstanceRepository` | core:data | CRUD for instances and their order; deleting an instance also deletes its credentials |
+| `InstanceRepository` | core:data | CRUD for instances and their order; deleting an instance also deletes its credentials, cache, room colours and dashboards (INS-03) |
 | `ActiveInstanceStore` | core:data | Remembers the last active instance (plain preferences, part of the backup) |
 | `CredentialStore` | core:data | Encrypted passwords in `secrets.db` via the `CredentialVault`; hands them out as `CharArray` |
 | `SessionManager` | core:data | Holds the active `FhemSession`, creates a new one when the instance, its endpoints, user name or password change, runs it while the app is in the foreground and reconnects on network changes |
 | `ConnectionTester` | core:data | Connection test of the instance wizard: connect (reachability, TLS, login, CSRF), `jsonlist2`, event stream |
 | `DeviceRepository` | core:data | Devices and commands of the active instance for the feature modules; follows instance switches |
+| `DashboardRepository` | core:data | Favourite dashboards of the active instance with their tiles: create, rename, delete, order, start page, add, move, resize and remove tiles (DSH-01…04); follows instance switches |
 | `CrashLog` | core:data | Writes uncaught exceptions to local text files without known secrets and keeps the newest five ([security 4.7](04-security.md#47-logging-and-privacy)) |
 | `FhemSession` | core:fhem | Runtime object of a connected instance: endpoint selection, connection state, backoff, `DeviceStore`, `SyncEngine` |
 | `EndpointSelector` | core:fhem | "Happy Eyeballs" over the endpoints of an instance |
@@ -378,16 +379,21 @@ Three separate database files, so that the backup rules apply cleanly
 |------|-------|----------|
 | `app.db` | `instance` | Instance without secrets; endpoints as a JSON column |
 | `app.db` | `room_color` | `instanceId`, `room`, colour (ARGB) the user chose in the app (DEV-14) |
-| `app.db` | `dashboard` | `id`, `instanceId`, name, icon, order, start page yes/no |
-| `app.db` | `dashboard_item` | `dashboardId`, kind (device, reading, chart, command), reference, position, size, display options |
+| `app.db` | `dashboard` | `id`, `instanceId`, `name`, `position`, `isStart` (start page of the instance, DSH-03) |
+| `app.db` | `dashboard_tile` | `id`, `dashboardId` (deleted with the dashboard), `kind` (`device`, `reading`, `chart`, `command`), `reference` (device, plot or command), `options` (JSON, e.g. the reading or the label of a command), `position`, `width` and `height` in grid units |
 | `app.db` | `device_override` | `instanceId`, `device`, tile type, label, hidden, send behaviour, confirmation required |
 | `cache.db` | `device_cache` | `instanceId`, `name`, serialised `Device` (JSON), `updatedAt` |
 | `cache.db` | `cache_state` | `instanceId`, `confirmedAt` (last time the cache matched FHEM) |
 | `cache.db` | `plot_definition_cache` | `instanceId`, `gplotFile`, contents, `fetchedAt` |
 | `secrets.db` | `credential` | Encrypted secrets (ciphertext, IV, key alias) per instance/endpoint – see [Security](04-security.md#42-storing-the-credentials) |
 
-`app.db` is at version 2: version 2 added `room_color`, by Room's automatic
-migration from the exported schemas (`core/data/schemas/`).
+`app.db` is at version 3: version 2 added `room_color`, version 3
+`dashboard` and `dashboard_tile`, each by Room's automatic migration from the
+exported schemas (`core/data/schemas/`). `AppDatabaseMigrationTest` migrates
+every older version to the current one and validates the result against
+these schemas; every new version needs such a test, because the beta is
+installed. A tile kind that this version does not know (from a newer version,
+via the backup) is skipped, an unknown size becomes 1×1.
 
 The event monitor keeps events in memory only (ring buffer, 2000 entries).
 
@@ -446,6 +452,7 @@ Like FHEMWEB, so that users find their familiar structure:
 |-------|----------|-------|
 | Unit (JVM) | Parsers (`jsonlist2`, events, widgets, gplot, log data), CommandBuilder, structure derivation, sync logic | JUnit Jupiter, Turbine, test data from a real FHEM |
 | Protocol | `FhemHttpClient`/`FhemEventStream` against `FakeFhemServer` (core:testing), which answers like FHEMWEB: CSRF changes, 401, wrong webname, WebSocket and long poll, dropped streams | MockWebServer, Turbine |
+| Database | DAOs, repositories on an in-memory database, migrations of `app.db` against the exported schemas | Robolectric, Room `MigrationTestHelper` (room-testing) |
 | Integration | Real FHEM instance from `fhem-mirror` with `fhem.cfg.demo` (`perl fhem.pl fhem.cfg.demo`) on the CI runner | Gradle task starts/stops FHEM |
 | UI | Components and screens, accessibility (semantics) | Compose UI Test, Robolectric |
 | Screenshot | Tiles, sliders, charts in light/dark, font sizes | Roborazzi |

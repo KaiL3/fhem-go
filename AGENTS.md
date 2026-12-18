@@ -108,7 +108,8 @@ Studio. On Windows use `gradlew.bat` or run `./gradlew` from Git Bash.
 
 - **Tests:** JVM modules use JUnit 5 (Jupiter), Android modules JUnit 4.
   Turbine for flows, MockWebServer through `FakeFhemServer` for the
-  protocol. Test doubles for `core:data` are in
+  protocol. Database tests in `core:data` run with Robolectric on an
+  in-memory Room database. Test doubles for `core:data` are in
   `core/data/src/test/.../TestDoubles.kt`. Recorded FHEM data is loaded with
   `Fixtures`. New behaviour comes with tests; a bug fix comes with a test
   that fails without it.
@@ -120,7 +121,8 @@ Studio. On Windows use `gradlew.bat` or run `./gradlew` from Git Bash.
   ([security 4.3](docs/04-security.md#43-transport-security)).
 - **Room:** schemas are exported to `core/data/schemas/`; commit the new JSON
   file with a schema change. `app.db` and `secrets.db` hold user data and need
-  a migration; `cache.db` is rebuilt from FHEM and may be dropped.
+  a migration; `cache.db` is rebuilt from FHEM and may be dropped. A new
+  `app.db` version also needs a test in `AppDatabaseMigrationTest`.
 - **Devices:** there is no automated UI or screenshot test yet. Say so when
   you hand over a UI change that was not tried on an emulator or device.
 - **CI:** GitHub Actions run the same Gradle command for every push and pull

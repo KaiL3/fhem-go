@@ -5,6 +5,8 @@ import androidx.room.Room
 import dagger.Binds
 import de.kail3.fhem.go.core.data.chart.ChartRepository
 import de.kail3.fhem.go.core.data.chart.SessionChartRepository
+import de.kail3.fhem.go.core.data.dashboard.DashboardRepository
+import de.kail3.fhem.go.core.data.dashboard.DatabaseDashboardRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -17,6 +19,7 @@ import de.kail3.fhem.go.core.data.credential.VaultCredentialStore
 import de.kail3.fhem.go.core.data.database.AppDatabase
 import de.kail3.fhem.go.core.data.database.CacheDatabase
 import de.kail3.fhem.go.core.data.database.CredentialDao
+import de.kail3.fhem.go.core.data.database.DashboardDao
 import de.kail3.fhem.go.core.data.database.DeviceCacheDao
 import de.kail3.fhem.go.core.data.database.InstanceDao
 import de.kail3.fhem.go.core.data.database.RoomColorDao
@@ -57,6 +60,9 @@ object DatabaseModule {
 
     @Provides
     fun provideRoomColorDao(database: AppDatabase): RoomColorDao = database.roomColorDao()
+
+    @Provides
+    fun provideDashboardDao(database: AppDatabase): DashboardDao = database.dashboardDao()
 
     @Provides
     @Singleton
@@ -118,6 +124,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindRoomColorStore(impl: DatabaseRoomColorStore): RoomColorStore
+
+    @Binds
+    abstract fun bindDashboardRepository(impl: DatabaseDashboardRepository): DashboardRepository
 
     @Binds
     abstract fun bindCredentialStore(impl: VaultCredentialStore): CredentialStore

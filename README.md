@@ -195,7 +195,7 @@ Package and `applicationId`: `de.kail3.fhem.go` (debug build:
 | `core:demo` | Kotlin/JVM | Demo mode: `DemoFhem`, an OkHttp interceptor that answers the host `demo.invalid` like FHEMWEB from a simulated house (`demo/house.json`, curves, `.gplot` files) |
 | `core:testing` | Kotlin/JVM | Recorded, anonymised FHEM data (`Fixtures`); `FakeFhemServer`, a MockWebServer that answers like FHEMWEB (also over HTTPS) |
 | `core:security` | Android library | `CredentialVault`, `KeystoreCredentialVault` (AES-256-GCM, StrongBox if available) |
-| `core:data` | Android library | Room databases `app.db`, `cache.db`, `secrets.db`; `SessionManager`, repositories for instances, devices, icons and charts, connection test, local crash log |
+| `core:data` | Android library | Room databases `app.db`, `cache.db`, `secrets.db`; `SessionManager`, repositories for instances, devices, dashboards, icons and charts, connection test, local crash log |
 | `core:designsystem` | Android library | `FhemTheme`, symbols, device tiles and controls (`FhemSlider` …), shared components |
 | `core:charts` | Android library | Chart renderer for Compose: second y axis on the right or one panel per axis, M4 reduction, gestures, legend with line samples, statistics |
 | `feature:instances` | Feature | Instance list, editor with connection test, switcher, certificate dialog |
@@ -226,6 +226,7 @@ table as well. As of December 2026, matched to each other:
 | OkHttp (with Okio 3.18.1) | 5.5.1 |
 | kotlinx.coroutines / kotlinx.serialization | 1.11.0 / 1.13.0 |
 | Tests: JUnit Jupiter / Turbine / MockWebServer | 6.1.3 / 1.2.1 / 5.5.1 |
+| Tests: Robolectric (database tests in `core:data`, with room-testing at the Room version) | 4.18.1 |
 | SDK | compileSdk 37.2, targetSdk 37 (Android 17), **minSdk 33 (Android 13)** |
 
 compileSdk 37.2 is needed because Compose 1.13 requires at least platform
@@ -256,10 +257,10 @@ for which change, are in [AGENTS.md](AGENTS.md).
 The app is meant to be published on F-Droid. Therefore:
 
 - **Free dependencies only.** All libraries are under FOSS licences (mostly
-  Apache-2.0; JUnit only in tests, EPL). Google Play Services, Firebase, Play
-  Core, ML Kit, Crashlytics and similar are excluded. The build fails as soon
-  as one of them shows up – even indirectly
-  (`build-logic/…/FreeDependencyGuard.kt`).
+  Apache-2.0; only in tests: JUnit, EPL, and Robolectric, MIT). Google Play
+  Services, Firebase, Play Core, ML Kit, Crashlytics and similar are
+  excluded. The build fails as soon as one of them shows up – even
+  indirectly (`build-logic/…/FreeDependencyGuard.kt`).
 - **No dependency metadata in the APK** (`dependenciesInfo` off). F-Droid
   cannot verify this Google-signed block.
 - **No FHEM code in the app.** FHEM is licensed under GPL v2 without "or

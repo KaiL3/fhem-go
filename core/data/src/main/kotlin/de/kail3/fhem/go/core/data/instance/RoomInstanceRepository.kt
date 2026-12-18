@@ -2,6 +2,7 @@ package de.kail3.fhem.go.core.data.instance
 
 import de.kail3.fhem.go.core.data.cache.DeviceCache
 import de.kail3.fhem.go.core.data.credential.CredentialStore
+import de.kail3.fhem.go.core.data.database.DashboardDao
 import de.kail3.fhem.go.core.data.database.InstanceDao
 import de.kail3.fhem.go.core.data.database.InstanceEntity
 import de.kail3.fhem.go.core.data.database.RoomColorDao
@@ -21,6 +22,7 @@ class RoomInstanceRepository @Inject constructor(
     private val credentials: CredentialStore,
     private val deviceCache: DeviceCache,
     private val roomColors: RoomColorDao,
+    private val dashboards: DashboardDao,
 ) : InstanceRepository {
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -34,10 +36,11 @@ class RoomInstanceRepository @Inject constructor(
 
     override suspend fun delete(id: InstanceId) {
         dao.delete(id.value)
-        // INS-03: deleting an instance also removes its credentials, cached devices and room colours.
+        // INS-03: deleting an instance also removes its credentials, cached devices, room colours and dashboards.
         credentials.deleteAll(id)
         deviceCache.clear(id)
         roomColors.deleteAll(id.value)
+        dashboards.deleteAll(id.value)
     }
 
     private fun InstanceEntity.toModel() = Instance(
