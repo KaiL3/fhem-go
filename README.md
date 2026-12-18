@@ -6,7 +6,8 @@ Native Android app for FHEM (Kotlin, Jetpack Compose, Material 3).
 The concept is in [docs/](docs/README.md).
 
 **Status:** version 0.1.0, the MVP of [phase 1](docs/07-roadmap.md#phase-1--mvp),
-not published yet:
+published as the beta 0.1.0-beta.1 on
+[GitHub releases](https://github.com/KaiL3/fhem-go/releases):
 
 - Several FHEM instances with connection test, colour and symbol; switching
   shows the cached state of the target instance right away.

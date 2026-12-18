@@ -36,8 +36,9 @@ data.
 
 **Result:** the first published version – first as a beta via GitHub
 releases, then on F-Droid. **Status:** version 0.1.0 covers this phase except
-the open points above; what is still needed before the first beta is listed
-under [next steps](#next-steps). It has not been published yet.
+the open points above. The first beta, 0.1.0-beta.1, was published on
+2026-12-18 as a GitHub pre-release; F-Droid follows after the dashboards
+([next steps](#next-steps)).
 
 ## Phase 2 – Convenience
 
@@ -124,16 +125,20 @@ under [next steps](#next-steps). It has not been published yet.
 
 ## Next steps
 
-First beta: the repository is public and the environment `release` is set
-up ([README](../README.md#releases)); the maintainer pushes the tag
-`v0.1.0-beta.1`.
+The first beta, 0.1.0-beta.1, was published on 2026-12-18 as a GitHub
+pre-release ([README](../README.md#releases)). Then:
 
-After that: store screenshots from the demo mode for
-`fastlane/metadata/android/` (no private data) and the request in
-`fdroiddata` once the talks with the F-Droid team are done, then the rest of
-phase 0 (Detekt/ktlint, screenshot tests, log data and `.gplot` fixtures) and
-phase 2. The screenshots are taken only shortly before the request: betas are
-published as GitHub releases, which do not show them, and F-Droid shows the
-images of the release tag, so they should show what that version can do. The
-images in `docs/images/` are mockups of the planned app and are not meant for
-the store.
+1. **Dashboards** (DSH-01…04, phase 2). They are the start page of the app,
+   so they come before the store screenshots. They add tables to `app.db`:
+   the beta is installed, so this needs a Room migration from version 2 with
+   a migration test.
+2. **F-Droid:** store screenshots from the demo mode for
+   `fastlane/metadata/android/` (no private data), a final release on `main`
+   and the request in `fdroiddata` once the talks with the F-Droid team are
+   done. The talks can start earlier, as the inclusion takes a while. The
+   screenshots are taken only shortly before the request: F-Droid shows the
+   images of the release tag, so they should show what that version can do.
+   The images in `docs/images/` are mockups of the planned app and are not
+   meant for the store.
+3. The rest of phase 2 and of phase 0 (Detekt/ktlint, screenshot tests, log
+   data and `.gplot` fixtures).
