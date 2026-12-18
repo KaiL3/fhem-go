@@ -34,7 +34,7 @@ What has to be installed on the computer is described in
 
 1. Open the project folder (the clone of `fhem-go`) in Android Studio
    (*File → Open*). Studio creates `local.properties` with the SDK path. The
-   Gradle wrapper downloads Gradle 9.6.1 and checks the SHA-256 checksum from
+   Gradle wrapper downloads Gradle 9.9.4 and checks the SHA-256 checksum from
    `gradle/wrapper/gradle-wrapper.properties`.
 2. Start the run configuration `app` (emulator or device).
 
@@ -213,7 +213,7 @@ table as well. As of December 2026, matched to each other:
 
 | Component | Version |
 |-----------|---------|
-| Gradle | 9.6.1 |
+| Gradle | 9.9.4 |
 | Android Gradle Plugin | 9.5.3 (with built-in Kotlin, no `kotlin-android` plugin any more) |
 | Kotlin / KSP | 2.4.21 / 2.3.15 |
 | Compose BOM | 2026.12.00 (Compose 1.13, Material 3 1.5) |

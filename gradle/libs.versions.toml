@@ -1,7 +1,7 @@
 # Central dependency versions for all modules.
 #
 # Known-compatible set as of December 2026: AGP 9.5 with built-in Kotlin,
-# Gradle 9.6, Kotlin 2.4. Upgrade it as a whole, e.g. with Android Studio's
+# Gradle 9.9, Kotlin 2.4. Upgrade it as a whole, e.g. with Android Studio's
 # AGP Upgrade Assistant, and keep Kotlin and the Compose compiler plugin in step.
 #
 # Free and open-source libraries only: the app is published on F-Droid.

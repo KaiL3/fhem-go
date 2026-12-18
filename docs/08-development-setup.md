@@ -119,7 +119,7 @@ emulator come on top.
 
 On the first build, Gradle downloads from the internet:
 
-- the Gradle distribution 9.6.1 (about 150 MB) from `services.gradle.org`
+- the Gradle distribution 9.9.4 (about 150 MB) from `services.gradle.org`
   into `%USERPROFILE%\.gradle\wrapper\dists`; the wrapper checks the SHA-256
   checksum from `gradle-wrapper.properties`,
 - all libraries and plugins from *Google Maven* and *Maven Central* into
@@ -148,7 +148,7 @@ In the project folder (see also the [project README](../README.md#getting-starte
 
 ```bash
 export JAVA_HOME="$STUDIO/jbr"
-./gradlew --version          # Gradle 9.6.1
+./gradlew --version          # Gradle 9.9.4
 ./gradlew assembleDebug      # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew test               # unit tests of the JVM and Android modules
 ```
