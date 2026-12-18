@@ -30,7 +30,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
@@ -116,7 +115,8 @@ class SessionManagerTest {
         assertEquals(18, devices.observeStructure().await { it.isNotEmpty() }.size)
         server.pushEvents("""["Radio_Volume","42","<div>42</div>"]""")
         devices.observeDevice("Radio_Volume").await { it?.state == "42" }
-        assertNull(manager.problem.value)
+        // Derived from the session's last error: read it as a flow, not as a snapshot.
+        manager.problem.await { it == null }
     }
 
     @Test
@@ -332,6 +332,7 @@ class SessionManagerTest {
 
         eventually { cache.devices[home]?.size == 18 && cache.confirmedAt[home] != null }
         manager.connectionState.await { it == ConnectionState.Paused }
-        assertNotNull(manager.dataAsOf.value)
+        // Derived from the state: it follows a moment later.
+        manager.dataAsOf.await { it != null }
     }
 }
