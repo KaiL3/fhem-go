@@ -126,14 +126,18 @@ under [next steps](#next-steps). It has not been published yet.
 
 Before the first beta:
 
-1. **Store screenshots** from the demo mode for `fastlane/metadata/android/`,
-   so that they show no private data.
-2. Settle the open questions 1 and 2 and confirm the
+1. Settle the open questions 1 and 2 and confirm the
    [assumptions](README.md#assumptions-please-confirm-or-correct).
-3. Publish the repository on GitHub and set up the environment `release`
+2. Publish the repository on GitHub and set up the environment `release`
    ([README](../README.md#releases)); then the maintainer pushes the first
    beta tag.
 
-After that: the request in `fdroiddata` once the talks with the F-Droid team
-are done, the rest of phase 0 (Detekt/ktlint, screenshot tests, log data and
-`.gplot` fixtures) and phase 2.
+After that: store screenshots from the demo mode for
+`fastlane/metadata/android/` (no private data) and the request in
+`fdroiddata` once the talks with the F-Droid team are done, then the rest of
+phase 0 (Detekt/ktlint, screenshot tests, log data and `.gplot` fixtures) and
+phase 2. The screenshots are taken only shortly before the request: betas are
+published as GitHub releases, which do not show them, and F-Droid shows the
+images of the release tag, so they should show what that version can do. The
+images in `docs/images/` are mockups of the planned app and are not meant for
+the store.
