@@ -1,5 +1,7 @@
 # FHEM Go
 
+[![CI](https://github.com/KaiL3/fhem-go/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/KaiL3/fhem-go/actions/workflows/ci.yml?query=branch%3Adevelop)
+
 Native Android app for FHEM (Kotlin, Jetpack Compose, Material 3).
 The concept is in [docs/](docs/README.md).
 
