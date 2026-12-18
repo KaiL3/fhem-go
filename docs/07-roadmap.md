@@ -32,7 +32,7 @@ data.
 | Controls including sliders, optimistic display | DEV-05, DEV-07. Sliders send when released, the choice of continuous sending per device comes with the overrides (DEV-09). Known: a switch can flip back for a moment if another reading of the device changes before the confirmation. The finer slider behaviour follows in phase 2 | L | ✅ |
 | Device detail | DEV-06 | M | ✅ |
 | Charts: gplot parser, data retrieval, renderer, time ranges, crosshair/zoom | CHT-01…04. The time range calculation is checked against 900 values computed by FHEM's own `SVG_calcOffsets` | L | ✅ |
-| Publication on F-Droid: store texts under `fastlane/metadata/android/`, reproducible release build, signing key, request in `fdroiddata` | Prepared: store texts (English, German), release build with R8 and optional signing from `keystore.properties`, no dependency metadata in the APK, GitHub releases from version tags with betas as pre-releases ([README](../README.md#releases)); open: screenshots, public repository, request in `fdroiddata` after talking to the F-Droid team | M | 🚧 |
+| Publication on F-Droid: store texts under `fastlane/metadata/android/`, reproducible release build, signing key, request in `fdroiddata` | Prepared: store texts (English, German), release build with R8 and optional signing from `keystore.properties`, no dependency metadata in the APK, GitHub releases from version tags with betas as pre-releases ([README](../README.md#releases)), public repository with rulesets and the protected environment `release`; open: screenshots, request in `fdroiddata` after talking to the F-Droid team | M | 🚧 |
 
 **Result:** the first published version – first as a beta via GitHub
 releases, then on F-Droid. **Status:** version 0.1.0 covers this phase except
@@ -112,8 +112,9 @@ under [next steps](#next-steps). It has not been published yet.
   third-party analytics services ([overview](README.md#key-decisions)).
 - **Distribution:** F-Droid as the main channel; GitHub releases built by the
   release workflow ([README](../README.md#releases)); Google Play optional.
-- **Repository:** own Git repository `fhem-go`, later public on GitHub under
-  the account *KaiL3*; package and application ID `de.kail3.fhem.go`.
+- **Repository:** own Git repository `fhem-go`, public on GitHub under the
+  account *KaiL3* since 2026-12-18; package and application ID
+  `de.kail3.fhem.go`.
 - **Report to FHEM:** the fixed device list of the event stream was
   reproduced on a local test instance (trunk r31937) and reported in the FHEM
   forum on 2026-12-16 ([FHEM interface 2.6.2](02-fhem-interface.md#262-message-format)).
@@ -123,9 +124,9 @@ under [next steps](#next-steps). It has not been published yet.
 
 ## Next steps
 
-Before the first beta: publish the repository on GitHub and set up the
-environment `release` ([README](../README.md#releases)); then the maintainer
-pushes the first beta tag.
+First beta: the repository is public and the environment `release` is set
+up ([README](../README.md#releases)); the maintainer pushes the tag
+`v0.1.0-beta.1`.
 
 After that: store screenshots from the demo mode for
 `fastlane/metadata/android/` (no private data) and the request in
