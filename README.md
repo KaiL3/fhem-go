@@ -203,7 +203,7 @@ Package and `applicationId`: `de.kail3.fhem.go` (debug build:
 | `feature:device` | Feature | Device detail |
 | `feature:charts` | Feature | Plot overview and chart screen |
 | `feature:settings` | Feature | Settings entry and about |
-| `feature:dashboard` | Feature | *Home* tab: the favourite dashboards of the instance with device tiles in 1×1 and 2×1 |
+| `feature:dashboard` | Feature | *Home* tab: the favourite dashboards of the instance with device tiles in 1×1 and 2×1, managing dashboards; the sheet *Add to dashboard* |
 | `feature:events`, `search` | Feature | Placeholders for phase 2, not part of the app yet |
 
 Dependency rules as in [architecture 3.3](docs/03-architecture.md#33-module-structure):

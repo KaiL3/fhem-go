@@ -67,6 +67,20 @@ class DashboardRepositoryTest {
     }
 
     @Test
+    fun `leaves the room overview the start page when a dashboard is added`() = runBlocking<Unit> {
+        repository.create("Favourites")!!
+        repository.setStart(null)
+
+        repository.create("Garden")!!
+        assertEquals(listOf(false, false), dashboards().map { it.isStart })
+
+        // Without any dashboard left, the next one is the first again.
+        dashboards().forEach { repository.delete(it.id) }
+        repository.create("Evening")!!
+        assertEquals(listOf(true), dashboards().map { it.isStart })
+    }
+
+    @Test
     fun `renames and moves dashboards`() = runBlocking<Unit> {
         val a = repository.create("A")!!
         val b = repository.create("B")!!

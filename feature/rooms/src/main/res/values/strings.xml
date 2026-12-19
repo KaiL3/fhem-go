@@ -32,4 +32,5 @@
   <string name="feature_rooms_color_green">Green</string>
   <string name="feature_rooms_color_brown">Brown</string>
   <string name="feature_rooms_color_grey">Grey</string>
+  <string name="feature_rooms_add_to_dashboard">Add to dashboard</string>
 </resources>

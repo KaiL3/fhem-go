@@ -2,6 +2,7 @@ package de.kail3.fhem.go.feature.dashboard
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,18 +21,31 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -42,6 +56,7 @@ import de.kail3.fhem.go.core.designsystem.component.CommandFeedbackEffect
 import de.kail3.fhem.go.core.designsystem.device.DEVICE_TILE_MIN_HEIGHT
 import de.kail3.fhem.go.core.designsystem.device.DeviceRow
 import de.kail3.fhem.go.core.designsystem.device.DeviceTile
+import de.kail3.fhem.go.core.designsystem.icon.FhemIcons
 import de.kail3.fhem.go.core.designsystem.icon.FhemSymbols
 import de.kail3.fhem.go.core.model.Dashboard
 import de.kail3.fhem.go.core.model.DashboardId
@@ -54,7 +69,8 @@ import de.kail3.fhem.go.core.model.isConnected
  * The *Home* tab (docs/05-ui-ux.md, 5.3.3): the favourite dashboards of the
  * active instance as chips and the tiles of the chosen one in a grid of two
  * columns on phones and more on tablets (DSH-01…03). 1×1 tiles are compact
- * [DeviceTile]s, 2×1 tiles the [DeviceRow] of the room view.
+ * [DeviceTile]s, 2×1 tiles the [DeviceRow] of the room view. The menu next to
+ * the chips creates, renames and deletes dashboards and sets the start page.
  */
 @Composable
 fun DashboardScreen(
@@ -65,20 +81,68 @@ fun DashboardScreen(
 ) {
     val dashboards by viewModel.dashboards.collectAsStateWithLifecycle()
     val shown by viewModel.shown.collectAsStateWithLifecycle()
+    var creating by rememberSaveable { mutableStateOf(false) }
+    var renaming by rememberSaveable { mutableStateOf(false) }
+    var deleting by rememberSaveable { mutableStateOf(false) }
     CommandFeedbackEffect(viewModel.feedback)
 
     val list = dashboards ?: return
     val dashboard = shown
+    if (creating) {
+        DashboardNameDialog(
+            title = stringResource(R.string.feature_dashboard_new_title),
+            // The first dashboard gets the usual name; the user can type another.
+            initial = if (list.isEmpty()) stringResource(R.string.feature_dashboard_default_name) else "",
+            confirmLabel = stringResource(R.string.feature_dashboard_create_confirm),
+            onConfirm = {
+                creating = false
+                viewModel.create(it)
+            },
+            onDismiss = { creating = false },
+        )
+    }
     if (list.isEmpty() || dashboard == null) {
         EmptyState(
             title = stringResource(R.string.feature_dashboard_empty_title),
             onShowRooms = onShowRooms,
+            onCreate = { creating = true },
             modifier = modifier,
         )
         return
     }
+    if (renaming) {
+        DashboardNameDialog(
+            title = stringResource(R.string.feature_dashboard_rename_title),
+            initial = dashboard.name,
+            confirmLabel = stringResource(R.string.feature_dashboard_save),
+            onConfirm = {
+                renaming = false
+                viewModel.rename(dashboard.id, it)
+            },
+            onDismiss = { renaming = false },
+        )
+    }
+    if (deleting) {
+        DeleteDashboardDialog(
+            name = dashboard.name,
+            onConfirm = {
+                deleting = false
+                viewModel.delete(dashboard.id)
+            },
+            onDismiss = { deleting = false },
+        )
+    }
     Column(modifier.fillMaxSize()) {
-        DashboardChips(list, dashboard.id, viewModel::select)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            DashboardChips(list, dashboard.id, viewModel::select, Modifier.weight(1f))
+            DashboardMenu(
+                dashboard = dashboard,
+                onCreate = { creating = true },
+                onRename = { renaming = true },
+                onToggleStart = { viewModel.toggleStart(dashboard) },
+                onDelete = { deleting = true },
+            )
+        }
         // Tiles for readings, charts and commands follow with their own composables.
         val tiles = dashboard.tiles.filter { it.content is TileContent.Device }
         if (tiles.isEmpty()) {
@@ -93,12 +157,16 @@ fun DashboardScreen(
 }
 
 @Composable
-private fun DashboardChips(dashboards: List<Dashboard>, selected: DashboardId, onSelect: (DashboardId) -> Unit) {
+private fun DashboardChips(
+    dashboards: List<Dashboard>,
+    selected: DashboardId,
+    onSelect: (DashboardId) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Row(
-        Modifier
-            .fillMaxWidth()
+        modifier
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 4.dp),
+            .padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         for (dashboard in dashboards) {
@@ -112,6 +180,55 @@ private fun DashboardChips(dashboards: List<Dashboard>, selected: DashboardId, o
                 } else {
                     null
                 },
+            )
+        }
+    }
+}
+
+/** What can be done with the dashboard on screen and "New dashboard…". */
+@Composable
+private fun DashboardMenu(
+    dashboard: Dashboard,
+    onCreate: () -> Unit,
+    onRename: () -> Unit,
+    onToggleStart: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    fun close(action: () -> Unit): () -> Unit = {
+        expanded = false
+        action()
+    }
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            Icon(FhemSymbols.MoreVert, contentDescription = stringResource(R.string.feature_dashboard_options))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.feature_dashboard_new)) },
+                leadingIcon = { Icon(FhemSymbols.Add, contentDescription = null) },
+                onClick = close(onCreate),
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.feature_dashboard_rename)) },
+                leadingIcon = { Icon(FhemSymbols.Edit, contentDescription = null) },
+                onClick = close(onRename),
+            )
+            // Checked: the app opens on this dashboard; unchecked again, on the room overview (DSH-03).
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.feature_dashboard_start_page)) },
+                leadingIcon = { Icon(painterResource(FhemIcons.Home), contentDescription = null) },
+                trailingIcon = { Checkbox(checked = dashboard.isStart, onCheckedChange = null) },
+                onClick = close(onToggleStart),
+                modifier = Modifier.semantics {
+                    role = Role.Checkbox
+                    toggleableState = ToggleableState(dashboard.isStart)
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.feature_dashboard_delete)) },
+                leadingIcon = { Icon(FhemSymbols.Delete, contentDescription = null) },
+                onClick = close(onDelete),
             )
         }
     }
@@ -202,9 +319,18 @@ private fun LoadingTile(minHeight: Dp) {
     ) {}
 }
 
-/** Without dashboards, or on a dashboard without tiles: what dashboards are for and the way to the rooms. */
+/**
+ * Without dashboards, or on a dashboard without tiles: what dashboards are
+ * for, how devices get there and the way to the rooms; without dashboards
+ * also [onCreate].
+ */
 @Composable
-private fun EmptyState(title: String, onShowRooms: () -> Unit, modifier: Modifier = Modifier) {
+private fun EmptyState(
+    title: String,
+    onShowRooms: () -> Unit,
+    modifier: Modifier = Modifier,
+    onCreate: (() -> Unit)? = null,
+) {
     Column(
         modifier
             .fillMaxSize()
@@ -222,6 +348,9 @@ private fun EmptyState(title: String, onShowRooms: () -> Unit, modifier: Modifie
         )
         Spacer(Modifier.height(16.dp))
         FilledTonalButton(onClick = onShowRooms) { Text(stringResource(R.string.feature_dashboard_show_rooms)) }
+        if (onCreate != null) {
+            TextButton(onClick = onCreate) { Text(stringResource(R.string.feature_dashboard_create)) }
+        }
     }
 }
 

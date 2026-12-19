@@ -2,8 +2,24 @@
 <resources>
   <string name="feature_dashboard_empty_title">Noch kein Dashboard</string>
   <string name="feature_dashboard_no_tiles_title">Keine Geräte auf diesem Dashboard</string>
-  <string name="feature_dashboard_empty_description">Ein Dashboard zeigt deine Lieblingsgeräte zusammen auf einer Seite.</string>
+  <string name="feature_dashboard_empty_description">Ein Dashboard zeigt deine Lieblingsgeräte zusammen auf einer Seite. Halte ein Gerät in einem Raum gedrückt, um es hinzuzufügen.</string>
   <string name="feature_dashboard_show_rooms">Räume anzeigen</string>
   <string name="feature_dashboard_missing">In FHEM nicht gefunden</string>
   <string name="feature_dashboard_remove">Entfernen</string>
+  <string name="feature_dashboard_add_title">Zu Dashboard hinzufügen</string>
+  <string name="feature_dashboard_new">Neues Dashboard…</string>
+  <string name="feature_dashboard_new_title">Neues Dashboard</string>
+  <string name="feature_dashboard_create">Dashboard anlegen</string>
+  <string name="feature_dashboard_create_confirm">Anlegen</string>
+  <string name="feature_dashboard_default_name">Favoriten</string>
+  <string name="feature_dashboard_name">Name</string>
+  <string name="feature_dashboard_options">Dashboard-Optionen</string>
+  <string name="feature_dashboard_rename">Umbenennen…</string>
+  <string name="feature_dashboard_rename_title">Dashboard umbenennen</string>
+  <string name="feature_dashboard_save">Speichern</string>
+  <string name="feature_dashboard_start_page">Startseite</string>
+  <string name="feature_dashboard_delete">Löschen…</string>
+  <string name="feature_dashboard_delete_title">Dashboard löschen?</string>
+  <string name="feature_dashboard_delete_text">„%1$s“ und seine Kacheln werden aus der App entfernt. In FHEM ändert sich nichts.</string>
+  <string name="feature_dashboard_delete_confirm">Löschen</string>
 </resources>

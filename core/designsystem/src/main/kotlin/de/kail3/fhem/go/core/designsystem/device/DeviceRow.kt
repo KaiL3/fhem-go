@@ -6,6 +6,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,8 +27,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -50,6 +53,8 @@ import de.kail3.fhem.go.core.model.IconAction
  * controls from `webCmd` below. A tap on the row opens the device detail.
  *
  * @param onOpen opens the device detail; null where the row is the detail's header.
+ * @param onLongClick runs on a long press on the row, e.g. "Add to dashboard" (DSH-04); null for none.
+ * @param longClickLabel what [onLongClick] does, for TalkBack.
  * @param pendingCommand the command sent to the device that it has not confirmed yet.
  * @param enabled false while not connected: commands are not queued (docs/05-ui-ux.md, 5.7).
  */
@@ -61,6 +66,8 @@ fun DeviceRow(
     onCommand: (DeviceCommand) -> Unit,
     onOpen: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
+    longClickLabel: String? = null,
 ) {
     val pending = pendingCommand != null
     val colors = MaterialTheme.colorScheme
@@ -70,19 +77,35 @@ fun DeviceRow(
     val border = pendingBorder(pending, if (presentation.isActive) content else colors.primary)
     val pendingText = stringResource(R.string.designsystem_pending)
     val staleText = stringResource(R.string.designsystem_stale)
+    val openLabel = stringResource(R.string.designsystem_open_details)
     val stale = LocalDataStale.current
+    val shape = MaterialTheme.shapes.extraLarge
     val cardModifier = modifier
         .fillMaxWidth()
         .alpha(if (stale) STALE_ALPHA else 1f)
+        .then(
+            if (onOpen != null) {
+                Modifier
+                    .clip(shape)
+                    .combinedClickable(
+                        role = Role.Button,
+                        onClickLabel = openLabel,
+                        onLongClickLabel = longClickLabel,
+                        onLongClick = onLongClick,
+                        onClick = onOpen,
+                    )
+            } else {
+                Modifier
+            },
+        )
         .semantics {
             when {
                 pending -> stateDescription = pendingText
                 stale -> stateDescription = staleText
             }
         }
-    val shape = MaterialTheme.shapes.extraLarge
     val cardColors = CardDefaults.cardColors(containerColor = container, contentColor = content)
-    val inner: @Composable () -> Unit = {
+    Card(modifier = cardModifier, shape = shape, colors = cardColors, border = border) {
         CompositionLocalProvider(LocalTileColors provides tileColors) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -128,11 +151,6 @@ fun DeviceRow(
                 }
             }
         }
-    }
-    if (onOpen != null) {
-        Card(onClick = onOpen, modifier = cardModifier, shape = shape, colors = cardColors, border = border) { inner() }
-    } else {
-        Card(modifier = cardModifier, shape = shape, colors = cardColors, border = border) { inner() }
     }
 }
 

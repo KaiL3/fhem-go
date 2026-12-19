@@ -109,11 +109,15 @@ abstract class DashboardDao {
     @Query("DELETE FROM dashboard WHERE id = :id")
     abstract suspend fun deleteDashboard(id: String)
 
-    /** Adds a dashboard at the end; the first one of an instance becomes its start page (DSH-03). */
+    /**
+     * Adds a dashboard at the end; the first one of an instance becomes its
+     * start page (DSH-03). A later one does not, so that a room overview the
+     * user chose as the start page stays it.
+     */
     @Transaction
     open suspend fun create(id: String, instanceId: String, name: String) {
         val existing = dashboards(instanceId)
-        insert(DashboardEntity(id, instanceId, name, position = existing.size, isStart = existing.none { it.isStart }))
+        insert(DashboardEntity(id, instanceId, name, position = existing.size, isStart = existing.isEmpty()))
     }
 
     /** Adds a dashboard with its tiles in one step, in the order of [tiles]. */

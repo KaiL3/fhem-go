@@ -1,11 +1,17 @@
 package de.kail3.fhem.go.feature.dashboard
 
+import de.kail3.fhem.go.core.model.CommandSymbol
+import de.kail3.fhem.go.core.model.Control
 import de.kail3.fhem.go.core.model.Dashboard
 import de.kail3.fhem.go.core.model.DashboardId
+import de.kail3.fhem.go.core.model.DashboardTile
+import de.kail3.fhem.go.core.model.DashboardTileId
+import de.kail3.fhem.go.core.model.DeviceCommand
 import de.kail3.fhem.go.core.model.DeviceOutline
 import de.kail3.fhem.go.core.model.DevicePresentation
 import de.kail3.fhem.go.core.model.IconAction
 import de.kail3.fhem.go.core.model.RoomOutline
+import de.kail3.fhem.go.core.model.TileContent
 import de.kail3.fhem.go.core.model.TileSize
 import de.kail3.fhem.go.core.model.TileType
 import org.junit.Assert.assertEquals
@@ -58,6 +64,42 @@ class DashboardLogicTest {
         assertNull(outline("Lamp").tileRoom())
     }
 
+    @Test
+    fun `finds the tiles of a device on a dashboard`() {
+        val lamp = DashboardTile(DashboardTileId("1"), TileContent.Device("Lamp"), TileSize.Small)
+        val chart = DashboardTile(DashboardTileId("2"), TileContent.Chart("Lamp"), TileSize.Wide)
+        val reading = DashboardTile(DashboardTileId("3"), TileContent.Reading("Lamp", "pct"), TileSize.Small)
+        val dashboard = favourites.copy(tiles = listOf(lamp, chart, reading))
+
+        // Only device tiles count: a chart or reading of the same name is something else.
+        assertEquals(listOf(lamp), dashboard.tilesOf("Lamp"))
+        assertEquals(emptyList<DashboardTile>(), dashboard.tilesOf("Window"))
+    }
+
+    @Test
+    fun `gives a device 1x1 unless it has controls a tile cannot show`() {
+        val toggle = Control.Toggle(DeviceCommand("Lamp", "on"), DeviceCommand("Lamp", "off"), isOn = true)
+        val switches = IconAction.Send(DeviceCommand("Lamp", "toggle"))
+        val up = Control.Button("up", DeviceCommand("Shutter", "up"), isCurrent = false, symbol = CommandSymbol.Up)
+
+        assertEquals(TileSize.Small, defaultTileSize(presentation("Sensor")))
+        val lamp = presentation("Lamp", titleControls = listOf(toggle), icon = switches)
+        assertEquals(TileSize.Small, defaultTileSize(lamp))
+        // A switch the tap on the tile cannot work: the row with the switch.
+        assertEquals(TileSize.Wide, defaultTileSize(presentation("Lamp", titleControls = listOf(toggle))))
+        assertEquals(TileSize.Wide, defaultTileSize(presentation("Shutter", titleControls = listOf(up))))
+        val dimmer = presentation("Dimmer", controlRows = listOf(listOf(up)), icon = switches)
+        assertEquals(TileSize.Wide, defaultTileSize(dimmer))
+        assertEquals(TileSize.Small, defaultTileSize(presentation = null))
+    }
+
+    @Test
+    fun `takes a dashboard name without the spaces around it`() {
+        assertEquals("Evening", dashboardName("  Evening "))
+        assertNull(dashboardName("   "))
+        assertNull(dashboardName(""))
+    }
+
     private fun outline(name: String, vararg rooms: String) = DeviceOutline(
         name = name,
         type = "dummy",
@@ -69,16 +111,21 @@ class DashboardLogicTest {
         attributes = emptyMap(),
     )
 
-    private fun presentation(name: String) = DevicePresentation(
+    private fun presentation(
+        name: String,
+        titleControls: List<Control> = emptyList(),
+        controlRows: List<List<Control>> = emptyList(),
+        icon: IconAction = IconAction.None,
+    ) = DevicePresentation(
         name = name,
         displayName = name,
         type = "dummy",
         tileType = TileType.Switch,
         stateLines = listOf("on"),
         stateIcon = null,
-        iconAction = IconAction.None,
-        titleControls = emptyList(),
-        controlRows = emptyList(),
+        iconAction = icon,
+        titleControls = titleControls,
+        controlRows = controlRows,
         isActive = true,
     )
 }

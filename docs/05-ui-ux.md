@@ -148,9 +148,31 @@ of two columns on phones and more on tablets (`GridCells.Adaptive`, at least
 
 A device FHEM no longer has, e.g. after a rename, shows "Not found in FHEM"
 with *Remove*. Without a dashboard, or on a dashboard without devices, the
-tab explains what dashboards are for and leads to the rooms. Not done yet:
-adding devices by long press (DSH-04), managing dashboards, the edit mode
-(DSH-02) and tiles for readings, charts and commands.
+tab explains what dashboards are for and how devices get there, and leads to
+the rooms; without a dashboard it also offers *Create dashboard*.
+
+**Adding devices (DSH-04):** a long press on a row of the room view, or the
+button *Add to dashboard* in the title bar of the device detail, opens a
+sheet with the device's display name and one row with a check box per
+dashboard of the instance. Checking a row adds the device at the end of that
+dashboard, unchecking it takes the device off. *New dashboard…* asks for a
+name, for the first dashboard with "Favourites" filled in, and creates the
+dashboard with the device on it. The sheet stays open, so that a device can
+go on several dashboards. A new tile is 1×1 if that tile can do all the row
+can: the device has no controls, or only an on/off switch whose job
+FHEMWEB's icon command does on a tap. Every other device, e.g. one with a
+slider or shutter keys, gets 2×1.
+
+**Managing dashboards:** the menu next to the chips has *New dashboard…*,
+*Rename…*, *Start page* and *Delete…* for the dashboard on screen. *Start
+page* is checked on the dashboard the app opens on; unchecking it makes the
+room overview the start page again (DSH-03). Only the first dashboard of an
+instance becomes its start page by itself. *Delete…* asks first; the tiles go
+with the dashboard, nothing changes in FHEM.
+
+Not done yet: the edit mode (DSH-02) with moving, resizing and removing
+tiles and changing the order of the dashboards, and tiles for readings,
+charts and commands.
 
 ### 5.3.4 Rooms and room view
 
@@ -170,6 +192,8 @@ adding devices by long press (DSH-04), managing dashboards, the edit mode
   loses it.
 - Room view: at the top the room summary as chips; FHEM `group`s as sections,
   devices as rows (dense) or tiles (switchable). The room's charts at the end.
+- A long press on a device row opens *Add to dashboard*
+  ([5.3.3](#533-home--dashboard), DSH-04).
 
 ### 5.3.5 Device detail
 
@@ -207,6 +231,11 @@ picker described below.*
   internals.
 - Menu: customise in the app (tile type, label, send behaviour,
   confirmation), add to dashboard, open in FHEMWEB.
+
+**State:** instead of the menu, the title bar has the button *Add to
+dashboard* (DSH-04), which opens the sheet described in
+[5.3.3](#533-home--dashboard). The other entries of the menu do not exist
+yet.
 
 ### 5.3.6 Chart
 

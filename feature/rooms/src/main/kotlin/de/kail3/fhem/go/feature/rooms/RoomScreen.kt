@@ -33,13 +33,15 @@ import de.kail3.fhem.go.core.model.isConnected
 
 /**
  * A room as FHEMWEB shows it (DEV-02…05, DEV-07, DEV-12): its groups with one
- * row per device, the room's charts and, collapsed, its technical devices.
+ * row per device, the room's charts and, collapsed, its technical devices. A
+ * long press on a row adds the device to a dashboard (DSH-04).
  */
 @Composable
 fun RoomScreen(
     room: String,
     onOpenDevice: (String) -> Unit,
     onOpenChart: (String) -> Unit,
+    onAddToDashboard: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RoomsViewModel = hiltViewModel(),
 ) {
@@ -68,7 +70,7 @@ fun RoomScreen(
                 // Devices without a group have no header, as in FHEMWEB.
                 group.name?.let { SectionHeader(it) } ?: Spacer(Modifier.height(16.dp))
             }
-            deviceRows(group.devices, room, "group:${group.name}", viewModel, onOpenDevice)
+            deviceRows(group.devices, room, "group:${group.name}", viewModel, onOpenDevice, onAddToDashboard)
         }
         if (outline.charts.isNotEmpty()) {
             item(key = "charts") { SectionHeader(stringResource(R.string.feature_rooms_charts_section)) }
@@ -88,7 +90,7 @@ fun RoomScreen(
                     onToggle = { showSystem = !showSystem },
                 )
             }
-            if (showSystem) deviceRows(outline.system, room, "system", viewModel, onOpenDevice)
+            if (showSystem) deviceRows(outline.system, room, "system", viewModel, onOpenDevice, onAddToDashboard)
         }
     }
 }
@@ -99,9 +101,17 @@ private fun LazyListScope.deviceRows(
     section: String,
     viewModel: RoomsViewModel,
     onOpenDevice: (String) -> Unit,
+    onAddToDashboard: (String) -> Unit,
 ) {
     items(names, key = { "$section/$it" }) { name ->
-        DeviceRowItem(name, room, viewModel, onOpen = { onOpenDevice(name) }, modifier = Modifier.padding(bottom = 8.dp))
+        DeviceRowItem(
+            name = name,
+            room = room,
+            viewModel = viewModel,
+            onOpen = { onOpenDevice(name) },
+            onAddToDashboard = { onAddToDashboard(name) },
+            modifier = Modifier.padding(bottom = 8.dp),
+        )
     }
 }
 
@@ -111,6 +121,7 @@ private fun DeviceRowItem(
     room: String,
     viewModel: RoomsViewModel,
     onOpen: () -> Unit,
+    onAddToDashboard: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val presentation by remember(name, room) { viewModel.presentation(name, room) }.collectAsStateWithLifecycle(null)
@@ -124,5 +135,7 @@ private fun DeviceRowItem(
         onCommand = viewModel::send,
         onOpen = onOpen,
         modifier = modifier,
+        onLongClick = onAddToDashboard,
+        longClickLabel = stringResource(R.string.feature_rooms_add_to_dashboard),
     )
 }

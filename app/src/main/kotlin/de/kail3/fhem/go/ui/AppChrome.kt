@@ -66,6 +66,7 @@ internal fun AppTopBar(
     onBack: () -> Unit,
     onOpenSwitcher: () -> Unit,
     onOpenSettings: () -> Unit,
+    onAddToDashboard: (String) -> Unit,
     refresh: Refresh?,
 ) {
     TopAppBar(
@@ -88,6 +89,15 @@ internal fun AppTopBar(
             if (refresh != null) {
                 IconButton(onClick = refresh.onRefresh, enabled = !refresh.refreshing) {
                     Icon(FhemSymbols.Refresh, contentDescription = stringResource(R.string.action_refresh))
+                }
+            }
+            // DSH-04: the long press of the room view, for a device opened from elsewhere.
+            if (screen is Screen.Device) {
+                IconButton(onClick = { onAddToDashboard(screen.name) }) {
+                    Icon(
+                        FhemSymbols.DashboardAdd,
+                        contentDescription = stringResource(R.string.action_add_to_dashboard),
+                    )
                 }
             }
             if (screen is Screen.TopLevel) {

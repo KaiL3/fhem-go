@@ -72,6 +72,12 @@ object FhemSymbols {
     )
     val Tree = symbol("tree", "M12 3l5.5 7h-11z", "M12 8l6.5 9h-13z", "M12 17v4")
 
+    /** Three tiles and a plus: adds a device to a dashboard (DSH-04). */
+    val DashboardAdd = symbol(
+        "dashboard_add",
+        "M4 4h6.5v6.5H4z", "M13.5 4H20v6.5h-6.5z", "M4 13.5h6.5V20H4z", "M16.75 13.5v6.5", "M13.5 16.75H20",
+    )
+
     /** The symbol shown for a device whose FHEM icon is unknown or cannot be loaded. */
     fun forTile(type: TileType): ImageVector = when (type) {
         TileType.Switch -> Power

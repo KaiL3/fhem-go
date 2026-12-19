@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** The favourite dashboards of the active instance with their device tiles (DSH-01…03). */
+/** The favourite dashboards of the active instance with their device tiles; managing them (DSH-01…03). */
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val repository: DashboardRepository,
@@ -72,6 +72,25 @@ class DashboardViewModel @Inject constructor(
     /** Removes the tile of a device that no longer exists in FHEM. */
     fun removeTile(id: DashboardTileId) {
         viewModelScope.launch { repository.removeTile(id) }
+    }
+
+    /** Creates a dashboard at the end and shows it. */
+    fun create(name: String) {
+        viewModelScope.launch { repository.create(name)?.let(::select) }
+    }
+
+    fun rename(id: DashboardId, name: String) {
+        viewModelScope.launch { repository.rename(id, name) }
+    }
+
+    /** Deletes the dashboard with its tiles; the start page, or the first one, takes its place. */
+    fun delete(id: DashboardId) {
+        viewModelScope.launch { repository.delete(id) }
+    }
+
+    /** Makes [dashboard] the start page of the instance, or, if it is already, the room overview again (DSH-03). */
+    fun toggleStart(dashboard: Dashboard) {
+        viewModelScope.launch { repository.setStart(if (dashboard.isStart) null else dashboard.id) }
     }
 
     private companion object {

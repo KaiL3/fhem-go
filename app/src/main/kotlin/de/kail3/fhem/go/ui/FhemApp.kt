@@ -48,6 +48,7 @@ import de.kail3.fhem.go.core.model.ConnectionState
 import de.kail3.fhem.go.core.model.FhemIconImage
 import de.kail3.fhem.go.feature.charts.ChartScreen
 import de.kail3.fhem.go.feature.charts.ChartsScreen
+import de.kail3.fhem.go.feature.dashboard.AddToDashboardSheet
 import de.kail3.fhem.go.feature.dashboard.DashboardScreen
 import de.kail3.fhem.go.feature.device.DeviceScreen
 import de.kail3.fhem.go.feature.instances.CertificateDialog
@@ -83,6 +84,8 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
     val startsOnHome by viewModel.startsOnHome.collectAsStateWithLifecycle()
     var switcherOpen by rememberSaveable { mutableStateOf(false) }
     var certificateOpen by rememberSaveable { mutableStateOf(false) }
+    // The device whose "Add to dashboard" sheet is open (DSH-04).
+    var dashboardDevice by rememberSaveable { mutableStateOf<String?>(null) }
     var shownInstance by rememberSaveable { mutableStateOf<String?>(null) }
     val localNetworkRequest = rememberLocalNetworkRequest { viewModel.refreshLocalNetwork() }
 
@@ -152,6 +155,7 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
                         onBack = back,
                         onOpenSwitcher = { switcherOpen = true },
                         onOpenSettings = { open(Screen.Settings) },
+                        onAddToDashboard = { dashboardDevice = it },
                         refresh = refresh,
                     )
                 },
@@ -204,6 +208,7 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
                                         open = open,
                                         back = back,
                                         select = select,
+                                        addToDashboard = { dashboardDevice = it },
                                     )
                                 }
                             }
@@ -218,6 +223,9 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
                     }
                 }
             }
+        }
+        dashboardDevice?.let { device ->
+            AddToDashboardSheet(device = device, onDismiss = { dashboardDevice = null })
         }
         if (switcherOpen) {
             InstanceSwitcherSheet(
@@ -248,6 +256,7 @@ private fun ScreenContent(
     open: (Screen) -> Unit,
     back: () -> Unit,
     select: (Screen.TopLevel) -> Unit,
+    addToDashboard: (String) -> Unit,
 ) {
     // Without an instance, every main destination shows the welcome with "Add instance".
     if (screen is Screen.TopLevel && !hasInstances) {
@@ -271,6 +280,7 @@ private fun ScreenContent(
             room = screen.name,
             onOpenDevice = { open(Screen.Device(it, screen.name)) },
             onOpenChart = { open(Screen.Chart(it)) },
+            onAddToDashboard = addToDashboard,
         )
         is Screen.Device -> DeviceScreen(name = screen.name, room = screen.room)
         is Screen.Chart -> ChartScreen(name = screen.name)
