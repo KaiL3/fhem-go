@@ -131,6 +131,21 @@ class DashboardRepositoryTest {
     }
 
     @Test
+    fun `puts a removed tile back where it was`() = runBlocking<Unit> {
+        val dashboard = repository.create("Favourites")!!
+        val lamp = repository.addTile(dashboard, TileContent.Device("Lamp"), TileSize.Small)
+        repository.addTile(dashboard, TileContent.Device("Socket"), TileSize.Wide)
+        val shutter = repository.addTile(dashboard, TileContent.Device("Shutter"), TileSize.Small)
+        val socket = tiles(dashboard)[1]
+
+        repository.removeTile(socket.id)
+        val back = repository.addTile(dashboard, socket.content, socket.size, index = 1)
+
+        assertEquals(listOf(lamp, back, shutter), tiles(dashboard).map { it.id })
+        assertEquals(TileSize.Wide, tiles(dashboard)[1].size)
+    }
+
+    @Test
     fun `deletes a dashboard with its tiles`() = runBlocking<Unit> {
         val a = repository.create("A")!!
         val b = repository.create("B")!!

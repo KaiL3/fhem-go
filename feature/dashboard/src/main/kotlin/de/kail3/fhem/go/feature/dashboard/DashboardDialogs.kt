@@ -40,7 +40,7 @@ internal fun DashboardNameDialog(
         mutableStateOf(TextFieldValue(initial, TextRange(0, initial.length)))
     }
     val name = dashboardName(text.text)
-    val confirm = { name?.let(onConfirm) }
+    val confirm = { if (name != null) onConfirm(name) }
     val focus = remember { FocusRequester() }
     AlertDialog(
         onDismissRequest = onDismiss,

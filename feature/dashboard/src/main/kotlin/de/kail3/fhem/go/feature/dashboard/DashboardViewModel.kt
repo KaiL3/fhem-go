@@ -11,6 +11,7 @@ import de.kail3.fhem.go.core.designsystem.component.CommandFeedback
 import de.kail3.fhem.go.core.model.ConnectionState
 import de.kail3.fhem.go.core.model.Dashboard
 import de.kail3.fhem.go.core.model.DashboardId
+import de.kail3.fhem.go.core.model.DashboardTile
 import de.kail3.fhem.go.core.model.DashboardTileId
 import de.kail3.fhem.go.core.model.DeviceCommand
 import de.kail3.fhem.go.core.model.DeviceOutline
@@ -27,7 +28,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** The favourite dashboards of the active instance with their device tiles; managing them (DSH-01…03). */
+/**
+ * The favourite dashboards of the active instance with their device tiles;
+ * managing and arranging them (DSH-01…03).
+ */
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val repository: DashboardRepository,
@@ -58,6 +62,11 @@ class DashboardViewModel @Inject constructor(
     private val feedbackChannel = Channel<CommandFeedback>(Channel.BUFFERED)
     val feedback: Flow<CommandFeedback> = feedbackChannel.receiveAsFlow()
 
+    private val removedChannel = Channel<RemovedTile>(Channel.BUFFERED)
+
+    /** Each removed tile, for *Undo*. */
+    val removed: Flow<RemovedTile> = removedChannel.receiveAsFlow()
+
     /** A dashboard is not a room: tiles show the device's plain display name. */
     fun presentation(name: String): Flow<DevicePresentation?> = devices.observePresentation(name, room = null)
 
@@ -69,9 +78,39 @@ class DashboardViewModel @Inject constructor(
         viewModelScope.launch { devices.send(command).toFeedback()?.let { feedbackChannel.send(it) } }
     }
 
-    /** Removes the tile of a device that no longer exists in FHEM. */
-    fun removeTile(id: DashboardTileId) {
-        viewModelScope.launch { repository.removeTile(id) }
+    /** Removes [tile] from [dashboard]; [undo] puts it back. */
+    fun removeTile(dashboard: Dashboard, tile: DashboardTile) {
+        val index = dashboard.tiles.indexOfFirst { it.id == tile.id }
+        if (index < 0) return
+        viewModelScope.launch {
+            repository.removeTile(tile.id)
+            removedChannel.send(RemovedTile(dashboard.id, tile, index))
+        }
+    }
+
+    /** Puts a removed tile back where it was. */
+    fun undo(removed: RemovedTile) {
+        viewModelScope.launch {
+            repository.addTile(removed.dashboard, removed.tile.content, removed.tile.size, removed.index)
+        }
+    }
+
+    /** Moves [tile] to [toIndex] among all tiles of [dashboard] (DSH-02). */
+    fun moveTile(dashboard: DashboardId, tile: DashboardTileId, toIndex: Int) {
+        viewModelScope.launch { repository.moveTile(dashboard, tile, toIndex) }
+    }
+
+    /** Switches a device tile between 1×1 and 2×1 (DSH-02). */
+    fun resizeTile(tile: DashboardTile) {
+        viewModelScope.launch { repository.resizeTile(tile.id, tile.size.toggled()) }
+    }
+
+    /** Moves the dashboard [by] places along the chips: -1 to the left, 1 to the right. */
+    fun moveDashboard(id: DashboardId, by: Int) {
+        val list = dashboards.value ?: return
+        val index = list.indexOfFirst { it.id == id }
+        if (index < 0 || index + by !in list.indices) return
+        viewModelScope.launch { repository.move(id, index + by) }
     }
 
     /** Creates a dashboard at the end and shows it. */
@@ -98,6 +137,13 @@ class DashboardViewModel @Inject constructor(
         const val KEY_SELECTED = "selectedDashboard"
     }
 }
+
+/** A tile removed from [dashboard] at [index], kept for *Undo*. */
+class RemovedTile internal constructor(
+    internal val dashboard: DashboardId,
+    internal val tile: DashboardTile,
+    internal val index: Int,
+)
 
 /**
  * The dashboard to show: the one the user picked, otherwise the start page

@@ -164,15 +164,27 @@ FHEMWEB's icon command does on a tap. Every other device, e.g. one with a
 slider or shutter keys, gets 2×1.
 
 **Managing dashboards:** the menu next to the chips has *New dashboard…*,
-*Rename…*, *Start page* and *Delete…* for the dashboard on screen. *Start
-page* is checked on the dashboard the app opens on; unchecking it makes the
-room overview the start page again (DSH-03). Only the first dashboard of an
-instance becomes its start page by itself. *Delete…* asks first; the tiles go
-with the dashboard, nothing changes in FHEM.
+*Edit tiles*, *Rename…*, *Move left*, *Move right*, *Start page* and
+*Delete…* for the dashboard on screen; the moves are missing at the ends.
+*Start page* is checked on the dashboard the app opens on; unchecking it
+makes the room overview the start page again (DSH-03). Only the first
+dashboard of an instance becomes its start page by itself. *Delete…* asks
+first; the tiles go with the dashboard, nothing changes in FHEM.
 
-Not done yet: the edit mode (DSH-02) with moving, resizing and removing
-tiles and changing the order of the dashboards, and tiles for readings,
-charts and commands.
+**Edit mode (DSH-02):** *Edit tiles* frames every tile and puts two buttons
+on it: one switches between 1×1 and 2×1, the other removes the tile. The
+tiles' own controls do not react. A long press picks a tile up; it follows
+the finger, the others make room, and the grid scrolls at its edges. A
+removed tile can be put back with *Undo* in the message that follows,
+also a tile "Not found in FHEM" removed outside the edit mode. *Done*, or
+the back key, ends the edit mode. TalkBack reads each tile with its size and
+offers *Move earlier*, *Move later*, the size and *Remove* as actions.
+Device tiles have the sizes 1×1 and 2×1; 2×2 is for the chart tiles to
+come. Nothing wiggles
+([architecture 3.15](03-architecture.md#315-state-of-the-implementation-version-010)).
+
+Not done yet: tiles for readings, charts and commands, and the picker that
+adds them.
 
 ### 5.3.4 Rooms and room view
 

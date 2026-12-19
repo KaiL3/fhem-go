@@ -72,6 +72,20 @@ object FhemSymbols {
     )
     val Tree = symbol("tree", "M12 3l5.5 7h-11z", "M12 8l6.5 9h-13z", "M12 17v4")
 
+    /** Four tiles: arranges the tiles of a dashboard (DSH-02). */
+    val Tiles = symbol(
+        "tiles",
+        "M4 4h6.5v6.5H4z", "M13.5 4H20v6.5h-6.5z", "M4 13.5h6.5V20H4z", "M13.5 13.5H20V20h-6.5z",
+    )
+
+    /** Arrows apart: makes a tile wider. */
+    val Widen = symbol("widen", "M4 12h16", "M8 8l-4 4 4 4", "M16 8l4 4-4 4")
+
+    /** Arrows together: makes a tile narrower. */
+    val Narrow = symbol("narrow", "M3 12h6", "M15 12h6", "M6 9l3 3-3 3", "M18 9l-3 3 3 3")
+    val ArrowLeft = symbol("arrow_left", "M19 12H5", "M11 6l-6 6 6 6")
+    val ArrowRight = symbol("arrow_right", "M5 12h14", "M13 6l6 6-6 6")
+
     /** Three tiles and a plus: adds a device to a dashboard (DSH-04). */
     val DashboardAdd = symbol(
         "dashboard_add",

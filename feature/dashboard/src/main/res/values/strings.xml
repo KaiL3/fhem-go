@@ -22,4 +22,17 @@
   <string name="feature_dashboard_delete_title">Delete dashboard?</string>
   <string name="feature_dashboard_delete_text">“%1$s” and its tiles will be removed from the app. Nothing changes in FHEM.</string>
   <string name="feature_dashboard_delete_confirm">Delete</string>
+  <string name="feature_dashboard_edit">Edit tiles</string>
+  <string name="feature_dashboard_done">Done</string>
+  <string name="feature_dashboard_edit_hint">Press and hold a tile to move it.</string>
+  <string name="feature_dashboard_move_left">Move left</string>
+  <string name="feature_dashboard_move_right">Move right</string>
+  <string name="feature_dashboard_move_earlier">Move earlier</string>
+  <string name="feature_dashboard_move_later">Move later</string>
+  <string name="feature_dashboard_widen">Make it 2×1</string>
+  <string name="feature_dashboard_narrow">Make it 1×1</string>
+  <string name="feature_dashboard_size_small">1×1</string>
+  <string name="feature_dashboard_size_wide">2×1</string>
+  <string name="feature_dashboard_tile_removed">Tile removed</string>
+  <string name="feature_dashboard_undo">Undo</string>
 </resources>

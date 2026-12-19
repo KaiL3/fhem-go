@@ -589,6 +589,7 @@ layers around it.
 | Coil 3 with SVG decoder for FHEM icons | Own parser for FHEM's SVG icons (`SvgIconParser`), drawn as `ImageVector`, loaded through the session's OkHttp client | FHEM icons use a small SVG subset; no image library needed |
 | `CommandDispatcher` | Part of `SessionDeviceRepository` (send, pending state, feedback) | One place is enough for the MVP |
 | `plot_definition_cache` in Room | In-memory cache for 10 minutes per instance | Room table with the live updates of charts (CHT-06) |
+| Dashboard edit mode: tiles wiggle; "＋" opens a picker for devices, readings, charts and commands ([UI 5.3.3](05-ui-ux.md#533-home--dashboard)) | Framed tiles with buttons for size and removal, still; devices come through *Add to dashboard* in the room view and the device detail | No motion that bothers people who are sensitive to it; the picker comes with the other kinds of tile |
 | LTTB for chart data | M4 per pixel column (see [Charts 6.5](06-charts.md#65-rendering)) | Exact peaks and steps, cheap enough for every frame |
 
 Still open from phase 0: Detekt/ktlint and screenshot tests.

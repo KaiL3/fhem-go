@@ -1,5 +1,7 @@
 package de.kail3.fhem.go.feature.dashboard
 
+import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,7 +19,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -29,16 +32,21 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -53,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.kail3.fhem.go.core.designsystem.component.CommandFeedbackEffect
+import de.kail3.fhem.go.core.designsystem.component.LocalSnackbarHostState
 import de.kail3.fhem.go.core.designsystem.device.DEVICE_TILE_MIN_HEIGHT
 import de.kail3.fhem.go.core.designsystem.device.DeviceRow
 import de.kail3.fhem.go.core.designsystem.device.DeviceTile
@@ -61,16 +70,21 @@ import de.kail3.fhem.go.core.designsystem.icon.FhemSymbols
 import de.kail3.fhem.go.core.model.Dashboard
 import de.kail3.fhem.go.core.model.DashboardId
 import de.kail3.fhem.go.core.model.DashboardTile
+import de.kail3.fhem.go.core.model.DashboardTileId
+import de.kail3.fhem.go.core.model.DeviceCommand
+import de.kail3.fhem.go.core.model.DeviceOutline
 import de.kail3.fhem.go.core.model.TileContent
 import de.kail3.fhem.go.core.model.TileSize
 import de.kail3.fhem.go.core.model.isConnected
+import kotlinx.coroutines.flow.collectLatest
 
 /**
  * The *Home* tab (docs/05-ui-ux.md, 5.3.3): the favourite dashboards of the
  * active instance as chips and the tiles of the chosen one in a grid of two
  * columns on phones and more on tablets (DSH-01…03). 1×1 tiles are compact
  * [DeviceTile]s, 2×1 tiles the [DeviceRow] of the room view. The menu next to
- * the chips creates, renames and deletes dashboards and sets the start page.
+ * the chips creates, renames, moves and deletes dashboards, sets the start
+ * page and starts the edit mode, which arranges the tiles (DSH-02).
  */
 @Composable
 fun DashboardScreen(
@@ -84,10 +98,13 @@ fun DashboardScreen(
     var creating by rememberSaveable { mutableStateOf(false) }
     var renaming by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
+    var editing by rememberSaveable { mutableStateOf(false) }
     CommandFeedbackEffect(viewModel.feedback)
+    RemovedTileEffect(viewModel)
 
     val list = dashboards ?: return
     val dashboard = shown
+    BackHandler(enabled = editing && dashboard != null) { editing = false }
     if (creating) {
         DashboardNameDialog(
             title = stringResource(R.string.feature_dashboard_new_title),
@@ -132,26 +149,65 @@ fun DashboardScreen(
             onDismiss = { deleting = false },
         )
     }
+    // Tiles for readings, charts and commands follow with their own composables.
+    val tiles = dashboard.tiles.filter { it.content is TileContent.Device }
+    val index = list.indexOfFirst { it.id == dashboard.id }
     Column(modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             DashboardChips(list, dashboard.id, viewModel::select, Modifier.weight(1f))
-            DashboardMenu(
-                dashboard = dashboard,
-                onCreate = { creating = true },
-                onRename = { renaming = true },
-                onToggleStart = { viewModel.toggleStart(dashboard) },
-                onDelete = { deleting = true },
+            if (editing) {
+                TextButton(onClick = { editing = false }, modifier = Modifier.padding(end = 8.dp)) {
+                    Text(stringResource(R.string.feature_dashboard_done))
+                }
+            } else {
+                DashboardMenu(
+                    dashboard = dashboard,
+                    actions = DashboardActions(
+                        onCreate = { creating = true },
+                        onEdit = { editing = true }.takeIf { tiles.isNotEmpty() },
+                        onRename = { renaming = true },
+                        onMoveLeft = { viewModel.moveDashboard(dashboard.id, -1) }.takeIf { index > 0 },
+                        onMoveRight = { viewModel.moveDashboard(dashboard.id, 1) }.takeIf { index < list.lastIndex },
+                        onToggleStart = { viewModel.toggleStart(dashboard) },
+                        onDelete = { deleting = true },
+                    ),
+                )
+            }
+        }
+        if (editing && tiles.isNotEmpty()) {
+            Text(
+                stringResource(R.string.feature_dashboard_edit_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
         }
-        // Tiles for readings, charts and commands follow with their own composables.
-        val tiles = dashboard.tiles.filter { it.content is TileContent.Device }
         if (tiles.isEmpty()) {
             EmptyState(
                 title = stringResource(R.string.feature_dashboard_no_tiles_title),
                 onShowRooms = onShowRooms,
             )
         } else {
-            TileGrid(tiles, viewModel, onOpenDevice)
+            TileGrid(dashboard, tiles, editing, viewModel, onOpenDevice)
+        }
+    }
+}
+
+/** Shows "Tile removed" with *Undo* after each removal; a new removal replaces the message. */
+@Composable
+private fun RemovedTileEffect(viewModel: DashboardViewModel) {
+    val host = LocalSnackbarHostState.current ?: return
+    val message = stringResource(R.string.feature_dashboard_tile_removed)
+    val undo = stringResource(R.string.feature_dashboard_undo)
+    LaunchedEffect(viewModel, host) {
+        viewModel.removed.collectLatest { removed ->
+            val result = host.showSnackbar(
+                message = message,
+                actionLabel = undo,
+                withDismissAction = true,
+                duration = SnackbarDuration.Long,
+            )
+            if (result == SnackbarResult.ActionPerformed) viewModel.undo(removed)
         }
     }
 }
@@ -185,15 +241,20 @@ private fun DashboardChips(
     }
 }
 
+/** The entries of the dashboard menu; a null entry is left out, e.g. "Move left" on the first dashboard. */
+private class DashboardActions(
+    val onCreate: () -> Unit,
+    val onEdit: (() -> Unit)?,
+    val onRename: () -> Unit,
+    val onMoveLeft: (() -> Unit)?,
+    val onMoveRight: (() -> Unit)?,
+    val onToggleStart: () -> Unit,
+    val onDelete: () -> Unit,
+)
+
 /** What can be done with the dashboard on screen and "New dashboard…". */
 @Composable
-private fun DashboardMenu(
-    dashboard: Dashboard,
-    onCreate: () -> Unit,
-    onRename: () -> Unit,
-    onToggleStart: () -> Unit,
-    onDelete: () -> Unit,
-) {
+private fun DashboardMenu(dashboard: Dashboard, actions: DashboardActions) {
     var expanded by remember { mutableStateOf(false) }
     fun close(action: () -> Unit): () -> Unit = {
         expanded = false
@@ -204,77 +265,146 @@ private fun DashboardMenu(
             Icon(FhemSymbols.MoreVert, contentDescription = stringResource(R.string.feature_dashboard_options))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.feature_dashboard_new)) },
-                leadingIcon = { Icon(FhemSymbols.Add, contentDescription = null) },
-                onClick = close(onCreate),
-            )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.feature_dashboard_rename)) },
-                leadingIcon = { Icon(FhemSymbols.Edit, contentDescription = null) },
-                onClick = close(onRename),
-            )
+            MenuEntry(R.string.feature_dashboard_new, FhemSymbols.Add, close(actions.onCreate))
+            actions.onEdit?.let { MenuEntry(R.string.feature_dashboard_edit, FhemSymbols.Tiles, close(it)) }
+            MenuEntry(R.string.feature_dashboard_rename, FhemSymbols.Edit, close(actions.onRename))
+            actions.onMoveLeft?.let {
+                MenuEntry(R.string.feature_dashboard_move_left, FhemSymbols.ArrowLeft, close(it))
+            }
+            actions.onMoveRight?.let {
+                MenuEntry(R.string.feature_dashboard_move_right, FhemSymbols.ArrowRight, close(it))
+            }
             // Checked: the app opens on this dashboard; unchecked again, on the room overview (DSH-03).
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.feature_dashboard_start_page)) },
                 leadingIcon = { Icon(painterResource(FhemIcons.Home), contentDescription = null) },
                 trailingIcon = { Checkbox(checked = dashboard.isStart, onCheckedChange = null) },
-                onClick = close(onToggleStart),
+                onClick = close(actions.onToggleStart),
                 modifier = Modifier.semantics {
                     role = Role.Checkbox
                     toggleableState = ToggleableState(dashboard.isStart)
                 },
             )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.feature_dashboard_delete)) },
-                leadingIcon = { Icon(FhemSymbols.Delete, contentDescription = null) },
-                onClick = close(onDelete),
-            )
+            MenuEntry(R.string.feature_dashboard_delete, FhemSymbols.Delete, close(actions.onDelete))
         }
     }
 }
 
 @Composable
-private fun TileGrid(tiles: List<DashboardTile>, viewModel: DashboardViewModel, onOpenDevice: (String) -> Unit) {
+private fun MenuEntry(@StringRes label: Int, icon: ImageVector, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(stringResource(label)) },
+        leadingIcon = { Icon(icon, contentDescription = null) },
+        onClick = onClick,
+    )
+}
+
+@Composable
+private fun TileGrid(
+    dashboard: Dashboard,
+    tiles: List<DashboardTile>,
+    editing: Boolean,
+    viewModel: DashboardViewModel,
+    onOpenDevice: (String) -> Unit,
+) {
     val outlines by viewModel.outlines.collectAsStateWithLifecycle()
     val pending by viewModel.pendingCommands.collectAsStateWithLifecycle()
     val state by viewModel.connectionState.collectAsStateWithLifecycle()
+    val grid = rememberLazyGridState()
+    val scope = rememberCoroutineScope()
+    val drag = remember(grid, scope) { TileDragState(grid, scope) }
+    val ids = tiles.map { it.id }
+    // The dashboard came back in its new order, or changed otherwise: show its own order again.
+    LaunchedEffect(ids) { drag.settle() }
+    val shown = arranged(tiles, drag.order)
+    val shownIds = shown.map { it.id }
+    val place = { tile: DashboardTileId, order: List<DashboardTileId> ->
+        viewModel.moveTile(dashboard.id, tile, targetIndex(dashboard.tiles.map { it.id }, order, tile))
+    }
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = TILE_MIN_WIDTH),
+        state = grid,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(TILE_SPACING),
         verticalArrangement = Arrangement.spacedBy(TILE_SPACING),
     ) {
-        items(tiles, key = { it.id.value }, span = { GridItemSpan(it.size.span(maxLineSpan)) }) { tile ->
+        itemsIndexed(
+            shown,
+            key = { _, tile -> tile.id.value },
+            span = { _, tile -> GridItemSpan(tile.size.span(maxLineSpan)) },
+        ) { index, tile ->
             val name = (tile.content as TileContent.Device).name
             val presentation by remember(name) { viewModel.presentation(name) }.collectAsStateWithLifecycle(null)
-            val open = { onOpenDevice(name) }
-            when (val tileState = deviceTileState(name, outlines, presentation)) {
-                is DeviceTileState.Shown -> if (tile.size == TileSize.Small) {
-                    DeviceTile(
-                        presentation = tileState.presentation,
-                        room = outlines[name]?.tileRoom(),
-                        pendingCommand = pending[name],
-                        enabled = state.isConnected,
-                        onCommand = viewModel::send,
-                        onOpen = open,
-                    )
-                } else {
-                    DeviceRow(
-                        presentation = tileState.presentation,
-                        pendingCommand = pending[name],
-                        enabled = state.isConnected,
-                        onCommand = viewModel::send,
-                        onOpen = open,
-                    )
-                }
-                DeviceTileState.Missing -> MissingTile(name, onRemove = { viewModel.removeTile(tile.id) })
-                DeviceTileState.Loading -> LoadingTile(
-                    minHeight = if (tile.size == TileSize.Small) DEVICE_TILE_MIN_HEIGHT else WIDE_LOADING_HEIGHT,
+            val content: @Composable () -> Unit = {
+                DeviceTileContent(
+                    tile = tile,
+                    name = name,
+                    tileState = deviceTileState(name, outlines, presentation),
+                    outline = outlines[name],
+                    pendingCommand = pending[name],
+                    enabled = state.isConnected,
+                    onCommand = viewModel::send,
+                    onOpen = { onOpenDevice(name) },
+                    onRemove = { viewModel.removeTile(dashboard, tile) },
                 )
             }
+            if (editing) {
+                EditableTile(
+                    tile = tile,
+                    label = presentation?.displayName ?: name,
+                    place = TilePlace(index, shown.size),
+                    drag = drag,
+                    tiles = shownIds,
+                    onDrop = place,
+                    onMove = { by -> place(tile.id, shownIds.moved(index, index + by)) },
+                    onResize = { viewModel.resizeTile(tile) },
+                    onRemove = { viewModel.removeTile(dashboard, tile) },
+                    content = content,
+                )
+            } else {
+                Box(Modifier.animateItem()) { content() }
+            }
         }
+    }
+}
+
+/** A device tile as it looks outside the edit mode: 1×1, 2×1, missing in FHEM or still loading. */
+@Composable
+private fun DeviceTileContent(
+    tile: DashboardTile,
+    name: String,
+    tileState: DeviceTileState,
+    outline: DeviceOutline?,
+    pendingCommand: DeviceCommand?,
+    enabled: Boolean,
+    onCommand: (DeviceCommand) -> Unit,
+    onOpen: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    when (tileState) {
+        is DeviceTileState.Shown -> if (tile.size == TileSize.Small) {
+            DeviceTile(
+                presentation = tileState.presentation,
+                room = outline?.tileRoom(),
+                pendingCommand = pendingCommand,
+                enabled = enabled,
+                onCommand = onCommand,
+                onOpen = onOpen,
+            )
+        } else {
+            DeviceRow(
+                presentation = tileState.presentation,
+                pendingCommand = pendingCommand,
+                enabled = enabled,
+                onCommand = onCommand,
+                onOpen = onOpen,
+            )
+        }
+        DeviceTileState.Missing -> MissingTile(name, onRemove = onRemove)
+        DeviceTileState.Loading -> LoadingTile(
+            minHeight = if (tile.size == TileSize.Small) DEVICE_TILE_MIN_HEIGHT else WIDE_LOADING_HEIGHT,
+        )
     }
 }
 

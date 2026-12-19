@@ -147,6 +147,13 @@ abstract class DashboardDao {
         insert(tile.copy(position = tiles(tile.dashboardId).size))
     }
 
+    /** Adds a tile at [index] of its dashboard, e.g. to undo its removal. */
+    @Transaction
+    open suspend fun addTileAt(tile: DashboardTileEntity, index: Int) {
+        addTile(tile)
+        moveTile(tile.dashboardId, tile.id, index)
+    }
+
     /** Removes a tile and closes the gap in the order. */
     @Transaction
     open suspend fun removeTile(id: String) {

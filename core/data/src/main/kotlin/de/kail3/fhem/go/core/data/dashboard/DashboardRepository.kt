@@ -59,8 +59,13 @@ interface DashboardRepository {
     /** Moves the dashboard to [toIndex] in the order of its instance. */
     suspend fun move(id: DashboardId, toIndex: Int)
 
-    /** Adds a tile at the end of the dashboard (DSH-04). */
-    suspend fun addTile(dashboard: DashboardId, content: TileContent, size: TileSize): DashboardTileId
+    /** Adds a tile at [index] of the dashboard, by default at the end (DSH-04). */
+    suspend fun addTile(
+        dashboard: DashboardId,
+        content: TileContent,
+        size: TileSize,
+        index: Int? = null,
+    ): DashboardTileId
 
     suspend fun removeTile(id: DashboardTileId)
 
@@ -121,9 +126,15 @@ class DatabaseDashboardRepository internal constructor(
 
     override suspend fun move(id: DashboardId, toIndex: Int) = dao.move(id.value, toIndex)
 
-    override suspend fun addTile(dashboard: DashboardId, content: TileContent, size: TileSize): DashboardTileId {
+    override suspend fun addTile(
+        dashboard: DashboardId,
+        content: TileContent,
+        size: TileSize,
+        index: Int?,
+    ): DashboardTileId {
         val id = newId()
-        dao.addTile(content.toEntity(id, dashboard.value, size))
+        val tile = content.toEntity(id, dashboard.value, size)
+        if (index == null) dao.addTile(tile) else dao.addTileAt(tile, index)
         return DashboardTileId(id)
     }
 

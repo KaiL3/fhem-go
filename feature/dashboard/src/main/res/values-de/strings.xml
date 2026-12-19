@@ -22,4 +22,17 @@
   <string name="feature_dashboard_delete_title">Dashboard löschen?</string>
   <string name="feature_dashboard_delete_text">„%1$s“ und seine Kacheln werden aus der App entfernt. In FHEM ändert sich nichts.</string>
   <string name="feature_dashboard_delete_confirm">Löschen</string>
+  <string name="feature_dashboard_edit">Kacheln bearbeiten</string>
+  <string name="feature_dashboard_done">Fertig</string>
+  <string name="feature_dashboard_edit_hint">Halte eine Kachel gedrückt, um sie zu verschieben.</string>
+  <string name="feature_dashboard_move_left">Nach links verschieben</string>
+  <string name="feature_dashboard_move_right">Nach rechts verschieben</string>
+  <string name="feature_dashboard_move_earlier">Nach vorne verschieben</string>
+  <string name="feature_dashboard_move_later">Nach hinten verschieben</string>
+  <string name="feature_dashboard_widen">Auf 2×1 vergrößern</string>
+  <string name="feature_dashboard_narrow">Auf 1×1 verkleinern</string>
+  <string name="feature_dashboard_size_small">1×1</string>
+  <string name="feature_dashboard_size_wide">2×1</string>
+  <string name="feature_dashboard_tile_removed">Kachel entfernt</string>
+  <string name="feature_dashboard_undo">Rückgängig</string>
 </resources>
