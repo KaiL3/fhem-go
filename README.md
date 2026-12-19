@@ -6,7 +6,7 @@ Native Android app for FHEM (Kotlin, Jetpack Compose, Material 3).
 The concept is in [docs/](docs/README.md).
 
 **Status:** version 0.1.0, the MVP of [phase 1](docs/07-roadmap.md#phase-1--mvp),
-published as the beta 0.1.0-beta.1 on
+published as betas on
 [GitHub releases](https://github.com/KaiL3/fhem-go/releases):
 
 - Several FHEM instances with connection test, colour and symbol; switching
@@ -26,6 +26,9 @@ published as the beta 0.1.0-beta.1 on
   attributes and internals.
 - Native charts for the SVG plots of an instance: `.gplot` parser, FileLog and
   DbLog data, FHEM's time ranges, zoom, crosshair, legend, statistics.
+- Favourite dashboards on the *Home* tab, the start page of the app: devices
+  added by a long press in a room or from the device detail, tiles in 1×1
+  and 2×1 arranged in an edit mode.
 - Demo mode with a simulated house, answered inside the app, to try it
   without an own FHEM.
 
