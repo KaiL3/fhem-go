@@ -22,7 +22,9 @@ instance for the app, secured with `allowed`
 These are mockups, not screenshots of a real app. More views (dark mode,
 instance switcher, device detail, thermostat, event monitor, setup, tablet,
 sliders) are in [UI/UX design](05-ui-ux.md#53-screens); the source is in
-[mockups/](mockups/README.md).
+[mockups/](mockups/README.md). Screenshots of the app itself, taken in the
+demo mode, are with the store texts in
+[fastlane/metadata/android/](../fastlane/metadata/android/en-US/images/phoneScreenshots/).
 
 ## Documents
 

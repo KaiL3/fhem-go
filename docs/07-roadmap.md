@@ -32,7 +32,7 @@ data.
 | Controls including sliders, optimistic display | DEV-05, DEV-07. Sliders send when released, the choice of continuous sending per device comes with the overrides (DEV-09). Known: a switch can flip back for a moment if another reading of the device changes before the confirmation. The finer slider behaviour follows in phase 2 | L | ✅ |
 | Device detail | DEV-06 | M | ✅ |
 | Charts: gplot parser, data retrieval, renderer, time ranges, crosshair/zoom | CHT-01…04. The time range calculation is checked against 900 values computed by FHEM's own `SVG_calcOffsets` | L | ✅ |
-| Publication on F-Droid: store texts under `fastlane/metadata/android/`, reproducible release build, signing key, request in `fdroiddata` | Prepared: store texts (English, German), app and store icon, release build with R8 and optional signing from `keystore.properties`, no dependency metadata in the APK, GitHub releases from version tags with betas as pre-releases ([README](../README.md#releases)), public repository with rulesets and the protected environment `release`; open: screenshots, request in `fdroiddata` after talking to the F-Droid team | M | 🚧 |
+| Publication on F-Droid: store texts under `fastlane/metadata/android/`, reproducible release build, signing key, request in `fdroiddata` | Prepared: store texts (English, German), app and store icon, release build with R8 and optional signing from `keystore.properties`, no dependency metadata in the APK, GitHub releases from version tags with betas as pre-releases ([README](../README.md#releases)), public repository with rulesets and the protected environment `release`, phone screenshots from the demo mode in English and German; open: request in `fdroiddata` after talking to the F-Droid team | M | 🚧 |
 
 **Result:** the first published version – first as a beta via GitHub
 releases, then on F-Droid. **Status:** version 0.1.0 covers this phase except
@@ -129,17 +129,17 @@ The first beta, 0.1.0-beta.1, was published on 2026-12-18 as a GitHub
 pre-release ([README](../README.md#releases)). Then:
 
 1. **Dashboards** (DSH-01…04, phase 2). They are the start page of the app,
-   so they come before the store screenshots. Done: the data layer
+   so they came before the store screenshots. Done: the data layer
    (`app.db` version 3 with a migration test), the *Home* tab with device
    tiles, adding devices, managing dashboards and the edit mode. Tiles for
    readings, charts and commands follow later.
-2. **F-Droid:** store screenshots from the demo mode for
-   `fastlane/metadata/android/` (no private data), a final release on `main`
-   and the request in `fdroiddata` once the talks with the F-Droid team are
-   done. The talks can start earlier, as the inclusion takes a while. The
-   screenshots are taken only shortly before the request: F-Droid shows the
-   images of the release tag, so they should show what that version can do.
-   The images in `docs/images/` are mockups of the planned app and are not
-   meant for the store.
+2. **F-Droid:** the store screenshots are in
+   `fastlane/metadata/android/` (English and German, taken in the demo mode,
+   no private data). Open: the final release 0.1.0 on `main` and the request
+   in `fdroiddata` once the talks with the F-Droid team are done. The talks
+   can start earlier, as the inclusion takes a while. F-Droid shows the
+   images of the release tag, so they are renewed when a version changes
+   what they show. The images in `docs/images/` are mockups of the planned
+   app and are not meant for the store.
 3. The rest of phase 2 and of phase 0 (Detekt/ktlint, screenshot tests, log
    data and `.gplot` fixtures).
