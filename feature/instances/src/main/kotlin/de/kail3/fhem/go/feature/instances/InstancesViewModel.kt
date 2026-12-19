@@ -9,6 +9,7 @@ import de.kail3.fhem.go.core.data.dashboard.TileDraft
 import de.kail3.fhem.go.core.data.instance.InstanceRepository
 import de.kail3.fhem.go.core.data.session.ConnectionTestResult
 import de.kail3.fhem.go.core.data.session.ConnectionTester
+import de.kail3.fhem.go.core.data.session.LocalNetworkAccess
 import de.kail3.fhem.go.core.data.session.SessionManager
 import de.kail3.fhem.go.core.demo.DemoFhem
 import de.kail3.fhem.go.core.model.ConnectionState
@@ -54,11 +55,18 @@ class InstancesViewModel @Inject constructor(
     private val credentials: CredentialStore,
     private val sessions: SessionManager,
     private val tester: ConnectionTester,
+    private val localNetwork: LocalNetworkAccess,
 ) : ViewModel() {
 
     val instances: StateFlow<List<Instance>?> = sessions.instances
     val activeInstance: StateFlow<Instance?> = sessions.activeInstance
     val connectionState: StateFlow<ConnectionState> = sessions.connectionState
+
+    /** True while Android keeps the app out of the local network (docs/04-security.md, 4.3). */
+    val localNetworkBlocked: StateFlow<Boolean> = localNetwork.blocked
+
+    /** Reads the local network permission again, after the user answered the request. */
+    fun refreshLocalNetwork() = localNetwork.refresh()
 
     fun switchTo(id: InstanceId) = sessions.switchTo(id)
 

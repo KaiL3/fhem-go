@@ -32,6 +32,12 @@ data class ConnectionProblem(
         Unreachable,
         Timeout,
 
+        /**
+         * Android keeps the app out of the local network, where the server
+         * is (docs/04-security.md, 4.3); the server itself may be fine.
+         */
+        LocalNetworkBlocked,
+
         /** HTTPS failed: certificate not trusted, name mismatch, protocol error. */
         Certificate,
 
@@ -51,6 +57,18 @@ data class ConnectionProblem(
         NotFhem,
         Other,
     }
+
+    /**
+     * This problem, or [Kind.LocalNetworkBlocked] if Android keeping the app
+     * out of the local network explains it: a dropped connection looks like
+     * a server that does not answer.
+     */
+    suspend fun explainedBy(localNetwork: LocalNetworkAccess, hosts: Collection<String>): ConnectionProblem =
+        if ((kind == Kind.Timeout || kind == Kind.Unreachable) && hosts.any { localNetwork.blocks(it) }) {
+            copy(kind = Kind.LocalNetworkBlocked)
+        } else {
+            this
+        }
 
     companion object {
         fun of(error: Throwable): ConnectionProblem {

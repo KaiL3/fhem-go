@@ -1,5 +1,6 @@
 package de.kail3.fhem.go.core.data.session
 
+import de.kail3.fhem.go.core.data.FakeLocalNetworkAccess
 import de.kail3.fhem.go.core.testing.FakeFhemServer
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
@@ -12,7 +13,8 @@ class ConnectionTesterTest {
 
     private val server = FakeFhemServer()
     private val okHttp = OkHttpClient()
-    private val tester = ConnectionTester(okHttp)
+    private val localNetwork = FakeLocalNetworkAccess(localHosts = setOf("127.0.0.1", server.baseUrl.host))
+    private val tester = ConnectionTester(okHttp, localNetwork)
 
     @After
     fun tearDown() {
@@ -79,6 +81,28 @@ class ConnectionTesterTest {
         val result = tester.test("http://127.0.0.1:$port/fhem", username = null, password = null)
 
         assertEquals(ConnectionProblem.Kind.Unreachable, (result as ConnectionTestResult.Failure).problem.kind)
+    }
+
+    @Test
+    fun `names the blocked local network instead of an unreachable server`() = runBlocking<Unit> {
+        val port = java.net.ServerSocket(0).use { it.localPort }
+        localNetwork.blocked.value = true
+
+        val result = tester.test("http://127.0.0.1:$port/fhem", username = null, password = null)
+
+        assertEquals(ConnectionProblem.Kind.LocalNetworkBlocked, (result as ConnectionTestResult.Failure).problem.kind)
+        // The user may have answered the request just before the test.
+        assertEquals(1, localNetwork.refreshes)
+    }
+
+    @Test
+    fun `blames the local network only for a server that does not answer`() = runBlocking<Unit> {
+        server.login = FakeFhemServer.Login("app", "secret")
+        localNetwork.blocked.value = true
+
+        val result = tester.test(server.baseUrl.toString(), "app", "wrong".toCharArray())
+
+        assertEquals(ConnectionProblem.Kind.LoginRejected, (result as ConnectionTestResult.Failure).problem.kind)
     }
 
     @Test

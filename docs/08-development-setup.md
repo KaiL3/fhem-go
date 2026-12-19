@@ -79,7 +79,10 @@ perl fhem.pl fhem.cfg.demo
 
 - In the browser: <http://localhost:8083/fhem>
 - In the emulator: `http://10.0.2.2:8083/fhem` (10.0.2.2 is the host
-  computer)
+  computer). On Android 17 the app asks for access to nearby devices for
+  this address, because it is in the local network; allow it. Alternatively,
+  `adb reverse tcp:8083 tcp:8083` makes FHEM reachable in the emulator as
+  `http://127.0.0.1:8083/fhem`, which needs no permission.
 - Stop: enter `shutdown` in FHEMWEB's command line or press
   <kbd>Ctrl</kbd>+<kbd>C</kbd> in the terminal.
 

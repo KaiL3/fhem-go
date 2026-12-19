@@ -55,6 +55,9 @@ class FhemSession(
 
     val devices = DeviceStore()
 
+    /** The hosts of the instance's addresses, in order of priority. */
+    val hosts: List<String> = endpoints.map { it.baseUrl.host }
+
     private val connectionState = MutableStateFlow(ConnectionState.Paused)
     val state: StateFlow<ConnectionState> = connectionState.asStateFlow()
 

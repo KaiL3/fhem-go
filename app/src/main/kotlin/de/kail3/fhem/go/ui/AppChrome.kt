@@ -42,6 +42,8 @@ import de.kail3.fhem.go.core.model.DeviceOutline
 import de.kail3.fhem.go.core.model.Instance
 import de.kail3.fhem.go.core.model.displayName
 import de.kail3.fhem.go.feature.instances.InstanceAvatar
+import de.kail3.fhem.go.feature.instances.LocalNetworkRequest
+import de.kail3.fhem.go.feature.instances.localNetworkActionLabel
 import de.kail3.fhem.go.feature.instances.problemText
 import de.kail3.fhem.go.feature.instances.stateLabel
 import de.kail3.fhem.go.feature.rooms.roomLabel
@@ -166,13 +168,15 @@ private val LIVE_GREEN = Color(0xFF2E9E5B)
 
 /**
  * Shown while the connection is lost or needs attention (docs/05-ui-ux.md,
- * 5.7): what happened and the one action that helps.
+ * 5.7): what happened and the one action that helps. If Android keeps the
+ * app out of the local network, that is to allow the access.
  */
 @Composable
 internal fun ConnectionBanner(
     state: ConnectionState,
     problem: ConnectionProblem?,
     asOf: Instant?,
+    localNetwork: LocalNetworkRequest,
     onRetry: () -> Unit,
     onEdit: () -> Unit,
 ) {
@@ -196,7 +200,11 @@ internal fun ConnectionBanner(
                         Text(stringResource(R.string.banner_as_of, asOfText(asOf)), style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                if (retry) {
+                if (retry && problem?.kind == ConnectionProblem.Kind.LocalNetworkBlocked) {
+                    TextButton(onClick = localNetwork::ask) {
+                        Text(stringResource(localNetworkActionLabel(localNetwork.opensSettings)))
+                    }
+                } else if (retry) {
                     TextButton(onClick = onRetry) { Text(stringResource(R.string.banner_retry)) }
                 } else {
                     TextButton(onClick = onEdit) { Text(stringResource(R.string.banner_edit)) }

@@ -7,6 +7,7 @@ import de.kail3.fhem.go.core.data.dashboard.DashboardRepository
 import de.kail3.fhem.go.core.data.device.DeviceRepository
 import de.kail3.fhem.go.core.data.device.IconRepository
 import de.kail3.fhem.go.core.data.session.ConnectionProblem
+import de.kail3.fhem.go.core.data.session.LocalNetworkAccess
 import de.kail3.fhem.go.core.data.session.SessionManager
 import de.kail3.fhem.go.core.model.CertificateInfo
 import de.kail3.fhem.go.core.model.ConnectionState
@@ -28,6 +29,7 @@ class AppViewModel @Inject constructor(
     private val sessions: SessionManager,
     private val icons: IconRepository,
     private val dashboards: DashboardRepository,
+    private val localNetwork: LocalNetworkAccess,
     devices: DeviceRepository,
 ) : ViewModel() {
 
@@ -62,6 +64,9 @@ class AppViewModel @Inject constructor(
 
     /** Connects again; in manual mode, loads the devices again. */
     fun reconnectNow() = sessions.reconnectNow()
+
+    /** Reads the local network permission again; once allowed, the session connects right away. */
+    fun refreshLocalNetwork() = localNetwork.refresh()
 
     /**
      * The user checked the certificate and trusts it, or with [viaAuthority] the

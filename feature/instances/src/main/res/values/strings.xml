@@ -50,6 +50,9 @@
   <string name="feature_instances_long_poll">WebSocket is not available (e.g. a proxy); live events use long polling.</string>
   <string name="feature_instances_problem_unreachable">The server cannot be reached. Check address, port and that the phone is in the right network.</string>
   <string name="feature_instances_problem_timeout">The server does not answer in time.</string>
+  <string name="feature_instances_problem_local_network">Android does not let FHEM Go into the local network, so the server cannot be reached. Allow access to nearby devices.</string>
+  <string name="feature_instances_local_network_allow">Allow access</string>
+  <string name="feature_instances_local_network_settings">Open settings</string>
   <string name="feature_instances_problem_certificate">The HTTPS connection failed. The certificate is not trusted or does not match the address.</string>
   <string name="feature_instances_problem_certificate_changed">The server presents a different certificate than the one you trusted.</string>
   <string name="feature_instances_certificate_title">Unknown certificate</string>

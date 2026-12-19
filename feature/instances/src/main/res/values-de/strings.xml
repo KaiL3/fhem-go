@@ -50,6 +50,9 @@
   <string name="feature_instances_long_poll">WebSocket ist nicht verfügbar (z. B. wegen eines Proxys); Live-Ereignisse nutzen Long Polling.</string>
   <string name="feature_instances_problem_unreachable">Der Server ist nicht erreichbar. Prüfe Adresse, Port und ob das Telefon im richtigen Netz ist.</string>
   <string name="feature_instances_problem_timeout">Der Server antwortet nicht rechtzeitig.</string>
+  <string name="feature_instances_problem_local_network">Android lässt FHEM Go nicht ins lokale Netzwerk, daher ist der Server nicht erreichbar. Erlaube den Zugriff auf Geräte in der Nähe.</string>
+  <string name="feature_instances_local_network_allow">Zugriff erlauben</string>
+  <string name="feature_instances_local_network_settings">Einstellungen öffnen</string>
   <string name="feature_instances_problem_certificate">Die HTTPS-Verbindung ist fehlgeschlagen. Das Zertifikat ist nicht vertrauenswürdig oder passt nicht zur Adresse.</string>
   <string name="feature_instances_problem_certificate_changed">Der Server legt ein anderes Zertifikat vor als das, dem du vertraut hast.</string>
   <string name="feature_instances_certificate_title">Unbekanntes Zertifikat</string>

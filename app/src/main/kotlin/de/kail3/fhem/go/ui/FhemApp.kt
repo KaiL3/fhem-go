@@ -54,6 +54,7 @@ import de.kail3.fhem.go.feature.instances.CertificateDialog
 import de.kail3.fhem.go.feature.instances.InstanceEditorScreen
 import de.kail3.fhem.go.feature.instances.InstanceSwitcherSheet
 import de.kail3.fhem.go.feature.instances.InstancesScreen
+import de.kail3.fhem.go.feature.instances.rememberLocalNetworkRequest
 import de.kail3.fhem.go.feature.rooms.RoomScreen
 import de.kail3.fhem.go.feature.rooms.RoomsScreen
 import de.kail3.fhem.go.feature.settings.SettingsScreen
@@ -83,6 +84,7 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
     var switcherOpen by rememberSaveable { mutableStateOf(false) }
     var certificateOpen by rememberSaveable { mutableStateOf(false) }
     var shownInstance by rememberSaveable { mutableStateOf<String?>(null) }
+    val localNetworkRequest = rememberLocalNetworkRequest { viewModel.refreshLocalNetwork() }
 
     fun forget(closed: List<Screen>) = closed.forEach { saveableState.removeState(it.key) }
     val open: (Screen) -> Unit = { navigator.push(it) }
@@ -165,6 +167,7 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
                             state = state,
                             problem = problem,
                             asOf = dataAsOf,
+                            localNetwork = localNetworkRequest,
                             onRetry = viewModel::reconnectNow,
                             onEdit = {
                                 // An unknown certificate is answered right here; everything else needs the editor.

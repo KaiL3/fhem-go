@@ -42,6 +42,7 @@ sealed interface ConnectionTestResult {
 /** Checks an instance's settings before they are saved (INS-02). */
 class ConnectionTester @Inject constructor(
     private val httpClient: OkHttpClient,
+    private val localNetwork: LocalNetworkAccess,
 ) {
 
     /**
@@ -63,6 +64,9 @@ class ConnectionTester @Inject constructor(
         }
         val client = FhemHttpClient(endpoint, httpClient)
         val stream = FhemEventStream(endpoint, httpClient)
+        // The user may have answered the request, or changed it in the settings, just before.
+        localNetwork.refresh()
+        val hosts = listOf(endpoint.baseUrl.host)
 
         var step = ConnectionTestResult.Step.Connect
         return try {
@@ -79,11 +83,12 @@ class ConnectionTester @Inject constructor(
                 )
             }
         } catch (e: TimeoutCancellationException) {
-            ConnectionTestResult.Failure(step, ConnectionProblem(ConnectionProblem.Kind.Timeout))
+            val problem = ConnectionProblem(ConnectionProblem.Kind.Timeout)
+            ConnectionTestResult.Failure(step, problem.explainedBy(localNetwork, hosts))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            ConnectionTestResult.Failure(step, ConnectionProblem.of(e))
+            ConnectionTestResult.Failure(step, ConnectionProblem.of(e).explainedBy(localNetwork, hosts))
         }
     }
 

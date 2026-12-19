@@ -5,6 +5,7 @@ import de.kail3.fhem.go.core.data.FakeAppSettings
 import de.kail3.fhem.go.core.data.FakeCredentialStore
 import de.kail3.fhem.go.core.data.FakeDeviceCache
 import de.kail3.fhem.go.core.data.FakeInstanceRepository
+import de.kail3.fhem.go.core.data.FakeLocalNetworkAccess
 import de.kail3.fhem.go.core.data.FakeNetworkMonitor
 import de.kail3.fhem.go.core.data.session.SessionManager
 import de.kail3.fhem.go.core.data.testInstance
@@ -44,6 +45,7 @@ class ChartRepositoryTest {
         networkMonitor = FakeNetworkMonitor(),
         deviceCache = FakeDeviceCache(),
         settings = FakeAppSettings(),
+        localNetwork = FakeLocalNetworkAccess(),
         scope = scope,
         pauseGrace = 300.milliseconds,
         timings = SessionTimings(probeTimeout = 2.seconds, staggerDelay = 100.milliseconds, initialBackoff = 50.milliseconds, maxBackoff = 200.milliseconds, jitter = 0.0),

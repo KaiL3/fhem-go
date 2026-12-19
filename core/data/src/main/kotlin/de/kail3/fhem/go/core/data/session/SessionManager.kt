@@ -39,6 +39,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
@@ -67,6 +68,8 @@ import kotlin.time.Duration.Companion.seconds
  *   the network (docs/03-architecture.md, 3.6).
  * - The devices are cached per instance and shown right away after a start
  *   or a switch, until the session is live (INS-05).
+ * - Once Android lets the app into the local network again, the session
+ *   connects right away (docs/04-security.md, 4.3).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @Singleton
@@ -78,6 +81,7 @@ class SessionManager internal constructor(
     private val networkMonitor: NetworkMonitor,
     private val deviceCache: DeviceCache,
     private val settings: AppSettings,
+    private val localNetwork: LocalNetworkAccess,
     scope: CoroutineScope,
     private val pauseGrace: Duration,
     private val timings: SessionTimings,
@@ -91,9 +95,11 @@ class SessionManager internal constructor(
         networkMonitor: NetworkMonitor,
         deviceCache: DeviceCache,
         settings: AppSettings,
+        localNetwork: LocalNetworkAccess,
         @ApplicationScope scope: CoroutineScope,
     ) : this(
-        repository, activeInstanceStore, credentials, httpClient, networkMonitor, deviceCache, settings, scope,
+        repository, activeInstanceStore, credentials, httpClient, networkMonitor, deviceCache, settings, localNetwork,
+        scope,
         pauseGrace = PAUSE_GRACE,
         timings = SessionTimings(),
     )
@@ -128,9 +134,20 @@ class SessionManager internal constructor(
         .flatMapLatest { it?.state ?: idleState }
         .stateIn(scope, SharingStarted.Eagerly, ConnectionState.Paused)
 
-    /** Why the last attempt failed; null while connected or before the first failure. */
+    /**
+     * Why the last attempt failed; null while connected or before the first
+     * failure. Follows whether Android lets the app into the local network.
+     */
     val problem: StateFlow<ConnectionProblem?> = activeSession
-        .flatMapLatest { session -> session?.lastError?.map { error -> error?.let(ConnectionProblem::of) } ?: flowOf(null) }
+        .flatMapLatest { session ->
+            if (session == null) {
+                flowOf(null)
+            } else {
+                combine(session.lastError, localNetwork.blocked) { error, _ -> error }.mapLatest { error ->
+                    error?.let { ConnectionProblem.of(it).explainedBy(localNetwork, session.hosts) }
+                }
+            }
+        }
         .stateIn(scope, SharingStarted.Eagerly, null)
 
     /**
@@ -271,6 +288,8 @@ class SessionManager internal constructor(
         manual.value = mode == SyncMode.Manual
         launch { cacheWriter.run() }
         launch { networkMonitor.defaultNetworkChanges.collect { session.reconnectNow() } }
+        // Allowed just now: do not wait for the backoff.
+        launch { localNetwork.blocked.drop(1).filter { !it }.collect { session.reconnectNow() } }
         launch {
             // Back in the foreground within the grace period: do not wait for the backoff.
             foreground.drop(1).filter { it }.collect {

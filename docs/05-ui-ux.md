@@ -81,6 +81,10 @@ well.
 2. **Check:** step-by-step display with check marks: reachable → TLS →
    FHEMWEB detected → login → CSRF token → live connection. On an error, the
    cause is shown right at the step, with a concrete hint for solving it.
+   On Android 17 and later, the app first asks for access to the local
+   network for a private address (*Nearby devices*); without it, the check
+   names that as the cause and offers "Allow access"
+   ([Security](04-security.md#local-network-android-17)).
 3. **Certificate** (if no official authority vouches for it): confirm the
    fingerprint. If a certificate authority installed on the device vouches
    for it, the dialog offers "Trust this authority for this instance"
@@ -467,7 +471,10 @@ Further rules:
 - Below the instance name in the title bar: **Live**, **Connecting …**,
   **Offline – as of 10:32** or **Login required**; in manual mode
   **Manual · as of 10:32**.
-- When offline/stale, additionally a subtle banner with "Try again".
+- When offline/stale, additionally a subtle banner with "Try again". If
+  Android keeps the app out of the local network, the banner says so and
+  offers "Allow access" instead, or "Open settings" once Android no longer
+  asks ([Security](04-security.md#local-network-android-17)).
 - In manual mode (EVT-06), the screens of the instance (home, rooms, room,
   device, charts, chart) load again when pulled down (Material 3 pull-to-refresh),
   and the title bar has a refresh button: not every device or user can pull

@@ -35,6 +35,8 @@ import de.kail3.fhem.go.core.data.instance.DatabaseRoomColorStore
 import de.kail3.fhem.go.core.data.instance.RoomColorStore
 import de.kail3.fhem.go.core.data.instance.RoomInstanceRepository
 import de.kail3.fhem.go.core.data.session.ConnectivityNetworkMonitor
+import de.kail3.fhem.go.core.data.session.LocalNetworkAccess
+import de.kail3.fhem.go.core.data.session.PermissionLocalNetworkAccess
 import de.kail3.fhem.go.core.data.settings.AppSettings
 import de.kail3.fhem.go.core.data.settings.PreferencesAppSettings
 import de.kail3.fhem.go.core.data.session.NetworkMonitor
@@ -148,4 +150,7 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindNetworkMonitor(impl: ConnectivityNetworkMonitor): NetworkMonitor
+
+    @Binds
+    abstract fun bindLocalNetworkAccess(impl: PermissionLocalNetworkAccess): LocalNetworkAccess
 }

@@ -1,5 +1,6 @@
 package de.kail3.fhem.go.feature.instances
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -61,6 +62,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.kail3.fhem.go.core.data.session.ConnectionProblem
 import de.kail3.fhem.go.core.data.session.ConnectionTestResult
 import de.kail3.fhem.go.core.demo.DemoFhem
@@ -93,6 +95,15 @@ fun InstanceEditorScreen(
     var httpAccepted by rememberSaveable { mutableStateOf(false) }
     var saving by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val localNetworkBlocked by viewModel.localNetworkBlocked.collectAsStateWithLifecycle()
+    // Asked once per visit, before the first test or save of a local address (docs/04-security.md, 4.3).
+    var askedLocalNetwork by rememberSaveable { mutableStateOf(false) }
+    var afterLocalNetwork by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val localNetworkRequest = rememberLocalNetworkRequest {
+        viewModel.refreshLocalNetwork()
+        afterLocalNetwork?.invoke()
+        afterLocalNetwork = null
+    }
 
     LaunchedEffect(instanceId) {
         if (draft == null) draft = InstanceDraftState.of(viewModel.draft(instanceId))
@@ -108,6 +119,7 @@ fun InstanceEditorScreen(
     // The demo's requests never leave the app, so plain HTTP is no risk there.
     val insecure = normalized.startsWith("http://") && !isPrivateHost(hostAndPort(normalized)) && !DemoFhem.isDemoUrl(normalized)
     val canSave = current.url.isNotBlank() && !saving && (!insecure || httpAccepted)
+    val local = isPrivateHost(hostAndPort(normalized)) && !DemoFhem.isDemoUrl(normalized)
     fun enteredPassword(): CharArray? = if (passwordChanged || !current.hasStoredPassword) password.text.toString().toCharArray() else null
     fun runTest(settings: InstanceDraftState) {
         testing = true
@@ -118,6 +130,17 @@ fun InstanceEditorScreen(
             testing = false
             // A certificate nobody vouches for is a question for the user, not a dead end (SEC-03).
             certificateProblem = (outcome as? ConnectionTestResult.Failure)?.problem?.takeIf { it.certificate != null }
+        }
+    }
+
+    // Whatever the answer, the action goes ahead: a remote address works without the permission.
+    fun withLocalNetwork(action: () -> Unit) {
+        if (localNetworkBlocked && local && !askedLocalNetwork && !localNetworkRequest.opensSettings) {
+            askedLocalNetwork = true
+            afterLocalNetwork = action
+            localNetworkRequest.ask()
+        } else {
+            action()
         }
     }
 
@@ -265,24 +288,37 @@ fun InstanceEditorScreen(
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(
-                onClick = { runTest(current) },
+                onClick = { withLocalNetwork { runTest(current) } },
                 enabled = current.url.isNotBlank() && !testing,
             ) { Text(stringResource(R.string.feature_instances_test)) }
             Button(
                 onClick = {
-                    saving = true
-                    scope.launch {
-                        viewModel.save(current.toDraft(), enteredPassword())
-                        password.clearText()
-                        saving = false
-                        onDone()
+                    withLocalNetwork {
+                        saving = true
+                        scope.launch {
+                            viewModel.save(current.toDraft(), enteredPassword())
+                            password.clearText()
+                            saving = false
+                            onDone()
+                        }
                     }
                 },
                 enabled = canSave,
             ) { Text(stringResource(R.string.feature_instances_save)) }
             if (testing || saving) CircularProgressIndicator(Modifier.size(24.dp))
         }
-        result?.let { TestResult(it, onShowCertificate = { problem -> certificateProblem = problem }) }
+        result?.let {
+            TestResult(
+                result = it,
+                onShowCertificate = { problem -> certificateProblem = problem },
+                localNetworkOpensSettings = localNetworkRequest.opensSettings,
+                onAllowLocalNetwork = {
+                    // From the settings the user comes back on their own and tests again.
+                    if (!localNetworkRequest.opensSettings) afterLocalNetwork = { runTest(current) }
+                    localNetworkRequest.ask()
+                },
+            )
+        }
         Spacer(Modifier.height(32.dp))
     }
 
@@ -303,7 +339,12 @@ fun InstanceEditorScreen(
 }
 
 @Composable
-private fun TestResult(result: ConnectionTestResult, onShowCertificate: (ConnectionProblem) -> Unit) {
+private fun TestResult(
+    result: ConnectionTestResult,
+    onShowCertificate: (ConnectionProblem) -> Unit,
+    localNetworkOpensSettings: Boolean,
+    onAllowLocalNetwork: () -> Unit,
+) {
     val steps = ConnectionTestResult.Step.entries
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -329,6 +370,11 @@ private fun TestResult(result: ConnectionTestResult, onShowCertificate: (Connect
                                 if (result.problem.certificate != null) {
                                     TextButton(onClick = { onShowCertificate(result.problem) }) {
                                         Text(stringResource(R.string.feature_instances_certificate_show))
+                                    }
+                                }
+                                if (result.problem.kind == ConnectionProblem.Kind.LocalNetworkBlocked) {
+                                    TextButton(onClick = onAllowLocalNetwork) {
+                                        Text(stringResource(localNetworkActionLabel(localNetworkOpensSettings)))
                                     }
                                 }
                             }
@@ -368,6 +414,7 @@ fun problemText(problem: ConnectionProblem): String = stringResource(
     when (problem.kind) {
         ConnectionProblem.Kind.Unreachable -> R.string.feature_instances_problem_unreachable
         ConnectionProblem.Kind.Timeout -> R.string.feature_instances_problem_timeout
+        ConnectionProblem.Kind.LocalNetworkBlocked -> R.string.feature_instances_problem_local_network
         ConnectionProblem.Kind.Certificate -> R.string.feature_instances_problem_certificate
         ConnectionProblem.Kind.CertificateChanged -> R.string.feature_instances_problem_certificate_changed
         ConnectionProblem.Kind.LoginRejected -> R.string.feature_instances_problem_login
@@ -377,6 +424,14 @@ fun problemText(problem: ConnectionProblem): String = stringResource(
         ConnectionProblem.Kind.Other -> R.string.feature_instances_problem_other
     },
 )
+
+/** What the button for the local network does: ask, or open the settings once Android no longer asks. */
+@StringRes
+fun localNetworkActionLabel(opensSettings: Boolean): Int = if (opensSettings) {
+    R.string.feature_instances_local_network_settings
+} else {
+    R.string.feature_instances_local_network_allow
+}
 
 private fun hostAndPort(url: String): String = url.substringAfter("://").substringBefore('/')
 

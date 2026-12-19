@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import de.kail3.fhem.go.core.data.session.LocalNetworkAccess
 import de.kail3.fhem.go.core.data.session.SessionManager
 import de.kail3.fhem.go.core.data.settings.AppSettings
 import de.kail3.fhem.go.core.designsystem.theme.FhemTheme
@@ -21,6 +22,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var settings: AppSettings
+
+    @Inject
+    lateinit var localNetwork: LocalNetworkAccess
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,6 +41,8 @@ class MainActivity : ComponentActivity() {
     // the session manager closes it after a grace period, so a rotation does not reconnect.
     override fun onStart() {
         super.onStart()
+        // The user may have allowed the local network in the settings meanwhile (docs/04-security.md, 4.3).
+        localNetwork.refresh()
         sessions.resume()
     }
 

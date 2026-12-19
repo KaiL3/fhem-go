@@ -7,6 +7,7 @@ import de.kail3.fhem.go.core.data.database.CredentialDao
 import de.kail3.fhem.go.core.data.database.CredentialEntity
 import de.kail3.fhem.go.core.data.instance.ActiveInstanceStore
 import de.kail3.fhem.go.core.data.instance.InstanceRepository
+import de.kail3.fhem.go.core.data.session.LocalNetworkAccess
 import de.kail3.fhem.go.core.data.session.NetworkMonitor
 import de.kail3.fhem.go.core.data.settings.AppSettings
 import de.kail3.fhem.go.core.data.settings.ConnectionMode
@@ -94,6 +95,25 @@ class FakeNetworkMonitor : NetworkMonitor {
     val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     override val defaultNetworkChanges: Flow<Unit> = changes
     override val unmetered = MutableStateFlow(true)
+}
+
+/** Keeps [localHosts] out of reach while [blocked] is true, like Android without the permission. */
+class FakeLocalNetworkAccess(
+    blocked: Boolean = false,
+    private val localHosts: Set<String> = emptySet(),
+) : LocalNetworkAccess {
+    override val blocked = MutableStateFlow(blocked)
+
+    /** How often the app read the permission again. */
+    @Volatile
+    var refreshes = 0
+        private set
+
+    override fun refresh() {
+        refreshes++
+    }
+
+    override suspend fun blocks(host: String): Boolean = blocked.value && host in localHosts
 }
 
 class InMemoryCredentialDao : CredentialDao {

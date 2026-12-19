@@ -244,8 +244,9 @@ sequenceDiagram
 ### Reconnecting
 
 - Exponential backoff with jitter: 1 s, 2 s, 4 s … at most 60 s.
-- Immediate attempt on network changes and when the app comes to the
-  foreground.
+- Immediate attempt on network changes, when the app comes to the
+  foreground, and when Android lets the app into the local network again
+  (`LocalNetworkAccess`, [security 4.3](04-security.md#local-network-android-17)).
 - Keep-alive: WebSocket ping every 30 s; a missing pong → reconnect.
 - After a FHEM restart (`global-SHUTDOWN`, then disconnect), the CSRF token is
   fetched again.

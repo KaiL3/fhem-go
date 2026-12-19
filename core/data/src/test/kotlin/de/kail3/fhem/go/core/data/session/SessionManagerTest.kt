@@ -5,6 +5,7 @@ import de.kail3.fhem.go.core.data.FakeAppSettings
 import de.kail3.fhem.go.core.data.FakeCredentialStore
 import de.kail3.fhem.go.core.data.FakeDeviceCache
 import de.kail3.fhem.go.core.data.FakeInstanceRepository
+import de.kail3.fhem.go.core.data.FakeLocalNetworkAccess
 import de.kail3.fhem.go.core.data.FakeNetworkMonitor
 import de.kail3.fhem.go.core.data.device.CommandResult
 import de.kail3.fhem.go.core.data.device.SessionDeviceRepository
@@ -52,6 +53,7 @@ class SessionManagerTest {
     private val network = FakeNetworkMonitor()
     private val cache = FakeDeviceCache()
     private val settings = FakeAppSettings()
+    private val localNetwork = FakeLocalNetworkAccess(localHosts = setOf("127.0.0.1"))
 
     private val manager = SessionManager(
         repository = instances,
@@ -61,6 +63,7 @@ class SessionManagerTest {
         networkMonitor = network,
         deviceCache = cache,
         settings = settings,
+        localNetwork = localNetwork,
         scope = scope,
         pauseGrace = 300.milliseconds,
         timings = SessionTimings(
@@ -195,6 +198,34 @@ class SessionManagerTest {
         devices.pendingCommands.await { it.isEmpty() }
         assertEquals("40", devices.observeDevice("Radio_Volume").first()?.state)
         assertTrue(server.requests.any { it.parameters["cmd"] == "jsonlist2 Radio_Volume" })
+    }
+
+    @Test
+    fun `explains a server out of reach by the blocked local network`() = runBlocking<Unit> {
+        val port = java.net.ServerSocket(0).use { it.localPort }
+        instances.instances.value = listOf(testInstance("lan", "http://127.0.0.1:$port/fhem"))
+        localNetwork.blocked.value = true
+        manager.resume()
+
+        assertEquals(ConnectionProblem.Kind.LocalNetworkBlocked, manager.problem.await { it != null }?.kind)
+
+        // Allowed now, but nothing listens there: that is the explanation then.
+        localNetwork.blocked.value = false
+        manager.problem.await { it?.kind == ConnectionProblem.Kind.Unreachable }
+    }
+
+    @Test
+    fun `connects again right away once the local network is allowed`() = runBlocking<Unit> {
+        // In manual mode the session only loads again on request, so the load below has one cause.
+        settings.connectionMode.value = ConnectionMode.Manual
+        localNetwork.blocked.value = true
+        manager.resume()
+        manager.connectionState.await { it == ConnectionState.Manual }
+        val loads = server.loads()
+
+        localNetwork.blocked.value = false
+
+        eventually { server.loads() == loads + 1 }
     }
 
     @Test

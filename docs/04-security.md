@@ -99,6 +99,37 @@ Selectable per instance ("additionally protect credentials"):
     domain `.invalid` never resolves (RFC 2606), so no real server can be
     shadowed.
 
+### Local network (Android 17)
+
+From Android 17 on, Android keeps an app that targets it (FHEM Go targets
+API 37) out of the local network unless the user grants the runtime
+permission `ACCESS_LOCAL_NETWORK`
+([Android documentation](https://developer.android.com/privacy-and-security/local-network-permission)).
+It belongs to the group *Nearby devices*; the system dialog asks whether the
+app may find and connect to nearby devices. Without it, Android drops
+connections into the local network, which looks like a server that does not
+answer. On older Android versions the permission does not exist and nothing
+changes.
+
+- The manifest declares the permission. The app asks for it in the editor,
+  before the first test or save of a private address (as in the HTTP rule
+  above), once per visit. Whatever the answer, the test or save goes ahead:
+  a server outside the local network needs no permission.
+- If a connection times out or the server is unreachable while the
+  permission is missing, and the host is in the local network, the app names
+  that as the cause (`ConnectionProblem.Kind.LocalNetworkBlocked`). In the
+  local network means: a private, link-local or unique local address
+  (RFC 1918, RFC 3927, RFC 4193), a `.local` name, or a name that resolves
+  to such an address; loopback is not part of it (`LocalNetworkAccess`).
+  The connection test then offers "Allow access", the connection banner the
+  same instead of "Try again".
+- Once the user has turned the request down for good, Android no longer
+  shows it. The action then reads "Open settings" and opens the app's page in
+  the system settings, where the permission is under *Permissions → Nearby
+  devices*.
+- The app reads the permission again when it comes to the foreground and
+  after every answer; once it is granted, the session connects right away.
+
 ### Certificate validation
 
 FHEM creates a **self-signed** certificate with `attr <web> HTTPS 1`. The app
@@ -241,6 +272,8 @@ The app shows a copyable recommendation in the setup wizard
 - [ ] HTTP to a public address with a password is blocked until confirmed.
 - [ ] No exported activities/services/providers except the launcher and the
       intended shortcuts/widgets.
+- [ ] The manifest asks only for `INTERNET`, `ACCESS_NETWORK_STATE` and
+      `ACCESS_LOCAL_NETWORK` ([4.3](#local-network-android-17)).
 - [ ] `;` in text input is escaped (unit test in the `CommandBuilder`).
 - [ ] Dependencies without known vulnerabilities: no open security alerts of
       the dependency graph and no open Renovate security pull requests
