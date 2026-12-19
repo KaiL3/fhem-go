@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.kail3.fhem.go.core.data.credential.CredentialStore
+import de.kail3.fhem.go.core.data.dashboard.DashboardRepository
+import de.kail3.fhem.go.core.data.dashboard.TileDraft
 import de.kail3.fhem.go.core.data.instance.InstanceRepository
 import de.kail3.fhem.go.core.data.session.ConnectionTestResult
 import de.kail3.fhem.go.core.data.session.ConnectionTester
@@ -13,6 +15,8 @@ import de.kail3.fhem.go.core.model.ConnectionState
 import de.kail3.fhem.go.core.model.Endpoint
 import de.kail3.fhem.go.core.model.Instance
 import de.kail3.fhem.go.core.model.InstanceId
+import de.kail3.fhem.go.core.model.TileContent
+import de.kail3.fhem.go.core.model.TileSize
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -46,6 +50,7 @@ val INSTANCE_ICONS = listOf("letter", "home", "office", "holiday", "garden")
 @HiltViewModel
 class InstancesViewModel @Inject constructor(
     private val repository: InstanceRepository,
+    private val dashboards: DashboardRepository,
     private val credentials: CredentialStore,
     private val sessions: SessionManager,
     private val tester: ConnectionTester,
@@ -73,9 +78,10 @@ class InstancesViewModel @Inject constructor(
 
     /**
      * Opens the demo house (INS-09): the first time it creates the demo
-     * instance, then it switches to it like to any other instance.
+     * instance with a dashboard of favourites as its start page (DSH-01,
+     * DSH-03), then it switches to it like to any other instance.
      */
-    fun openDemo(name: String) {
+    fun openDemo(name: String, dashboardName: String) {
         viewModelScope.launch {
             val list = instances.value.orEmpty()
             val id = list.firstOrNull { it.isDemo }?.id ?: InstanceId(UUID.randomUUID().toString()).also { id ->
@@ -89,6 +95,10 @@ class InstancesViewModel @Inject constructor(
                     fhemWebName = null,
                 )
                 repository.save(demo, list.size)
+                val tiles = DemoFhem.FAVOURITES.map {
+                    TileDraft(TileContent.Device(it.device), if (it.wide) TileSize.Wide else TileSize.Small)
+                }
+                dashboards.create(id, dashboardName, tiles)
             }
             sessions.switchTo(id)
         }

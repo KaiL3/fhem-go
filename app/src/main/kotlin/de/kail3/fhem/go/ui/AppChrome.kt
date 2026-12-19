@@ -106,6 +106,7 @@ private fun titleOf(screen: Screen, outlines: Map<String, DeviceOutline>): Strin
     Screen.Instances -> stringResource(R.string.nav_instances)
     is Screen.InstanceEditor -> stringResource(if (screen.id == null) R.string.instance_add else R.string.instance_edit)
     Screen.Settings -> stringResource(R.string.nav_settings)
+    Screen.Home -> stringResource(R.string.nav_home)
     Screen.Rooms -> stringResource(R.string.nav_rooms)
     Screen.Charts -> stringResource(R.string.nav_charts)
 }

@@ -146,6 +146,24 @@ class DashboardRepositoryTest {
     }
 
     @Test
+    fun `creates a dashboard with tiles for an instance that is not active yet`() = runBlocking<Unit> {
+        val tiles = listOf(
+            TileDraft(TileContent.Device("Lamp"), TileSize.Wide),
+            TileDraft(TileContent.Device("Window"), TileSize.Small),
+        )
+
+        val dashboard = repository.create(InstanceId("demo"), "Favourites", tiles)
+
+        assertEquals(emptyList<Dashboard>(), dashboards())
+        active.value = testInstance("demo", "http://demo.invalid")
+        val created = dashboards().single()
+        assertEquals(dashboard, created.id)
+        assertEquals(true, created.isStart)
+        assertEquals(tiles.map { it.content }, created.tiles.map { it.content })
+        assertEquals(tiles.map { it.size }, created.tiles.map { it.size })
+    }
+
+    @Test
     fun `skips tiles of a kind it does not know`() = runBlocking<Unit> {
         val dashboard = repository.create("Favourites")!!
         database.dashboardDao().addTile(

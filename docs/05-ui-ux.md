@@ -50,7 +50,7 @@ automatically):
 
 | Destination | Contents |
 |-------------|----------|
-| **Home** | Favourite dashboards of the instance; without a dashboard, the room overview |
+| **Home** | Favourite dashboards of the instance. The app opens on the start dashboard; without one, on the room overview (DSH-03) |
 | **Rooms** | Rooms → groups → devices, as in FHEM |
 | **Charts** | All plots of the instance, grouped by room |
 | **Events** | Event monitor |
@@ -68,7 +68,8 @@ Source and regeneration: [mockups/](mockups/README.md).
 Without an instance the app shows a welcome with "Add instance" and, below
 it, "Try the demo". The demo creates the instance "Demo house" for the
 simulated house (INS-09, [architecture 3.12](03-architecture.md#312-test-strategy))
-and opens it; it can be deleted like any instance. The editor keeps its
+with a dashboard of favourites as its start page and opens it; it can be
+deleted like any instance. The editor keeps its
 address `http://demo.invalid` as it is, without `/fhem` and port. As long as there is no
 demo instance, the instance list offers "Try the demo" below the list as
 well.
@@ -127,6 +128,25 @@ warning colour, chart tile.*
 - **Edit mode** via the menu: tiles wiggle slightly and can be dragged,
   resized and removed; "＋" opens a picker (device, reading, chart, command).
 - Long press on a tile: quick actions (details, add to dashboard, hide).
+
+**State:** the *Home* tab is always in the navigation; its title in German
+is *Start*. It shows the dashboards of the active instance as filter chips
+and the tiles of the chosen one, otherwise of the start dashboard, in a grid
+of two columns on phones and more on tablets (`GridCells.Adaptive`, at least
+148 dp per column). Device tiles exist in two sizes:
+
+- **1×1:** compact tile with the state icon, the display name, the first
+  room FHEMWEB shows and the first line of the state. A tap runs FHEMWEB's
+  icon command, as a tap on the icon of a room view row does; without one,
+  or while not connected, it opens the device detail. A long press opens the
+  detail.
+- **2×1:** the row of the room view with all its controls.
+
+A device FHEM no longer has, e.g. after a rename, shows "Not found in FHEM"
+with *Remove*. Without a dashboard, or on a dashboard without devices, the
+tab explains what dashboards are for and leads to the rooms. Not done yet:
+adding devices by long press (DSH-04), managing dashboards, the edit mode
+(DSH-02) and tiles for readings, charts and commands.
 
 ### 5.3.4 Rooms and room view
 
@@ -448,8 +468,8 @@ Further rules:
   **Offline – as of 10:32** or **Login required**; in manual mode
   **Manual · as of 10:32**.
 - When offline/stale, additionally a subtle banner with "Try again".
-- In manual mode (EVT-06), the screens of the instance (rooms, room, device,
-  charts, chart) load again when pulled down (Material 3 pull-to-refresh),
+- In manual mode (EVT-06), the screens of the instance (home, rooms, room,
+  device, charts, chart) load again when pulled down (Material 3 pull-to-refresh),
   and the title bar has a refresh button: not every device or user can pull
   (TalkBack, keyboard, some launchers). While loading, the pull indicator
   turns and the button is disabled; the tiles stay as they are.

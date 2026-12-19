@@ -44,7 +44,7 @@ the open points above. The first beta, 0.1.0-beta.1, was published on
 
 | Package | Requirements | Size | Status |
 |---------|--------------|------|:------:|
-| Favourite dashboards with edit mode | DSH-01…04. Data layer done: tables `dashboard` and `dashboard_tile` in `app.db` (version 3) with a migration test, `DashboardRepository` ([architecture 3.8](03-architecture.md#persistence-room)); open: the *Start* tab, adding devices, managing dashboards, edit mode, then tiles for readings, charts and commands | L | 🚧 |
+| Favourite dashboards with edit mode | DSH-01…04. Done: tables `dashboard` and `dashboard_tile` in `app.db` (version 3) with a migration test, `DashboardRepository` ([architecture 3.8](03-architecture.md#persistence-room)); the *Home* tab with chips, device tiles in 1×1 and 2×1, the start page per instance and a dashboard for the demo ([UI 5.3.3](05-ui-ux.md#533-home--dashboard)); open: adding devices, managing dashboards, edit mode, then tiles for readings, charts and commands | L | 🚧 |
 | Event monitor | EVT-05 | S |  |
 | Global search | DEV-08 | S |  |
 | Overrides per device, including the precedence FHEM presentation or app automatic mapping | DEV-09 | S |  |
@@ -129,9 +129,9 @@ The first beta, 0.1.0-beta.1, was published on 2026-12-18 as a GitHub
 pre-release ([README](../README.md#releases)). Then:
 
 1. **Dashboards** (DSH-01…04, phase 2). They are the start page of the app,
-   so they come before the store screenshots. The data layer is done
-   (`app.db` version 3 with a migration test); next come the *Start* tab
-   with device tiles, adding devices and managing dashboards, then the edit
+   so they come before the store screenshots. Done: the data layer
+   (`app.db` version 3 with a migration test) and the *Home* tab with device
+   tiles; next come adding devices and managing dashboards, then the edit
    mode. Tiles for readings, charts and commands follow after that.
 2. **F-Droid:** store screenshots from the demo mode for
    `fastlane/metadata/android/` (no private data), a final release on `main`

@@ -6,6 +6,7 @@
   <string name="feature_instances_demo">Demo ausprobieren</string>
   <string name="feature_instances_demo_description">Kein FHEM zur Hand? Die Demo zeigt die App mit einem simulierten Haus.</string>
   <string name="feature_instances_demo_name">Demo-Haus</string>
+  <string name="feature_instances_demo_dashboard">Favoriten</string>
   <string name="feature_instances_edit">Bearbeiten</string>
   <string name="feature_instances_delete">Löschen</string>
   <string name="feature_instances_cancel">Abbrechen</string>

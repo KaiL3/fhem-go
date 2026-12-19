@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="feature_dashboard_title">Favoriten</string>
-  <string name="feature_dashboard_placeholder">Hier erscheinen die Favoriten-Dashboards dieser Instanz.</string>
+  <string name="feature_dashboard_empty_title">Noch kein Dashboard</string>
+  <string name="feature_dashboard_no_tiles_title">Keine Geräte auf diesem Dashboard</string>
+  <string name="feature_dashboard_empty_description">Ein Dashboard zeigt deine Lieblingsgeräte zusammen auf einer Seite.</string>
+  <string name="feature_dashboard_show_rooms">Räume anzeigen</string>
+  <string name="feature_dashboard_missing">In FHEM nicht gefunden</string>
+  <string name="feature_dashboard_remove">Entfernen</string>
 </resources>

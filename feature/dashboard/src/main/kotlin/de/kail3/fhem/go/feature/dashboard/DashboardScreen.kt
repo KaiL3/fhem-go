@@ -1,16 +1,233 @@
 package de.kail3.fhem.go.feature.dashboard
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import de.kail3.fhem.go.core.designsystem.component.PlaceholderScreen
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.kail3.fhem.go.core.designsystem.component.CommandFeedbackEffect
+import de.kail3.fhem.go.core.designsystem.device.DEVICE_TILE_MIN_HEIGHT
+import de.kail3.fhem.go.core.designsystem.device.DeviceRow
+import de.kail3.fhem.go.core.designsystem.device.DeviceTile
+import de.kail3.fhem.go.core.designsystem.icon.FhemSymbols
+import de.kail3.fhem.go.core.model.Dashboard
+import de.kail3.fhem.go.core.model.DashboardId
+import de.kail3.fhem.go.core.model.DashboardTile
+import de.kail3.fhem.go.core.model.TileContent
+import de.kail3.fhem.go.core.model.TileSize
+import de.kail3.fhem.go.core.model.isConnected
 
-/** Placeholder until the feature is implemented (see docs/07-roadmap.md). */
+/**
+ * The *Home* tab (docs/05-ui-ux.md, 5.3.3): the favourite dashboards of the
+ * active instance as chips and the tiles of the chosen one in a grid of two
+ * columns on phones and more on tablets (DSH-01…03). 1×1 tiles are compact
+ * [DeviceTile]s, 2×1 tiles the [DeviceRow] of the room view.
+ */
 @Composable
-fun DashboardScreen(modifier: Modifier = Modifier) {
-    PlaceholderScreen(
-        title = stringResource(R.string.feature_dashboard_title),
-        description = stringResource(R.string.feature_dashboard_placeholder),
-        modifier = modifier,
-    )
+fun DashboardScreen(
+    onOpenDevice: (String) -> Unit,
+    onShowRooms: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: DashboardViewModel = hiltViewModel(),
+) {
+    val dashboards by viewModel.dashboards.collectAsStateWithLifecycle()
+    val shown by viewModel.shown.collectAsStateWithLifecycle()
+    CommandFeedbackEffect(viewModel.feedback)
+
+    val list = dashboards ?: return
+    val dashboard = shown
+    if (list.isEmpty() || dashboard == null) {
+        EmptyState(
+            title = stringResource(R.string.feature_dashboard_empty_title),
+            onShowRooms = onShowRooms,
+            modifier = modifier,
+        )
+        return
+    }
+    Column(modifier.fillMaxSize()) {
+        DashboardChips(list, dashboard.id, viewModel::select)
+        // Tiles for readings, charts and commands follow with their own composables.
+        val tiles = dashboard.tiles.filter { it.content is TileContent.Device }
+        if (tiles.isEmpty()) {
+            EmptyState(
+                title = stringResource(R.string.feature_dashboard_no_tiles_title),
+                onShowRooms = onShowRooms,
+            )
+        } else {
+            TileGrid(tiles, viewModel, onOpenDevice)
+        }
+    }
 }
+
+@Composable
+private fun DashboardChips(dashboards: List<Dashboard>, selected: DashboardId, onSelect: (DashboardId) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        for (dashboard in dashboards) {
+            val isSelected = dashboard.id == selected
+            FilterChip(
+                selected = isSelected,
+                onClick = { onSelect(dashboard.id) },
+                label = { Text(dashboard.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                leadingIcon = if (isSelected) {
+                    { Icon(FhemSymbols.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                } else {
+                    null
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun TileGrid(tiles: List<DashboardTile>, viewModel: DashboardViewModel, onOpenDevice: (String) -> Unit) {
+    val outlines by viewModel.outlines.collectAsStateWithLifecycle()
+    val pending by viewModel.pendingCommands.collectAsStateWithLifecycle()
+    val state by viewModel.connectionState.collectAsStateWithLifecycle()
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = TILE_MIN_WIDTH),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(TILE_SPACING),
+        verticalArrangement = Arrangement.spacedBy(TILE_SPACING),
+    ) {
+        items(tiles, key = { it.id.value }, span = { GridItemSpan(it.size.span(maxLineSpan)) }) { tile ->
+            val name = (tile.content as TileContent.Device).name
+            val presentation by remember(name) { viewModel.presentation(name) }.collectAsStateWithLifecycle(null)
+            val open = { onOpenDevice(name) }
+            when (val tileState = deviceTileState(name, outlines, presentation)) {
+                is DeviceTileState.Shown -> if (tile.size == TileSize.Small) {
+                    DeviceTile(
+                        presentation = tileState.presentation,
+                        room = outlines[name]?.tileRoom(),
+                        pendingCommand = pending[name],
+                        enabled = state.isConnected,
+                        onCommand = viewModel::send,
+                        onOpen = open,
+                    )
+                } else {
+                    DeviceRow(
+                        presentation = tileState.presentation,
+                        pendingCommand = pending[name],
+                        enabled = state.isConnected,
+                        onCommand = viewModel::send,
+                        onOpen = open,
+                    )
+                }
+                DeviceTileState.Missing -> MissingTile(name, onRemove = { viewModel.removeTile(tile.id) })
+                DeviceTileState.Loading -> LoadingTile(
+                    minHeight = if (tile.size == TileSize.Small) DEVICE_TILE_MIN_HEIGHT else WIDE_LOADING_HEIGHT,
+                )
+            }
+        }
+    }
+}
+
+/** A device FHEM no longer has, e.g. after a rename: the tile says so and offers to remove it. */
+@Composable
+private fun MissingTile(name: String, onRemove: () -> Unit) {
+    Card(
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = DEVICE_TILE_MIN_HEIGHT),
+    ) {
+        Column(Modifier.padding(start = 12.dp, top = 12.dp, end = 4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(FhemSymbols.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                Spacer(Modifier.width(8.dp))
+                Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            Text(
+                stringResource(R.string.feature_dashboard_missing),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp, end = 8.dp),
+            )
+            TextButton(onClick = onRemove, modifier = Modifier.align(Alignment.End)) {
+                Text(stringResource(R.string.feature_dashboard_remove))
+            }
+        }
+    }
+}
+
+/** Keeps the place of a tile until its device is known, so that the grid does not jump. */
+@Composable
+private fun LoadingTile(minHeight: Dp) {
+    Card(
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = minHeight),
+    ) {}
+}
+
+/** Without dashboards, or on a dashboard without tiles: what dashboards are for and the way to the rooms. */
+@Composable
+private fun EmptyState(title: String, onShowRooms: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(8.dp))
+        Text(
+            stringResource(R.string.feature_dashboard_empty_description),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(16.dp))
+        FilledTonalButton(onClick = onShowRooms) { Text(stringResource(R.string.feature_dashboard_show_rooms)) }
+    }
+}
+
+/** Two columns on every phone from 340 dp, more on tablets; tile sizes stay the same in grid units. */
+private val TILE_MIN_WIDTH = 148.dp
+private val TILE_SPACING = 12.dp
+
+/** About the height of a row of the room view with its title line only. */
+private val WIDE_LOADING_HEIGHT = 72.dp

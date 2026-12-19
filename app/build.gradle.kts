@@ -66,6 +66,7 @@ dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:designsystem"))
     implementation(project(":feature:charts"))
+    implementation(project(":feature:dashboard"))
     implementation(project(":feature:device"))
     implementation(project(":feature:instances"))
     implementation(project(":feature:rooms"))

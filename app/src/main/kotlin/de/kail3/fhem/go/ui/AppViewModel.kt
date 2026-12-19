@@ -3,6 +3,7 @@ package de.kail3.fhem.go.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.kail3.fhem.go.core.data.dashboard.DashboardRepository
 import de.kail3.fhem.go.core.data.device.DeviceRepository
 import de.kail3.fhem.go.core.data.device.IconRepository
 import de.kail3.fhem.go.core.data.session.ConnectionProblem
@@ -16,6 +17,8 @@ import java.time.Instant
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -24,6 +27,7 @@ import kotlinx.coroutines.launch
 class AppViewModel @Inject constructor(
     private val sessions: SessionManager,
     private val icons: IconRepository,
+    private val dashboards: DashboardRepository,
     devices: DeviceRepository,
 ) : ViewModel() {
 
@@ -48,6 +52,13 @@ class AppViewModel @Inject constructor(
     /** The devices of the active instance by name, for the display names in the title bar. */
     val outlines: StateFlow<Map<String, DeviceOutline>> = devices.observeStructure()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyMap())
+
+    /** The active instance has a start dashboard: its start page is *Home*, otherwise *Rooms* (DSH-03). */
+    val startsOnHome: StateFlow<Boolean> = dashboards.observeDashboards().map { list -> list.any { it.isStart } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), false)
+
+    /** Like [startsOnHome], read right away for an instance that was just opened. */
+    suspend fun readStartsOnHome(): Boolean = dashboards.observeDashboards().first().any { it.isStart }
 
     /** Connects again; in manual mode, loads the devices again. */
     fun reconnectNow() = sessions.reconnectNow()

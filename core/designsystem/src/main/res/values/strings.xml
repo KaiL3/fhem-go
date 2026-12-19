@@ -11,4 +11,6 @@
   <string name="designsystem_not_connected">Not connected – the command was not sent.</string>
   <string name="designsystem_command_failed">The command could not be sent. It may or may not have been executed.</string>
   <string name="designsystem_stale">Not up to date</string>
+  <string name="designsystem_open_details">Open details</string>
+  <string name="designsystem_tile_send">Send %1$s</string>
 </resources>

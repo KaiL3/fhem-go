@@ -48,6 +48,7 @@ import de.kail3.fhem.go.core.model.ConnectionState
 import de.kail3.fhem.go.core.model.FhemIconImage
 import de.kail3.fhem.go.feature.charts.ChartScreen
 import de.kail3.fhem.go.feature.charts.ChartsScreen
+import de.kail3.fhem.go.feature.dashboard.DashboardScreen
 import de.kail3.fhem.go.feature.device.DeviceScreen
 import de.kail3.fhem.go.feature.instances.CertificateDialog
 import de.kail3.fhem.go.feature.instances.InstanceEditorScreen
@@ -78,6 +79,7 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
     val dataStale by viewModel.dataStale.collectAsStateWithLifecycle()
     val manualMode by viewModel.manualMode.collectAsStateWithLifecycle()
     val outlines by viewModel.outlines.collectAsStateWithLifecycle()
+    val startsOnHome by viewModel.startsOnHome.collectAsStateWithLifecycle()
     var switcherOpen by rememberSaveable { mutableStateOf(false) }
     var certificateOpen by rememberSaveable { mutableStateOf(false) }
     var shownInstance by rememberSaveable { mutableStateOf<String?>(null) }
@@ -85,12 +87,21 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
     fun forget(closed: List<Screen>) = closed.forEach { saveableState.removeState(it.key) }
     val open: (Screen) -> Unit = { navigator.push(it) }
     val back: () -> Unit = { navigator.pop()?.let { forget(listOf(it)) } }
+    val select: (Screen.TopLevel) -> Unit = { forget(navigator.select(it)) }
+    // DSH-03: the start dashboard if the instance has one, otherwise the room overview.
+    val startScreen = if (startsOnHome) Screen.Home else Screen.Rooms
 
-    // Rooms and devices of the previous instance mean nothing for the new one.
     val activeId = active?.id?.value
     LaunchedEffect(activeId) {
-        if (activeId != null && shownInstance != null && activeId != shownInstance) forget(navigator.closeInstanceScreens())
-        if (activeId != null) shownInstance = activeId
+        if (activeId == null) return@LaunchedEffect
+        val switched = shownInstance != null && activeId != shownInstance
+        // Rooms and devices of the previous instance mean nothing for the new one.
+        if (switched) forget(navigator.closeInstanceScreens())
+        // The app and every instance switch open on the start page; a restored screen stays.
+        if (shownInstance == null || switched) {
+            forget(navigator.replaceTopLevel(if (viewModel.readStartsOnHome()) Screen.Home else Screen.Rooms))
+        }
+        shownInstance = activeId
     }
 
     val current = navigator.current
@@ -99,8 +110,8 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
     // In manual mode, the user loads the devices again by pulling down or with the button (docs/05-ui-ux.md, 5.7).
     val refresh = if (manualMode && showsInstance) Refresh(state in REFRESHING_STATES, viewModel::reconnectNow) else null
     val pullState = rememberPullToRefreshState()
-    BackHandler(enabled = navigator.stack.size > 1 || navigator.topLevel != Screen.Rooms) {
-        if (navigator.stack.size > 1) back() else forget(navigator.select(Screen.Rooms))
+    BackHandler(enabled = navigator.stack.size > 1 || navigator.topLevel != startScreen) {
+        if (navigator.stack.size > 1) back() else select(startScreen)
     }
 
     val iconLoader: suspend (String) -> FhemIconImage? = remember(viewModel) { viewModel::icon }
@@ -114,7 +125,7 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
                 for ((screen, label, icon) in TOP_LEVEL) {
                     item(
                         selected = navigator.topLevel == screen,
-                        onClick = { forget(navigator.select(screen)) },
+                        onClick = { select(screen) },
                         icon = { Icon(painterResource(icon), contentDescription = null) },
                         label = { Text(stringResource(label)) },
                     )
@@ -183,7 +194,14 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
                         ) { screen ->
                             saveableState.SaveableStateProvider(screen.key) {
                                 Box(Modifier.fillMaxSize()) {
-                                    ScreenContent(screen, instancesLoaded = instances != null, hasInstances, open, back)
+                                    ScreenContent(
+                                        screen = screen,
+                                        instancesLoaded = instances != null,
+                                        hasInstances = hasInstances,
+                                        open = open,
+                                        back = back,
+                                        select = select,
+                                    )
                                 }
                             }
                         }
@@ -226,6 +244,7 @@ private fun ScreenContent(
     hasInstances: Boolean,
     open: (Screen) -> Unit,
     back: () -> Unit,
+    select: (Screen.TopLevel) -> Unit,
 ) {
     // Without an instance, every main destination shows the welcome with "Add instance".
     if (screen is Screen.TopLevel && !hasInstances) {
@@ -239,6 +258,10 @@ private fun ScreenContent(
         return
     }
     when (screen) {
+        Screen.Home -> DashboardScreen(
+            onOpenDevice = { open(Screen.Device(it, room = null)) },
+            onShowRooms = { select(Screen.Rooms) },
+        )
         Screen.Rooms -> RoomsScreen(onOpenRoom = { open(Screen.Room(it)) })
         Screen.Charts -> ChartsScreen(onOpenChart = { open(Screen.Chart(it)) })
         is Screen.Room -> RoomScreen(
@@ -269,6 +292,7 @@ private val REFRESHING_STATES = setOf(
 )
 
 private val TOP_LEVEL = listOf(
+    TopLevelItem(Screen.Home, R.string.nav_home, FhemIcons.Home),
     TopLevelItem(Screen.Rooms, R.string.nav_rooms, FhemIcons.Rooms),
     TopLevelItem(Screen.Charts, R.string.nav_charts, FhemIcons.Charts),
 )

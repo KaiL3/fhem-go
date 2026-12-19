@@ -9,6 +9,7 @@ import de.kail3.fhem.go.core.model.DashboardId
 import de.kail3.fhem.go.core.model.DashboardTile
 import de.kail3.fhem.go.core.model.DashboardTileId
 import de.kail3.fhem.go.core.model.Instance
+import de.kail3.fhem.go.core.model.InstanceId
 import de.kail3.fhem.go.core.model.TileContent
 import de.kail3.fhem.go.core.model.TileSize
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -40,6 +41,13 @@ interface DashboardRepository {
      */
     suspend fun create(name: String): DashboardId?
 
+    /**
+     * Adds a dashboard with [tiles] to [instance], which need not be the
+     * active one: the demo instance gets its dashboard before the app
+     * switches to it. The first one of an instance becomes its start page.
+     */
+    suspend fun create(instance: InstanceId, name: String, tiles: List<TileDraft>): DashboardId
+
     suspend fun rename(id: DashboardId, name: String)
 
     /** Deletes the dashboard with its tiles. */
@@ -61,6 +69,9 @@ interface DashboardRepository {
 
     suspend fun resizeTile(id: DashboardTileId, size: TileSize)
 }
+
+/** A tile that is yet to be added: what it shows and how large it is. */
+data class TileDraft(val content: TileContent, val size: TileSize)
 
 @Singleton
 class DatabaseDashboardRepository internal constructor(
@@ -90,6 +101,12 @@ class DatabaseDashboardRepository internal constructor(
         val instance = activeInstance.value?.id?.value ?: return null
         val id = newId()
         dao.create(id, instance, name)
+        return DashboardId(id)
+    }
+
+    override suspend fun create(instance: InstanceId, name: String, tiles: List<TileDraft>): DashboardId {
+        val id = newId()
+        dao.createWithTiles(id, instance.value, name, tiles.map { it.content.toEntity(newId(), id, it.size) })
         return DashboardId(id)
     }
 

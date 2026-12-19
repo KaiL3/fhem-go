@@ -116,6 +116,13 @@ abstract class DashboardDao {
         insert(DashboardEntity(id, instanceId, name, position = existing.size, isStart = existing.none { it.isStart }))
     }
 
+    /** Adds a dashboard with its tiles in one step, in the order of [tiles]. */
+    @Transaction
+    open suspend fun createWithTiles(id: String, instanceId: String, name: String, tiles: List<DashboardTileEntity>) {
+        create(id, instanceId, name)
+        tiles.forEach { addTile(it) }
+    }
+
     /** Deletes a dashboard with its tiles and closes the gap in the order. */
     @Transaction
     open suspend fun delete(id: String) {

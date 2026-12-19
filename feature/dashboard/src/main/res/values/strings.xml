@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="feature_dashboard_title">Favorites</string>
-  <string name="feature_dashboard_placeholder">Your favorite dashboards for this instance will appear here.</string>
+  <string name="feature_dashboard_empty_title">No dashboard yet</string>
+  <string name="feature_dashboard_no_tiles_title">No devices on this dashboard</string>
+  <string name="feature_dashboard_empty_description">A dashboard shows your favourite devices together on one page.</string>
+  <string name="feature_dashboard_show_rooms">Show rooms</string>
+  <string name="feature_dashboard_missing">Not found in FHEM</string>
+  <string name="feature_dashboard_remove">Remove</string>
 </resources>

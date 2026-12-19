@@ -154,6 +154,10 @@ sequenceDiagram
   sent run to completion, their results are discarded.
 - Instance colour and name are permanently shown in the title bar, so that
   mix-ups are ruled out.
+- The app shell closes the screens of the old instance (room, device,
+  chart) and opens the start page of the new one: its start dashboard on
+  the *Home* tab, otherwise the room overview (DSH-03). The app starts the
+  same way; after the system ends the process, the screens are restored.
 
 ### Connection states of a session
 
@@ -578,7 +582,7 @@ layers around it.
 
 | Concept | Version 0.1.0 | Why |
 |---------|---------------|-----|
-| Navigation 3 with type-safe routes | A small back stack of its own (`app/navigation/Screen.kt`): a saveable list of screens, `rememberSaveableStateHolder` per screen, back via `BackHandler` | Six screens without deep links did not need a library; ViewModels are activity-scoped |
+| Navigation 3 with type-safe routes | A small back stack of its own (`app/navigation/Screen.kt`): a saveable list of screens, `rememberSaveableStateHolder` per screen, back via `BackHandler` | Nine screens without deep links did not need a library; ViewModels are activity-scoped |
 | `ProcessLifecycleOwner` | `MainActivity.onStart`/`onStop` call `SessionManager.resume`/`pause` | The app has one activity; same effect without another dependency |
 | DataStore for settings and the last active instance | `SharedPreferences` (`session.xml`, `settings.xml`) | A handful of values |
 | Coil 3 with SVG decoder for FHEM icons | Own parser for FHEM's SVG icons (`SvgIconParser`), drawn as `ImageVector`, loaded through the session's OkHttp client | FHEM icons use a small SVG subset; no image library needed |

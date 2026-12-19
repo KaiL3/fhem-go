@@ -148,6 +148,21 @@ class DemoFhem(
         /** True if [url] points to the demo. */
         fun isDemoUrl(url: String): Boolean = url.toHttpUrlOrNull()?.host.equals(HOST, ignoreCase = true)
 
+        /**
+         * The dashboard the app fills in when it creates the demo instance
+         * (DSH-01), in its order, so that the demo starts on a dashboard.
+         */
+        val FAVOURITES: List<DemoFavourite> = listOf(
+            DemoFavourite("LivingRoom_Light", wide = true),
+            DemoFavourite("LivingRoom_Heating"),
+            DemoFavourite("Kitchen_Window"),
+            DemoFavourite("LivingRoom_Shutter", wide = true),
+            DemoFavourite("LivingRoom_TV"),
+            DemoFavourite("Kitchen_CoffeeMaker"),
+            DemoFavourite("Garden_Weather"),
+            DemoFavourite("Residents"),
+        )
+
         private const val CSRF_HEADER = "X-FHEM-csrfToken"
         private const val TOKEN_DIGITS = 15
         private const val DECIMAL_DIGITS = 10

@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -66,17 +67,7 @@ fun DeviceRow(
     val container = if (presentation.isActive) colors.primaryContainer else colors.surfaceContainer
     val content = if (presentation.isActive) colors.onPrimaryContainer else colors.onSurface
     val tileColors = if (presentation.isActive) TileColors(container, content) else null
-    val border = if (pending) {
-        val alpha by rememberInfiniteTransition(label = "pending").animateFloat(
-            initialValue = 0.3f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(700), RepeatMode.Reverse),
-            label = "pendingAlpha",
-        )
-        BorderStroke(2.dp, (if (presentation.isActive) content else colors.primary).copy(alpha = alpha))
-    } else {
-        null
-    }
+    val border = pendingBorder(pending, if (presentation.isActive) content else colors.primary)
     val pendingText = stringResource(R.string.designsystem_pending)
     val staleText = stringResource(R.string.designsystem_stale)
     val stale = LocalDataStale.current
@@ -143,6 +134,19 @@ fun DeviceRow(
     } else {
         Card(modifier = cardModifier, shape = shape, colors = cardColors, border = border) { inner() }
     }
+}
+
+/** Pulsing border of a tile whose command the device has not confirmed yet (DEV-07); null otherwise. */
+@Composable
+internal fun pendingBorder(pending: Boolean, color: Color): BorderStroke? {
+    if (!pending) return null
+    val alpha by rememberInfiniteTransition(label = "pending").animateFloat(
+        initialValue = 0.3f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(700), RepeatMode.Reverse),
+        label = "pendingAlpha",
+    )
+    return BorderStroke(2.dp, color.copy(alpha = alpha))
 }
 
 @Composable

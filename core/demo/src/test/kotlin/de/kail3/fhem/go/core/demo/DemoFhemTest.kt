@@ -81,6 +81,14 @@ class DemoFhemTest {
     }
 
     @Test
+    fun `fills the demo dashboard with devices of the house`() {
+        val names = DemoDefinition.load().map { it.name }.toSet()
+
+        assertTrue(DemoFhem.FAVOURITES.isNotEmpty())
+        assertEquals(emptyList<String>(), DemoFhem.FAVOURITES.map { it.device }.filterNot { it in names })
+    }
+
+    @Test
     fun `names rooms and devices in the language of the phone, English otherwise`() = runTest {
         language = "de"
         assertEquals(listOf("Wohnzimmer"), device("LivingRoom_Light").rooms)

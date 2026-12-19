@@ -65,8 +65,9 @@ fun InstancesScreen(
     var deleting by remember { mutableStateOf<Instance?>(null) }
     val list = instances ?: return
     val demoName = stringResource(R.string.feature_instances_demo_name)
+    val demoDashboard = stringResource(R.string.feature_instances_demo_dashboard)
     val openDemo = {
-        viewModel.openDemo(demoName)
+        viewModel.openDemo(demoName, demoDashboard)
         onOpen()
     }
 

@@ -14,6 +14,9 @@ sealed interface Screen {
     /** Main destinations, shown in the navigation bar. */
     sealed interface TopLevel : Screen
 
+    /** The favourite dashboards of the instance (DSH-01). */
+    data object Home : TopLevel
+
     data object Rooms : TopLevel
 
     data object Charts : TopLevel
@@ -41,6 +44,7 @@ sealed interface Screen {
         private const val SEPARATOR = '\u001F'
 
         fun encode(screen: Screen): String = when (screen) {
+            Home -> "home"
             Rooms -> "rooms"
             Charts -> "charts"
             is Room -> join("room", screen.name)
@@ -54,6 +58,7 @@ sealed interface Screen {
         fun decode(text: String): Screen? {
             val parts = text.split(SEPARATOR)
             return when (parts[0]) {
+                "home" -> Home
                 "rooms" -> Rooms
                 "charts" -> Charts
                 "room" -> parts.getOrNull(1)?.let(::Room)
@@ -95,6 +100,17 @@ class Navigator(initial: List<Screen>) {
         stack.clear()
         stack.add(screen)
         return closed.filter { it != screen }
+    }
+
+    /**
+     * Makes [screen] the main destination below the screens on top of it, e.g.
+     * the start page of an instance just opened (DSH-03); returns the replaced one.
+     */
+    fun replaceTopLevel(screen: Screen.TopLevel): List<Screen> {
+        val replaced = stack.first()
+        if (replaced == screen) return emptyList()
+        stack[0] = screen
+        return listOf(replaced)
     }
 
     /** Closes the screens of the previous instance; returns them. */
