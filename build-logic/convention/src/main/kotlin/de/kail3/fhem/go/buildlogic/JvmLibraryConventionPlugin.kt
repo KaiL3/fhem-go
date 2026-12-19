@@ -21,6 +21,7 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
                 targetCompatibility = JAVA_VERSION
             }
             configureKotlinJvm()
+            raiseBuildToolLibraries()
             tasks.withType<Test>().configureEach {
                 useJUnitPlatform()
                 // Jupiter skips a @Test method that returns a value (for example

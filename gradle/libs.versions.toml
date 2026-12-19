@@ -13,8 +13,14 @@ androidxActivity = "1.13.1"
 androidxCore = "1.20.0"
 androidxHilt = "1.4.0"
 androidxLifecycle = "2.11.1"
+bouncyCastle = "1.86"
+commonsLang3 = "3.22.0"
 composeBom = "2026.12.00"
+guava = "33.7.2-jre"
 hilt = "2.61"
+httpclient = "4.5.14"
+jdom2 = "2.0.6.1"
+jose4j = "0.9.7"
 junit4 = "4.13.2"
 junitJupiter = "6.1.3"
 kotlin = "2.5.0"
@@ -64,6 +70,29 @@ turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 # Gradle plugins as compile-only dependencies of build-logic
 android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "androidGradlePlugin" }
 kotlin-gradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+
+# Only as version constraints: libraries that AGP, Android Lint, KSP and Hilt
+# bring into the build itself, raised to versions without known
+# vulnerabilities (bundle buildtool-fixes, see BuildToolFixes.kt in build-logic).
+# Remove an entry once the tools bring a fixed version themselves.
+buildtool-bcpkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bouncyCastle" }
+buildtool-bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncyCastle" }
+buildtool-commonsLang3 = { module = "org.apache.commons:commons-lang3", version.ref = "commonsLang3" }
+buildtool-guava = { module = "com.google.guava:guava", version.ref = "guava" }
+buildtool-httpclient = { module = "org.apache.httpcomponents:httpclient", version.ref = "httpclient" }
+buildtool-jdom2 = { module = "org.jdom:jdom2", version.ref = "jdom2" }
+buildtool-jose4j = { module = "org.bitbucket.b_c:jose4j", version.ref = "jose4j" }
+
+[bundles]
+buildtool-fixes = [
+    "buildtool-bcpkix",
+    "buildtool-bcprov",
+    "buildtool-commonsLang3",
+    "buildtool-guava",
+    "buildtool-httpclient",
+    "buildtool-jdom2",
+    "buildtool-jose4j",
+]
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }

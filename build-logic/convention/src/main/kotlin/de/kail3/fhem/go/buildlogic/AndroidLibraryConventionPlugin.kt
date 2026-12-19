@@ -24,6 +24,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
                     targetCompatibility = JAVA_VERSION
                 }
             }
+            raiseBuildToolLibraries()
             dependencies {
                 // Local unit tests in Android modules use JUnit 4 (Robolectric compatible).
                 add("testImplementation", libs.library("junit4"))

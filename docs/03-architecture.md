@@ -568,6 +568,17 @@ locally by the app, per instance.
   `HiltConventionPlugin` constrains it to the catalog's Kotlin version
   ([google/dagger#5415](https://github.com/google/dagger/issues/5415)), so a
   Kotlin update does not have to wait for a Dagger release.
+- **Security fixes in the build tools:** AGP, Android Lint, KSP and Hilt
+  bring libraries along (Bouncy Castle, Guava, jose4j, jdom2, commons-lang3,
+  httpclient) in versions with known vulnerabilities. They only run while
+  building, but GitHub raises security alerts for them. The catalog bundle
+  `buildtool-fixes` names fixed versions; the root `build.gradle.kts` raises
+  them on the build's own classpath and `BuildToolFixes.kt` on the
+  configurations of every module (lint, KSP and Hilt processors). A
+  constraint only raises a version that is used anyway; none of these
+  libraries is part of the app, and the APK stays the same byte for byte.
+  Renovate updates the bundle like any other library; an
+  entry goes once the tools bring a fixed version themselves.
 - Planned: screenshot tests, Detekt/ktlint, integration test against FHEM from
   `fhem-mirror` (Linux runner with Perl).
 - R8 in release builds, reproducible builds (a prerequisite for F-Droid).

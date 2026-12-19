@@ -38,6 +38,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 }
             }
             forbidNonFreeDependencies()
+            raiseBuildToolLibraries()
             addComposeDependencies()
             dependencies {
                 add("testImplementation", libs.library("junit4"))
