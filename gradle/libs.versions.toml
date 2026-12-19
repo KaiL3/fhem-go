@@ -9,7 +9,7 @@
 
 [versions]
 androidGradlePlugin = "9.5.3"
-androidxActivity = "1.13.0"
+androidxActivity = "1.13.1"
 androidxCore = "1.20.0"
 androidxHilt = "1.4.0"
 androidxLifecycle = "2.11.1"
