@@ -167,6 +167,18 @@ fun InstanceEditorScreen(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
             modifier = Modifier.fillMaxWidth(),
         )
+        if (local && normalized.startsWith("http://")) {
+            // Plain HTTP in the home network is allowed, with a notice (docs/04-security.md, 4.3).
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(FhemSymbols.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    stringResource(R.string.feature_instances_http_local_note),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         if (insecure) {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -7,9 +7,17 @@ import org.junit.Test
 class NormalizeUrlTest {
 
     @Test
-    fun `completes scheme, port and webname of a private address`() {
-        assertEquals("http://192.168.1.10:8083/fhem", normalizeUrl("192.168.1.10"))
-        assertEquals("http://fhem.local:8083/fhem", normalizeUrl("fhem.local/"))
+    fun `adds http to a private address and keeps port and webname`() {
+        assertEquals("http://192.168.1.10:8083/fhem", normalizeUrl("192.168.1.10:8083/fhem"))
+        assertEquals("http://fhem.local:8083/fhem", normalizeUrl("fhem.local:8083/fhem/"))
+    }
+
+    @Test
+    fun `adds neither port nor webname, so an address without them stays valid`() {
+        assertEquals("http://192.168.1.10", normalizeUrl("192.168.1.10"))
+        assertEquals("http://fhem.local", normalizeUrl("fhem.local/"))
+        assertEquals("https://fhem.example", normalizeUrl("https://fhem.example/"))
+        assertEquals("http://fhem.example:8083", normalizeUrl("http://fhem.example:8083"))
     }
 
     @Test

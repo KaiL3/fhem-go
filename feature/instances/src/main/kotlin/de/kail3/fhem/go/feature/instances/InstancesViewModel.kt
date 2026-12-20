@@ -183,10 +183,11 @@ class InstancesViewModel @Inject constructor(
 }
 
 /**
- * Completes what users usually type (docs/05-ui-ux.md, 5.3.1): the scheme
- * defaults to `http://` on private addresses and `https://` otherwise, the
- * webname to `/fhem`, the port to FHEMWEB's 8083 for plain hosts. Any address
- * of the demo becomes [DemoFhem.URL], which needs neither.
+ * Adds only a missing scheme (docs/05-ui-ux.md, 5.3.1): `http://` for a
+ * private address, `https://` otherwise. Port and path stay as typed: FHEMWEB
+ * usually listens on `:8083/fhem`, but a reverse proxy may use neither, so
+ * guessing them would break such addresses. Any address of the demo becomes
+ * [DemoFhem.URL].
  */
 fun normalizeUrl(input: String): String {
     var url = input.trim()
@@ -196,13 +197,7 @@ fun normalizeUrl(input: String): String {
         url = (if (isPrivateHost(host)) "http://" else "https://") + url
     }
     if (DemoFhem.isDemoUrl(url)) return DemoFhem.URL
-    val scheme = url.substringBefore("://")
-    val rest = url.substringAfter("://")
-    val authority = rest.substringBefore('/')
-    var path = rest.substring(authority.length)
-    val withPort = if (':' !in authority.substringAfterLast(']') && scheme == "http" && isPrivateHost(authority)) "$authority:8083" else authority
-    if (path.isEmpty() || path == "/") path = "/fhem"
-    return "$scheme://$withPort$path".trimEnd('/')
+    return url.trimEnd('/')
 }
 
 /** True for the demo instance: its address is answered inside the app. */

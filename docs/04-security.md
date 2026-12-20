@@ -87,7 +87,9 @@ Selectable per instance ("additionally protect credentials"):
   `network_security_config` has to allow clear text in principle. The app
   therefore enforces its own rule:
   - HTTP to **private addresses** (RFC 1918, link-local, IPv6 ULA,
-    `localhost`, `*.local`, `*.fritz.box`) is allowed, with a subtle notice.
+    `localhost`, `*.local`, `*.fritz.box`) is allowed, with a subtle notice
+    in the instance editor. Without a scheme the editor completes `http://`
+    for such an address, `https://` for any other, and nothing else.
   - HTTP to **public addresses** shows a clear warning. With user name and
     password it is only possible after explicit confirmation ("I understand
     that my password is transmitted unencrypted").

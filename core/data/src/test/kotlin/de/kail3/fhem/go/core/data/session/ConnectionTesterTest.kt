@@ -69,6 +69,26 @@ class ConnectionTesterTest {
     }
 
     @Test
+    fun `names a missing webname and where the server points to`() = runBlocking<Unit> {
+        val withoutPath = server.baseUrl.resolve("/").toString()
+
+        val result = tester.test(withoutPath, username = null, password = null)
+
+        val problem = (result as ConnectionTestResult.Failure).problem
+        assertEquals(ConnectionProblem.Kind.WrongPath, problem.kind)
+        assertEquals("/fhem", problem.detail)
+    }
+
+    @Test
+    fun `connects to FHEMWEB without a path, as behind a reverse proxy`() = runBlocking<Unit> {
+        FakeFhemServer(webName = "").use { proxy ->
+            val result = tester.test(proxy.baseUrl.toString().trimEnd('/'), username = null, password = null)
+
+            assertEquals(ConnectionTestResult.Success(deviceCount = 18, csrfToken = true, longPoll = false), result)
+        }
+    }
+
+    @Test
     fun `rejects what is not an http URL`() = runBlocking<Unit> {
         assertEquals(ConnectionTestResult.InvalidUrl, tester.test("ftp://example.org", null, null))
         assertEquals(ConnectionTestResult.InvalidUrl, tester.test("not a url", null, null))

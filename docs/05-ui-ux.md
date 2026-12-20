@@ -74,10 +74,16 @@ address `http://demo.invalid` as it is, without `/fhem` and port. As long as the
 demo instance, the instance list offers "Try the demo" below the list as
 well.
 
-1. **Address:** URL field with the suggestion `https://`; port and `/fhem`
-   are added if missing. Option "Add another address" (LAN/external). For an
-   `https://` address the switch "Trust own certificate authorities" appears
-   (default: off).
+1. **Address:** URL field with the suggestion `https://`. Only a missing
+   scheme is added: `http://` for a private address, `https://` otherwise.
+   Port and path stay as typed, usually `:8083/fhem`; an address without
+   them is valid, for example behind a reverse proxy. If FHEMWEB redirects,
+   the check says that the webname is missing or wrong and shows where the
+   server points to. An `http://` address in the home network shows a notice
+   that the connection is not encrypted; outside it, the warning has to be
+   confirmed ([Security](04-security.md#43-transport-security)). Option
+   "Add another address" (LAN/external). For an `https://` address the
+   switch "Trust own certificate authorities" appears (default: off).
 2. **Check:** step-by-step display with check marks: reachable → TLS →
    FHEMWEB detected → login → CSRF token → live connection. On an error, the
    cause is shown right at the step, with a concrete hint for solving it.

@@ -48,6 +48,8 @@ flowchart LR
   the FHEMWEB instance, default `fhem`.
 - The app stores the full base URL (including the path), so that reverse
   proxies with their own path work as well (`https://example.org/home/fhem`).
+  It only adds a missing scheme, never a port or a path: a proxy may also
+  serve FHEMWEB without them (`https://fhem.example.org`).
 - The WebSocket uses the same URL with `ws://` or `wss://`.
 - By default FHEMWEB accepts only `GET` and `POST` (`allowedHttpMethods`).
   `OPTIONS` is answered with 200.

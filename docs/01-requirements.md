@@ -37,7 +37,7 @@ Priority: **M** = must (MVP), **S** = should (version 1.x), **C** = could (later
 
 | ID | Requirement | Prio |
 |----|-------------|------|
-| INS-01 | Create an instance with name, base URL (scheme, host, port, path = `webname`, default `/fhem`), optional user name/password, colour and icon. | M |
+| INS-01 | Create an instance with name, base URL (scheme, host, port, path = `webname`, usually `/fhem`, or none behind a reverse proxy), optional user name/password, colour and icon. | M |
 | INS-02 | Connection test when creating and editing: reachability, TLS, login, CSRF token, WebSocket. Clear error messages for each step. | M |
 | INS-03 | Edit, sort and delete instances. Deleting removes the instance's credentials, cache, room colours and dashboards. | M |
 | INS-04 | Switch between instances from every main view with at most two taps. On start, the last active instance is opened. | M |

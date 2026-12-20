@@ -43,7 +43,10 @@ import kotlin.concurrent.thread
  * All settings may be changed while the server runs.
  */
 class FakeFhemServer(
-    /** FHEMWEB attribute `webname`: the first path segment. */
+    /**
+     * FHEMWEB attribute `webname`: the first path segment. Empty for a
+     * reverse proxy that serves FHEMWEB without a path.
+     */
     val webName: String = "fhem",
 ) : AutoCloseable {
 
@@ -196,7 +199,7 @@ class FakeFhemServer(
             if (fake.isWebSocket && webSocketSupported && fake.parameters.containsKey("inform")) {
                 return webSocketResponse()
             }
-            val filePrefix = "/$webName/"
+            val filePrefix = if (webName.isEmpty()) "/" else "/$webName/"
             if (fake.path.startsWith(filePrefix) && fake.path.length > filePrefix.length) {
                 val file = files[fake.path.removePrefix(filePrefix)] ?: return response(404).body("File not found").build()
                 return response(200).setHeader("Content-Type", "text/plain; charset=UTF-8").body(file).build()
