@@ -7,6 +7,8 @@
   <string name="feature_instances_demo_description">No FHEM at hand? The demo shows the app with a simulated house.</string>
   <string name="feature_instances_demo_name">Demo house</string>
   <string name="feature_instances_demo_dashboard">Favourites</string>
+  <string name="feature_instances_import">Import settings</string>
+  <string name="feature_instances_import_description">Used FHEM Go before? Bring your instances, dashboards and settings along from an export file.</string>
   <string name="feature_instances_edit">Edit</string>
   <string name="feature_instances_delete">Delete</string>
   <string name="feature_instances_cancel">Cancel</string>

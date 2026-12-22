@@ -84,6 +84,12 @@ object FhemSymbols {
     /** Arrows together: makes a tile narrower. */
     val Narrow = symbol("narrow", "M3 12h6", "M15 12h6", "M6 9l3 3-3 3", "M18 9l-3 3 3 3")
     val ArrowLeft = symbol("arrow_left", "M19 12H5", "M11 6l-6 6 6 6")
+
+    /** An arrow out of a tray: exports the configuration (INS-08). */
+    val Upload = symbol("upload", "M12 15V4", "M7 9l5-5 5 5", "M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4")
+
+    /** An arrow into a tray: imports a configuration (INS-08). */
+    val Download = symbol("download", "M12 4v11", "M7 10l5 5 5-5", "M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4")
     val ArrowRight = symbol("arrow_right", "M5 12h14", "M13 6l6 6-6 6")
 
     /** Three tiles and a plus: adds a device to a dashboard (DSH-04). */

@@ -66,13 +66,16 @@ Source and regeneration: [mockups/](mockups/README.md).
 ### 5.3.1 Setup wizard (new instance)
 
 Without an instance the app shows a welcome with "Add instance" and, below
-it, "Try the demo". The demo creates the instance "Demo house" for the
+it, "Try the demo" and "Import settings". The import opens an export file
+(INS-08, [5.3.8](#538-settings)), from another phone or from the app before
+its move to a new application ID. The demo creates the instance "Demo house" for the
 simulated house (INS-09, [architecture 3.12](03-architecture.md#312-test-strategy))
 with a dashboard of favourites as its start page and opens it; it can be
 deleted like any instance. The editor keeps its
 address `http://demo.invalid` as it is, without `/fhem` and port. As long as there is no
 demo instance, the instance list offers "Try the demo" below the list as
-well.
+well; as long as the demo is the only instance, it offers "Import settings"
+there.
 
 1. **Address:** URL field with the suggestion `https://`. Only a missing
    scheme is added: `http://` for a private address, `https://` otherwise.
@@ -307,6 +310,17 @@ Details in [Charts](06-charts.md). In landscape, full screen with all tools.
 - **Security:** app lock, lock timeout, prevent screenshots. Own certificate
   authorities are trusted per instance in the instance editor, not globally.
 - **Instances:** manage, order, endpoints, certificates, console on/off.
+- **Export and import** (INS-08,
+  [security 4.5](04-security.md#export-file-ins-08)): *Export settings*
+  asks for an export password twice and offers the switch *Include
+  passwords* (on); then Android's file dialog saves
+  `fhem-go-<date>.fhemgo`. *Import settings* opens such a file, asks for
+  its password and offers *Take over app settings* (on). Imported instances
+  are added; one with an address that already exists is skipped. The result
+  names both numbers and reminds the user to delete the file. A wrong
+  password asks again; any other error names its reason. Deriving the key
+  takes a moment, so both show a progress indicator. The welcome screen
+  and the instance list offer the import as well ([5.3.1](#531-setup-wizard-new-instance)).
 - **About:** version, crash reports (read, share or delete the reports kept
   on the device; [security 4.7](04-security.md#47-logging-and-privacy)),
   licences, help for the FHEM configuration.

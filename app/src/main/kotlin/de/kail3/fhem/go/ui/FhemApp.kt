@@ -58,7 +58,10 @@ import de.kail3.fhem.go.feature.instances.InstancesScreen
 import de.kail3.fhem.go.feature.instances.rememberLocalNetworkRequest
 import de.kail3.fhem.go.feature.rooms.RoomScreen
 import de.kail3.fhem.go.feature.rooms.RoomsScreen
+import de.kail3.fhem.go.feature.settings.ConfigTransferDialogs
+import de.kail3.fhem.go.feature.settings.ConfigTransferState
 import de.kail3.fhem.go.feature.settings.SettingsScreen
+import de.kail3.fhem.go.feature.settings.rememberConfigTransferState
 import de.kail3.fhem.go.navigation.Navigator
 import de.kail3.fhem.go.navigation.Screen
 
@@ -88,6 +91,8 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
     var dashboardDevice by rememberSaveable { mutableStateOf<String?>(null) }
     var shownInstance by rememberSaveable { mutableStateOf<String?>(null) }
     val localNetworkRequest = rememberLocalNetworkRequest { viewModel.refreshLocalNetwork() }
+    // Export and import (INS-08): their dialogs outlast the welcome screen that an import ends.
+    val transfer = rememberConfigTransferState()
 
     fun forget(closed: List<Screen>) = closed.forEach { saveableState.removeState(it.key) }
     val open: (Screen) -> Unit = { navigator.push(it) }
@@ -209,6 +214,7 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
                                         back = back,
                                         select = select,
                                         addToDashboard = { dashboardDevice = it },
+                                        transfer = transfer,
                                     )
                                 }
                             }
@@ -245,6 +251,7 @@ fun FhemApp(viewModel: AppViewModel = hiltViewModel()) {
                 onDismiss = { certificateOpen = false },
             )
         }
+        ConfigTransferDialogs(transfer)
     }
 }
 
@@ -257,6 +264,7 @@ private fun ScreenContent(
     back: () -> Unit,
     select: (Screen.TopLevel) -> Unit,
     addToDashboard: (String) -> Unit,
+    transfer: ConfigTransferState,
 ) {
     // Without an instance, every main destination shows the welcome with "Add instance".
     if (screen is Screen.TopLevel && !hasInstances) {
@@ -265,6 +273,7 @@ private fun ScreenContent(
                 onAdd = { open(Screen.InstanceEditor(null)) },
                 onEdit = { open(Screen.InstanceEditor(it)) },
                 onOpen = {},
+                onImport = transfer::startImport,
             )
         }
         return
@@ -288,9 +297,14 @@ private fun ScreenContent(
             onAdd = { open(Screen.InstanceEditor(null)) },
             onEdit = { open(Screen.InstanceEditor(it)) },
             onOpen = back,
+            onImport = transfer::startImport,
         )
         is Screen.InstanceEditor -> InstanceEditorScreen(instanceId = screen.id, onDone = back)
-        Screen.Settings -> SettingsScreen(onManageInstances = { open(Screen.Instances) })
+        Screen.Settings -> SettingsScreen(
+            onManageInstances = { open(Screen.Instances) },
+            onExport = transfer::startExport,
+            onImport = transfer::startImport,
+        )
     }
 }
 

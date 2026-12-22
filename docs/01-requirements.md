@@ -44,7 +44,7 @@ Priority: **M** = must (MVP), **S** = should (version 1.x), **C** = could (later
 | INS-05 | A local cache per instance: after switching, the last known state is visible immediately (marked as "stale" until the live connection is up). | M |
 | INS-06 | Several endpoints per instance (e.g. LAN and external) with automatic selection by reachability. | S |
 | INS-07 | Launcher shortcuts (long press on the app icon) per instance. | C |
-| INS-08 | Export/import of the instance configuration without passwords. | C |
+| INS-08 | Export and import of the configuration as a file encrypted with an export password: instances with addresses, certificate pins and user names, room colours, dashboards, app settings and, unless switched off, the passwords. The import adds the instances; one with an address that already exists is skipped ([security 4.5](04-security.md#export-file-ins-08)). The welcome screen offers it as well. | S |
 | INS-09 | Demo mode: a simulated FHEM house built into the app, to try the app without an own installation. Commands change the simulated house; the store screenshots come from it. | S |
 
 ### Login and security (SEC)

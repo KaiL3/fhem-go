@@ -48,6 +48,8 @@ start.
 - **Secure connection:** login through FHEM's `allowed` device, passwords
   encrypted with a key of the Android Keystore, HTTPS including FHEM's
   self-signed certificates and your own certificate authority.
+- **Export and import:** take your instances, dashboards and settings to a
+  new phone in a file encrypted with a password of your choice.
 - **Demo house:** try everything without a FHEM of your own.
 - English and German, light and dark theme.
 

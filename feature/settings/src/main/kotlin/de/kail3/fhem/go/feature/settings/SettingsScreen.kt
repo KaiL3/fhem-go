@@ -48,10 +48,16 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-/** Settings (docs/05-ui-ux.md, 5.3.8): instances, display options, connection mode, crash reports and information about the app. */
+/**
+ * Settings (docs/05-ui-ux.md, 5.3.8): instances, display options, connection
+ * mode, export and import, crash reports and information about the app.
+ * The app shows the dialogs of [onExport] and [onImport] ([ConfigTransferDialogs]).
+ */
 @Composable
 fun SettingsScreen(
     onManageInstances: () -> Unit,
+    onExport: () -> Unit,
+    onImport: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -115,6 +121,18 @@ fun SettingsScreen(
                 )
             }
         }
+
+        SectionHeader(stringResource(R.string.feature_settings_transfer))
+        ListItem(
+            onClick = onExport,
+            leadingContent = { Icon(FhemSymbols.Upload, contentDescription = null) },
+            supportingContent = { Text(stringResource(R.string.feature_settings_export_description)) },
+        ) { Text(stringResource(R.string.feature_settings_export)) }
+        ListItem(
+            onClick = onImport,
+            leadingContent = { Icon(FhemSymbols.Download, contentDescription = null) },
+            supportingContent = { Text(stringResource(R.string.feature_settings_import_description)) },
+        ) { Text(stringResource(R.string.feature_settings_import)) }
 
         SectionHeader(stringResource(R.string.feature_settings_about))
         ListItem(

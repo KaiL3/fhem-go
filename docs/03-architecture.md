@@ -110,14 +110,14 @@ Package and `applicationId`: `de.kail3.fhem.go` (debug build:
 | `core:demo` | Kotlin/JVM | Demo mode: `DemoFhem`, an OkHttp interceptor that answers the host `demo.invalid` like FHEMWEB from a simulated house (`demo/house.json`, curves, `.gplot` files) |
 | `core:testing` | Kotlin/JVM | Recorded, anonymised FHEM data (`Fixtures`); `FakeFhemServer`, a MockWebServer that answers like FHEMWEB (also over HTTPS) |
 | `core:security` | Android library | `CredentialVault`, `KeystoreCredentialVault` (AES-256-GCM, StrongBox if available) |
-| `core:data` | Android library | Room databases `app.db`, `cache.db`, `secrets.db`; `SessionManager`, repositories for instances, devices, dashboards, icons and charts, connection test, local crash log |
+| `core:data` | Android library | Room databases `app.db`, `cache.db`, `secrets.db`; `SessionManager`, repositories for instances, devices, dashboards, icons and charts, connection test, local crash log, encrypted export and import of the configuration |
 | `core:designsystem` | Android library | `FhemTheme`, symbols, device tiles and controls (`FhemSlider` …), shared components |
 | `core:charts` | Android library | Chart renderer for Compose: second y axis on the right or one panel per axis, M4 reduction, gestures, legend with line samples, statistics |
 | `feature:instances` | Feature | Instance list, editor with connection test, switcher, certificate dialog |
 | `feature:rooms` | Feature | Room overview and room with groups |
 | `feature:device` | Feature | Device detail |
 | `feature:charts` | Feature | Plot overview and chart screen |
-| `feature:settings` | Feature | Settings entry and about |
+| `feature:settings` | Feature | Settings entry, export and import, about |
 | `feature:dashboard` | Feature | *Home* tab: the favourite dashboards of the instance with device tiles in 1×1 and 2×1, managing dashboards, the edit mode; the sheet *Add to dashboard* |
 | `feature:events`, `search` | Feature | Placeholders for phase 2, not part of the app yet |
 
@@ -425,6 +425,19 @@ every older version to the current one and validates the result against
 these schemas; every new version needs such a test, because the beta is
 installed. A tile kind that this version does not know (from a newer version,
 via the backup) is skipped, an unknown size becomes 1×1.
+
+**Export and import** (INS-08) live in `core:data` (package `transfer`):
+`ConfigTransfer` reads instances, room colours, dashboards and tiles through
+the DAOs, the passwords through the `CredentialStore` and the settings
+through `AppSettings`, and writes them as JSON (`TransferContent`, a format
+of its own, independent of the database schema). `TransferFile` encrypts and
+decrypts it ([security 4.5](04-security.md#export-file-ins-08)). The import
+writes all rows of one instance in a single transaction with new IDs and
+skips an instance whose address already exists. `feature:settings` holds
+the flow (`TransferViewModel`, `ConfigTransferState` with Android's file
+dialogs) and its dialogs (`TransferDialogs`). The app shows the dialogs once
+at its root, because an import from the welcome screen ends that screen;
+the settings, the welcome screen and the instance list only start the flow.
 
 The event monitor keeps events in memory only (ring buffer, 2000 entries).
 

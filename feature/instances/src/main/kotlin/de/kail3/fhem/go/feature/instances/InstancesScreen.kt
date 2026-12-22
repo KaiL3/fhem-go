@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -51,12 +53,16 @@ import de.kail3.fhem.go.core.designsystem.icon.FhemSymbols
 import de.kail3.fhem.go.core.model.ConnectionState
 import de.kail3.fhem.go.core.model.Instance
 
-/** Manage the instances: order, edit, delete, add (INS-03). */
+/**
+ * Manage the instances: order, edit, delete, add (INS-03). As long as there
+ * is no instance but the demo, it offers [onImport] of an export file (INS-08).
+ */
 @Composable
 fun InstancesScreen(
     onAdd: () -> Unit,
     onEdit: (String) -> Unit,
     onOpen: () -> Unit,
+    onImport: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: InstancesViewModel = hiltViewModel(),
 ) {
@@ -73,7 +79,7 @@ fun InstancesScreen(
 
     Box(modifier.fillMaxSize()) {
         if (list.isEmpty()) {
-            Welcome(onAdd, openDemo, Modifier.align(Alignment.Center))
+            Welcome(onAdd, openDemo, onImport, Modifier.align(Alignment.Center))
         } else {
             LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
                 itemsIndexed(list, key = { _, it -> it.id.value }) { index, instance ->
@@ -95,6 +101,13 @@ fun InstancesScreen(
                     item(key = "demo") {
                         TextButton(onClick = openDemo, modifier = Modifier.padding(horizontal = 8.dp)) {
                             Text(stringResource(R.string.feature_instances_demo))
+                        }
+                    }
+                }
+                if (list.all { it.isDemo }) {
+                    item(key = "import") {
+                        TextButton(onClick = onImport, modifier = Modifier.padding(horizontal = 8.dp)) {
+                            Text(stringResource(R.string.feature_instances_import))
                         }
                     }
                 }
@@ -127,8 +140,13 @@ fun InstancesScreen(
 }
 
 @Composable
-private fun Welcome(onAdd: () -> Unit, onDemo: () -> Unit, modifier: Modifier) {
-    Column(modifier.padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+private fun Welcome(onAdd: () -> Unit, onDemo: () -> Unit, onImport: () -> Unit, modifier: Modifier) {
+    Column(
+        modifier
+            .verticalScroll(rememberScrollState())
+            .padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Icon(FhemSymbols.Room, null, Modifier.size(64.dp), tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(16.dp))
         Text(stringResource(R.string.feature_instances_empty_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
@@ -149,6 +167,15 @@ private fun Welcome(onAdd: () -> Unit, onDemo: () -> Unit, modifier: Modifier) {
         )
         Spacer(Modifier.height(8.dp))
         OutlinedButton(onClick = onDemo) { Text(stringResource(R.string.feature_instances_demo)) }
+        Spacer(Modifier.height(32.dp))
+        Text(
+            stringResource(R.string.feature_instances_import_description),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(onClick = onImport) { Text(stringResource(R.string.feature_instances_import)) }
     }
 }
 

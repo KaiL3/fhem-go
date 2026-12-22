@@ -12,6 +12,7 @@ hard.
 |--------|---------|----------|
 | Loss or theft of the phone | Device left unlocked, stolen | Keystore key usable only while the device is unlocked, optional app lock, password can be changed on the server |
 | Reading backups | Cloud backup, device transfer, `adb backup` | Secrets excluded from backups; the ciphertext is worthless without the Keystore key |
+| Lost export file | Export left in a cloud folder or on a USB stick | Always encrypted with an export password (PBKDF2, AES-GCM), passwords can be left out, reminder to delete the file after the import ([4.5](#export-file-ins-08)) |
 | Eavesdropping on the network (MITM) | Public Wi-Fi, compromised router | HTTPS, certificate pinning, clear warning for HTTP outside private networks |
 | Other apps on the device | Malware reads files or calls components | App sandbox, no exported components with data, no world-readable files, deep links validated |
 | Shoulder surfing / recents | Preview in the recents screen | Optional `FLAG_SECURE`, preview hidden while the app lock is active |
@@ -211,9 +212,62 @@ Dialog on first contact ("trust on first use"):
 | `crash-reports/` | Up to five crash reports, in the folder without backup ([4.7](#47-logging-and-privacy)) | no |
 
 - Implemented via `dataExtractionRules` (cloud backup and device transfer).
-- After a restore the instances are present and show "Password required".
-- Export (phase 3): JSON without secrets. An encrypted export with a password
-  (PBKDF2/Argon2 + AES-GCM) is a possible extension.
+- After a restore the instances are present without their passwords: FHEM
+  rejects the login, and the app shows "Login required" with the way to the
+  editor, where the password is entered again.
+- Export and import of the configuration, including the passwords, are
+  described below.
+
+### Export file (INS-08)
+
+Export and import carry the configuration to another phone or to another
+installation of the app, including what the backup leaves out. Version 0.1.0
+needs this, because the app moves to a new application ID
+([roadmap](07-roadmap.md#next-steps)).
+
+| Part | In the file |
+|------|-------------|
+| Instances: name, colour, symbol, addresses with their certificate pins and the trust in own certificate authorities, user name, FHEMWEB name | always |
+| Room colours, dashboards with their tiles | always |
+| App settings (`settings.xml`) | always; the import applies them only if the user wants |
+| FHEM passwords | by default; a switch on export leaves them out |
+| Device cache, crash reports, the last active instance | never |
+
+- **Encryption:** the whole file is always encrypted, also without
+  passwords, because addresses and device names are private as well. The
+  key is derived from an export password with PBKDF2-HMAC-SHA256, 600,000
+  iterations (OWASP's recommendation) and a random 16-byte salt per export;
+  the content is encrypted with AES-256-GCM and a random 12-byte nonce.
+  Both are part of Android (`SecretKeyFactory`, `Cipher`); no additional
+  library is needed.
+- **Layout:** `FHEMGO` (6 bytes), format version (1 byte, currently 1),
+  iteration count (4 bytes, big endian), salt (16 bytes), nonce (12 bytes),
+  then the ciphertext with the 16-byte GCM tag. The header is the
+  associated data of the encryption, so it cannot be changed unnoticed. The
+  plaintext is UTF-8 JSON with a `format` field of its own; unknown fields
+  are ignored and unknown tile kinds skipped, as in the backup
+  ([architecture 3.8](03-architecture.md#persistence-room)).
+- **Export password:** at least 12 characters, entered twice, never stored.
+  The dialog suggests a passphrase of several words.
+- **Import:** a wrong password and a changed file cannot be told apart (the
+  GCM tag does not match) and give one message. A file over 5 MB, an
+  iteration count outside 100,000 to 10,000,000 or a newer format version
+  is rejected before the key is derived. Imported passwords are encrypted
+  with the Keystore key of this installation ([4.2](#42-storing-the-credentials));
+  certificate pins and the trust in own authorities are taken over as they
+  are, because only someone who knows the export password can write such a
+  file. Instances, dashboards and tiles get new IDs.
+- **Storage:** the user picks the place in Android's file dialog (Storage
+  Access Framework); the app needs no storage permission and keeps no copy.
+  The suggested name is `fhem-go-<date>.fhemgo`. If the export fails after
+  the file dialog has created the file, the app deletes it again.
+- **In memory:** passwords are passed as `CharArray` where possible. The JSON
+  that carries them exists as a string while it is written or read and
+  cannot be wiped; this lasts only for the export or import itself.
+- **Limit:** the protection is only as strong as the export password.
+  Whoever has the file can guess offline; PBKDF2 makes each guess expensive
+  but does not save a weak password. The result of the import therefore
+  reminds the user to delete the file.
 
 ## 4.6 Command security
 
@@ -277,6 +331,9 @@ The app shows a copyable recommendation in the setup wizard
 - [ ] The manifest asks only for `INTERNET`, `ACCESS_NETWORK_STATE` and
       `ACCESS_LOCAL_NETWORK` ([4.3](#local-network-android-17)).
 - [ ] `;` in text input is escaped (unit test in the `CommandBuilder`).
+- [ ] The export file rejects a wrong password and a changed byte
+      (`TransferFileTest`), and an export without passwords contains none
+      (`ConfigTransferTest`).
 - [ ] Dependencies without known vulnerabilities: no open security alerts of
       the dependency graph and no open Renovate security pull requests
       ([architecture 3.14](03-architecture.md#314-build-and-ci)).
