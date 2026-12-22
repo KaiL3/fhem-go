@@ -180,7 +180,7 @@ are the fallback.
 | toolchain, SDK levels, library versions | [08 Development setup](docs/08-development-setup.md), with the [versions table](docs/08-development-setup.md#88-versions) |
 | CI and release workflows, Renovate, branches | [architecture 3.14](docs/03-architecture.md#314-build-and-ci) and [09 Maintenance and releases](docs/09-maintenance.md) |
 | what users need to install and connect the app, or a feature worth showing | the [README](README.md) |
-| how to report bugs, build the app or open a pull request | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| how to report bugs or vulnerabilities, build the app or open a pull request | [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and the issue and pull request templates in `.github/` |
 | something a user notices, in a release | `fastlane/metadata/android/{en-US,de-DE}/changelogs/<versionCode>.txt` |
 | how a mockup screen should look | the mockup in `docs/mockups/` and its image; if you do not regenerate the image, say in the caption what differs |
 | these rules or the workflow | this file |

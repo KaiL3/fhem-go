@@ -22,7 +22,8 @@ clear bug report is worth as much as a pull request.
 
 ## Reporting a bug
 
-A helpful report contains:
+Use the [issue forms](https://github.com/KaiL3/fhem-go/issues/new/choose);
+they ask for what a helpful report contains:
 
 - the app version (*Settings → About*), the Android version and the device;
 - the FHEM version or at least its `featurelevel`;
@@ -39,8 +40,7 @@ bug needs real FHEM data, shorten and rename it, for example to
 `fhem.example` and `192.0.2.10`.
 
 **Security vulnerabilities** do not belong in a public issue. Report them
-privately with *Report a vulnerability* in the repository's
-[Security tab](https://github.com/KaiL3/fhem-go/security).
+privately as described in [SECURITY.md](SECURITY.md).
 
 ## Building the app
 
