@@ -95,6 +95,32 @@ The session logic lives in `core:fhem` and not in `core:data` because it is
 pure Kotlin: there it is tested on the JVM with JUnit 5 and the
 `FakeFhemServer`, without an Android runtime.
 
+### Module contents
+
+Package and `applicationId`: `de.kail3.fhem.go` (debug build:
+`de.kail3.fhem.go.debug`, so that both can be installed side by side). The
+`applicationId` cannot change once the app is published.
+
+| Module | Kind | Contents |
+|--------|------|----------|
+| `app` | Android app | `MainActivity`, app shell (`FhemApp`: navigation bar/rail, instance chip, connection banner, snackbar), own back stack (`navigation/Screen.kt`), manifest, backup rules, network security config |
+| `build-logic` | Gradle | Convention plugins `fhem.android.application`, `…library`, `…library.compose`, `…feature`, `fhem.hilt`, `fhem.jvm.library`; guard against non-free libraries |
+| `core:model` | Kotlin/JVM | Domain model: instances, devices, presentation, widget specs, charts, certificates |
+| `core:fhem` | Kotlin/JVM | FHEMWEB protocol: HTTP client, event stream, session with endpoint selection and sync engine, TLS trust per endpoint, parsers for `jsonlist2`, events, widgets, SVG icons, `.gplot` files and log data, presentation resolver, plot time ranges |
+| `core:demo` | Kotlin/JVM | Demo mode: `DemoFhem`, an OkHttp interceptor that answers the host `demo.invalid` like FHEMWEB from a simulated house (`demo/house.json`, curves, `.gplot` files) |
+| `core:testing` | Kotlin/JVM | Recorded, anonymised FHEM data (`Fixtures`); `FakeFhemServer`, a MockWebServer that answers like FHEMWEB (also over HTTPS) |
+| `core:security` | Android library | `CredentialVault`, `KeystoreCredentialVault` (AES-256-GCM, StrongBox if available) |
+| `core:data` | Android library | Room databases `app.db`, `cache.db`, `secrets.db`; `SessionManager`, repositories for instances, devices, dashboards, icons and charts, connection test, local crash log |
+| `core:designsystem` | Android library | `FhemTheme`, symbols, device tiles and controls (`FhemSlider` …), shared components |
+| `core:charts` | Android library | Chart renderer for Compose: second y axis on the right or one panel per axis, M4 reduction, gestures, legend with line samples, statistics |
+| `feature:instances` | Feature | Instance list, editor with connection test, switcher, certificate dialog |
+| `feature:rooms` | Feature | Room overview and room with groups |
+| `feature:device` | Feature | Device detail |
+| `feature:charts` | Feature | Plot overview and chart screen |
+| `feature:settings` | Feature | Settings entry and about |
+| `feature:dashboard` | Feature | *Home* tab: the favourite dashboards of the instance with device tiles in 1×1 and 2×1, managing dashboards, the edit mode; the sheet *Add to dashboard* |
+| `feature:events`, `search` | Feature | Placeholders for phase 2, not part of the app yet |
+
 ## 3.4 Central components
 
 | Component | Module | Task |
@@ -529,7 +555,7 @@ locally by the app, per instance.
 - **Branches:** all development happens on `develop`, the default branch;
   `main` holds the released state and only receives `develop` through a pull
   request with a merge commit, tagged per release
-  ([README](../README.md#branches)).
+  ([maintenance 9.1](09-maintenance.md#91-branches)).
 - **GitHub Actions** (`.github/workflows/`), on the runner image
   `ubuntu-26.04`, which already contains the Android platform and build
   tools:
@@ -551,7 +577,7 @@ locally by the app, per instance.
     signing certificate and creates the GitHub release, for betas as a
     pre-release. Signing and publishing are separate jobs: the one with the
     key cannot write to the repository, the one that writes never sees the
-    key ([README](../README.md#releases)).
+    key ([maintenance 9.4](09-maintenance.md#94-releases)).
   - Actions are pinned to commit SHAs with the version as a comment, the
     workflows only get the permissions they need (`contents: read`, `write`
     only for the dependency submission), and `setup-gradle` validates the

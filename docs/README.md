@@ -38,6 +38,7 @@ demo mode, are with the store texts in
 | 6 | [Charts](06-charts.md) | gplot parser, data retrieval, renderer, interaction |
 | 7 | [Roadmap](07-roadmap.md) | Phases, risks, open questions |
 | 8 | [Development setup](08-development-setup.md) | What has to be installed on the computer: Android Studio, SDK, emulator, FHEM test instance |
+| 9 | [Maintenance and releases](09-maintenance.md) | Branches, continuous integration, release build and signing, releases on GitHub |
 
 The app skeleton lives one level up; its structure and first steps are in the
 [project README](../README.md).

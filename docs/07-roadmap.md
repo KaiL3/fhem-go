@@ -32,7 +32,7 @@ data.
 | Controls including sliders, optimistic display | DEV-05, DEV-07. Sliders send when released, the choice of continuous sending per device comes with the overrides (DEV-09). Known: a switch can flip back for a moment if another reading of the device changes before the confirmation. The finer slider behaviour follows in phase 2 | L | ✅ |
 | Device detail | DEV-06 | M | ✅ |
 | Charts: gplot parser, data retrieval, renderer, time ranges, crosshair/zoom | CHT-01…04. The time range calculation is checked against 900 values computed by FHEM's own `SVG_calcOffsets` | L | ✅ |
-| Publication on F-Droid: store texts under `fastlane/metadata/android/`, reproducible release build, signing key, request in `fdroiddata` | Prepared: store texts (English, German), app and store icon, release build with R8 and optional signing from `keystore.properties`, no dependency metadata in the APK, GitHub releases from version tags with betas as pre-releases ([README](../README.md#releases)), public repository with rulesets and the protected environment `release`, phone screenshots from the demo mode in English and German; open: request in `fdroiddata` after talking to the F-Droid team | M | 🚧 |
+| Publication on F-Droid: store texts under `fastlane/metadata/android/`, reproducible release build, signing key, request in `fdroiddata` | Prepared: store texts (English, German), app and store icon, release build with R8 and optional signing from `keystore.properties`, no dependency metadata in the APK, GitHub releases from version tags with betas as pre-releases ([maintenance 9.4](09-maintenance.md#94-releases)), public repository with rulesets and the protected environment `release`, phone screenshots from the demo mode in English and German; open: request in `fdroiddata` after talking to the F-Droid team | M | 🚧 |
 
 **Result:** the first published version – first as a beta via GitHub
 releases, then on F-Droid. **Status:** version 0.1.0 covers this phase except
@@ -112,7 +112,7 @@ the open points above. The first beta, 0.1.0-beta.1, was published on
 - **Languages and privacy:** English and German; no telemetry and no
   third-party analytics services ([overview](README.md#key-decisions)).
 - **Distribution:** F-Droid as the main channel; GitHub releases built by the
-  release workflow ([README](../README.md#releases)); Google Play optional.
+  release workflow ([maintenance 9.4](09-maintenance.md#94-releases)); Google Play optional.
 - **Repository:** own Git repository `fhem-go`, public on GitHub under the
   account *KaiL3* since 2026-12-18; package and application ID
   `de.kail3.fhem.go`.
@@ -126,7 +126,7 @@ the open points above. The first beta, 0.1.0-beta.1, was published on
 ## Next steps
 
 The first beta, 0.1.0-beta.1, was published on 2026-12-18 as a GitHub
-pre-release ([README](../README.md#releases)). Then:
+pre-release ([maintenance 9.4](09-maintenance.md#94-releases)). Then:
 
 1. **Dashboards** (DSH-01…04, phase 2). They are the start page of the app,
    so they came before the store screenshots. Done: the data layer
