@@ -32,14 +32,14 @@ data.
 | Controls including sliders, optimistic display | DEV-05, DEV-07. Sliders send when released, the choice of continuous sending per device comes with the overrides (DEV-09). Known: a switch can flip back for a moment if another reading of the device changes before the confirmation. The finer slider behaviour follows in phase 2 | L | ✅ |
 | Device detail | DEV-06 | M | ✅ |
 | Charts: gplot parser, data retrieval, renderer, time ranges, crosshair/zoom | CHT-01…04. The time range calculation is checked against 900 values computed by FHEM's own `SVG_calcOffsets` | L | ✅ |
-| Moving to the application ID `io.github.kail3.fhemgo`, with an encrypted export and import of the configuration so that beta testers keep their setup | INS-08 ([security 4.5](04-security.md#export-file-ins-08)). `de.kail3.fhem.go` stands for a domain that does not exist, and F-Droid advises an ID from a domain of the developer; `io.github.kail3` belongs to the GitHub account. Done: export and import in the settings, beta 4 under the old ID, the move with 0.1.0 ([next steps](#next-steps)) | M | ✅ |
+| Moving to the application ID `io.github.kail3.fhemgo`, with an encrypted export and import of the configuration so that beta testers keep their setup | INS-08 ([security 4.5](04-security.md#export-file-ins-08)). `de.kail3.fhem.go` stands for a domain that does not exist, and F-Droid advises an ID from a domain of the developer; `io.github.kail3` belongs to the GitHub account. Done: export and import in the settings and on the welcome screen, beta 4 under the old ID so that testers can export, 0.1.0 under the new ID (2026-12-23). Both apps can be installed side by side: export in the beta, import in 0.1.0, then uninstall the beta; Obtainium users add the app again | M | ✅ |
 | Publication on F-Droid: store texts under `fastlane/metadata/android/`, reproducible release build, signing key, request in `fdroiddata` | Prepared: store texts (English, German), app and store icon, release build with R8 and optional signing from `keystore.properties`, no dependency metadata in the APK, GitHub releases from version tags with betas as pre-releases ([maintenance 9.4](09-maintenance.md#94-releases)), public repository with rulesets and the protected environment `release`, phone screenshots from the demo mode in English and German; open: the request in `fdroiddata` ([next steps](#next-steps)) | M | 🚧 |
 
 **Result:** the first published version – first as a beta via GitHub
 releases, then on F-Droid. **Status:** version 0.1.0 covers this phase except
-the open points above. The first beta, 0.1.0-beta.1, was published on
-2026-12-18 as a GitHub pre-release; F-Droid follows after the move to the
-new application ID ([next steps](#next-steps)).
+the open points above. After four betas from 2026-12-18 on, it was released
+on GitHub on 2026-12-23 under the new application ID; F-Droid follows
+([next steps](#next-steps)).
 
 ## Phase 2 – Convenience
 
@@ -116,7 +116,7 @@ new application ID ([next steps](#next-steps)).
 - **Repository:** own Git repository `fhem-go`, public on GitHub under the
   account *KaiL3* since 2026-12-18; package and application ID
   `io.github.kail3.fhemgo` from 0.1.0 on, the betas had `de.kail3.fhem.go`
-  ([next steps](#next-steps)).
+  ([phase 1](#phase-1--mvp)).
 - **Report to FHEM:** the fixed device list of the event stream was
   reproduced on a local test instance (trunk r31937) and reported in the FHEM
   forum on 2026-12-16 ([FHEM interface 2.6.2](02-fhem-interface.md#262-message-format)).
@@ -126,41 +126,24 @@ new application ID ([next steps](#next-steps)).
 
 ## Next steps
 
-Four betas were published as GitHub pre-releases, the first, 0.1.0-beta.1,
-on 2026-12-18 ([maintenance 9.4](09-maintenance.md#94-releases)). Then:
+Version 0.1.0 was released on GitHub on 2026-12-23 under the application ID
+`io.github.kail3.fhemgo`, after four betas from 2026-12-18 on
+([maintenance 9.4](09-maintenance.md#94-releases)). Then:
 
-1. **New application ID.** `de.kail3.fhem.go` stands for the domain
-   `kail3.de`, which does not exist, and F-Droid's inclusion policy advises
-   an ID from a domain the developer owns. With 0.1.0, the ID, the
-   namespaces and the Kotlin packages move to `io.github.kail3.fhemgo`,
-   derived from the GitHub account. For Android that is a different app, so
-   beta testers carry their setup over with the export (INS-08):
-   1. Export and import of the configuration
-      ([security 4.5](04-security.md#export-file-ins-08)), also offered on
-      the welcome screen. Done.
-   2. Beta 4 under the old ID, so that testers can export. Published on
-      2026-12-23.
-   3. The move to the new ID with 0.1.0. Both apps can be installed side by
-      side: export in the old one, import in the new one, then uninstall the
-      old one. Obtainium users add the app again. Done: a release build with
-      R8 under the new ID imported an export of beta 4, password included,
-      next to the installed beta.
-2. **Version 0.1.0** after the feedback on the betas, released on `main`
-   under the new ID ([maintenance 9.4](09-maintenance.md#94-releases)).
-3. **F-Droid.** The metadata for `fdroiddata` are written once 0.1.0 is
-   tagged, with reproducible builds: F-Droid builds the app itself, compares
-   it with the signed APK of the GitHub release and publishes that one, so
-   users can switch between both channels. A rebuild of beta 3 on Windows
+1. **F-Droid.** The metadata for `fdroiddata` are written for 0.1.0, with
+   reproducible builds: F-Droid builds the app itself, compares it with the
+   signed APK of the GitHub release and publishes that one, so users can
+   switch between both channels. A rebuild of beta 3 on Windows
    matched the APK from GitHub's Linux runner in every file except the Git
    revision that AGP records, which F-Droid's checkout has as well. The
    inclusion policy asks for six months of public development (public since
    2026-12-18) unless the app has proven users; the request follows when the
-   betas have users to point to, at the latest in June 2027. andFHEM, the
+   app has users to point to, at the latest in June 2027. andFHEM, the
    only other FHEM client on F-Droid, was archived in May 2026. F-Droid
    shows the images of the release tag, so they are renewed when a version
    changes what they show. The images in `docs/images/` are mockups of the
    planned app and are not meant for the store.
-4. **Dashboards:** tiles for readings, charts and commands (DSH-02,
+2. **Dashboards:** tiles for readings, charts and commands (DSH-02,
    phase 2).
-5. The rest of phase 2 and of phase 0 (Detekt/ktlint, screenshot tests, log
+3. The rest of phase 2 and of phase 0 (Detekt/ktlint, screenshot tests, log
    data and `.gplot` fixtures).
