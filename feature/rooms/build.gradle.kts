@@ -3,5 +3,5 @@ plugins {
 }
 
 android {
-    namespace = "de.kail3.fhem.go.feature.rooms"
+    namespace = "io.github.kail3.fhemgo.feature.rooms"
 }

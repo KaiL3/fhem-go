@@ -71,7 +71,7 @@ fingerprint, for example for
 [AppVerifier](https://github.com/soupslurpr/AppVerifier):
 
 ```
-de.kail3.fhem.go
+io.github.kail3.fhemgo
 0D:35:66:26:D0:B5:C0:34:4C:B7:93:36:03:5E:6A:03:72:1C:A8:AC:F4:A6:1C:2B:37:33:A3:65:E2:48:81:B4
 ```
 

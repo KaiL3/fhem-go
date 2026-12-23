@@ -64,7 +64,7 @@ from Git Bash):
 ./gradlew test lintDebug assembleDebug     # what has to pass before a pull request
 ```
 
-The debug build has the application ID `de.kail3.fhem.go.debug` and can be
+The debug build has the application ID `io.github.kail3.fhemgo.debug` and can be
 installed next to a release. The *demo house* in the app needs no FHEM; for
 tests against a real FHEMWEB, the
 [development setup](docs/08-development-setup.md#84-fhem-test-instance)

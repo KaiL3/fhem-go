@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "de.kail3.fhem.go.feature.settings"
+    namespace = "io.github.kail3.fhemgo.feature.settings"
 }
 
 dependencies {

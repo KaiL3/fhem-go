@@ -97,9 +97,12 @@ pure Kotlin: there it is tested on the JVM with JUnit 5 and the
 
 ### Module contents
 
-Package and `applicationId`: `de.kail3.fhem.go` (debug build:
-`de.kail3.fhem.go.debug`, so that both can be installed side by side). The
-`applicationId` cannot change once the app is published.
+Package and `applicationId`: `io.github.kail3.fhemgo` (debug build:
+`io.github.kail3.fhemgo.debug`, so that both can be installed side by
+side). From 0.1.0 on the `applicationId` stays fixed: a new one would be a
+different app for Android. The betas up to 0.1.0-beta.4 had
+`de.kail3.fhem.go`, for a domain that does not exist
+([roadmap](07-roadmap.md#next-steps)).
 
 | Module | Kind | Contents |
 |--------|------|----------|

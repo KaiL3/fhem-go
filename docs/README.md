@@ -59,7 +59,7 @@ The app skeleton lives one level up; its structure and first steps are in the
 | Distribution | F-Droid as the main channel, source code public on GitHub (account *KaiL3*); Google Play remains possible | No Google Play Services or Firebase; the build rejects non-free libraries |
 | Android version | Android 13 and newer (minSdk 33), see [below](#minimum-version-android-13-minsdk-33) | Less legacy; app language and protection of the app preview come from the system |
 | FHEM version | Current FHEM with FHEMWEB and `featurelevel` ≥ 5.8 (NFR-10); older installations are not tested explicitly | The CSRF token exists from 5.8; `csrfToken none` still works and is covered by the tests |
-| Name | **FHEM Go**, repository `fhem-go`, package `de.kail3.fhem.go` | Suggested in the talks with the FHEM community; other FHEM clients carry "FHEM" in their names as well |
+| Name | **FHEM Go**, repository `fhem-go`, package `io.github.kail3.fhemgo` (the betas up to 0.1.0-beta.4: `de.kail3.fhem.go`) | Suggested in the talks with the FHEM community; other FHEM clients carry "FHEM" in their names as well. The package comes from the GitHub account, as F-Droid advises an ID from a domain of the developer |
 | Languages | English as the default, German as a translation | The FHEM community is largely German-speaking; English opens the app to everyone else |
 | Privacy | No telemetry, no third-party analytics or crash services; crash reports stay on the device until the user shares them | Nothing about the house leaves the phone except to the user's own FHEM |
 

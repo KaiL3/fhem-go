@@ -16,11 +16,11 @@ val releaseSigning: Properties? = rootProject.file("keystore.properties")
     ?.let { file -> Properties().apply { file.inputStream().use(::load) } }
 
 android {
-    namespace = "de.kail3.fhem.go"
+    namespace = "io.github.kail3.fhemgo"
 
     defaultConfig {
         // Fixed once the app is published: a new ID would be a different app for Android.
-        applicationId = "de.kail3.fhem.go"
+        applicationId = "io.github.kail3.fhemgo"
         versionCode = 4
         versionName = "0.1.0-beta.4"
     }

@@ -32,7 +32,7 @@ data.
 | Controls including sliders, optimistic display | DEV-05, DEV-07. Sliders send when released, the choice of continuous sending per device comes with the overrides (DEV-09). Known: a switch can flip back for a moment if another reading of the device changes before the confirmation. The finer slider behaviour follows in phase 2 | L | ✅ |
 | Device detail | DEV-06 | M | ✅ |
 | Charts: gplot parser, data retrieval, renderer, time ranges, crosshair/zoom | CHT-01…04. The time range calculation is checked against 900 values computed by FHEM's own `SVG_calcOffsets` | L | ✅ |
-| Moving to the application ID `io.github.kail3.fhemgo`, with an encrypted export and import of the configuration so that beta testers keep their setup | INS-08 ([security 4.5](04-security.md#export-file-ins-08)). `de.kail3.fhem.go` stands for a domain that does not exist, and F-Droid advises an ID from a domain of the developer; `io.github.kail3` belongs to the GitHub account. Done: export and import in the settings; open: beta 4 under the old ID, the move with 0.1.0 ([next steps](#next-steps)) | M | 🚧 |
+| Moving to the application ID `io.github.kail3.fhemgo`, with an encrypted export and import of the configuration so that beta testers keep their setup | INS-08 ([security 4.5](04-security.md#export-file-ins-08)). `de.kail3.fhem.go` stands for a domain that does not exist, and F-Droid advises an ID from a domain of the developer; `io.github.kail3` belongs to the GitHub account. Done: export and import in the settings, beta 4 under the old ID, the move with 0.1.0 ([next steps](#next-steps)) | M | ✅ |
 | Publication on F-Droid: store texts under `fastlane/metadata/android/`, reproducible release build, signing key, request in `fdroiddata` | Prepared: store texts (English, German), app and store icon, release build with R8 and optional signing from `keystore.properties`, no dependency metadata in the APK, GitHub releases from version tags with betas as pre-releases ([maintenance 9.4](09-maintenance.md#94-releases)), public repository with rulesets and the protected environment `release`, phone screenshots from the demo mode in English and German; open: the request in `fdroiddata` ([next steps](#next-steps)) | M | 🚧 |
 
 **Result:** the first published version – first as a beta via GitHub
@@ -115,7 +115,7 @@ new application ID ([next steps](#next-steps)).
   release workflow ([maintenance 9.4](09-maintenance.md#94-releases)); Google Play optional.
 - **Repository:** own Git repository `fhem-go`, public on GitHub under the
   account *KaiL3* since 2026-12-18; package and application ID
-  `de.kail3.fhem.go`, moving to `io.github.kail3.fhemgo` before 0.1.0
+  `io.github.kail3.fhemgo` from 0.1.0 on, the betas had `de.kail3.fhem.go`
   ([next steps](#next-steps)).
 - **Report to FHEM:** the fixed device list of the event stream was
   reproduced on a local test instance (trunk r31937) and reported in the FHEM
@@ -126,7 +126,7 @@ new application ID ([next steps](#next-steps)).
 
 ## Next steps
 
-Three betas were published as GitHub pre-releases, the first, 0.1.0-beta.1,
+Four betas were published as GitHub pre-releases, the first, 0.1.0-beta.1,
 on 2026-12-18 ([maintenance 9.4](09-maintenance.md#94-releases)). Then:
 
 1. **New application ID.** `de.kail3.fhem.go` stands for the domain
@@ -138,11 +138,13 @@ on 2026-12-18 ([maintenance 9.4](09-maintenance.md#94-releases)). Then:
    1. Export and import of the configuration
       ([security 4.5](04-security.md#export-file-ins-08)), also offered on
       the welcome screen. Done.
-   2. Beta 4 under the old ID, so that testers can export.
-   3. The move to the new ID with 0.1.0, tried before the tag in a release
-      build with R8 and with an export from beta 4. Both apps can be
-      installed side by side: export in the old one, import in the new one,
-      then uninstall the old one. Obtainium users add the app again.
+   2. Beta 4 under the old ID, so that testers can export. Published on
+      2026-12-23.
+   3. The move to the new ID with 0.1.0. Both apps can be installed side by
+      side: export in the old one, import in the new one, then uninstall the
+      old one. Obtainium users add the app again. Done: a release build with
+      R8 under the new ID imported an export of beta 4, password included,
+      next to the installed beta.
 2. **Version 0.1.0** after the feedback on the betas, released on `main`
    under the new ID ([maintenance 9.4](09-maintenance.md#94-releases)).
 3. **F-Droid.** The metadata for `fdroiddata` are written once 0.1.0 is
