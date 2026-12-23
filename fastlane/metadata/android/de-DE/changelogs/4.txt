@@ -1,0 +1,9 @@
+Wichtig:
+- Version 0.1.0, das erste Release, bekommt eine neue App-ID und wird als eigene App installiert. Exportiere deine Einstellungen in dieser Beta und importiere sie dort.
+
+Neu:
+- Export und Import von Instanzen, Dashboards und Einstellungen in einer Datei, verschlüsselt mit einem Passwort deiner Wahl (Einstellungen).
+- Die Willkommensseite bietet den Import an.
+
+Behoben:
+- Die Willkommensseite lässt sich im Querformat scrollen.

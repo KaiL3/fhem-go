@@ -1,0 +1,9 @@
+Important:
+- Version 0.1.0, the first release, gets a new app ID and installs as a separate app. Export your settings in this beta and import them there.
+
+New:
+- Export and import of instances, dashboards and settings in a file encrypted with a password of your choice (Settings).
+- The welcome screen offers the import.
+
+Fixed:
+- The welcome screen scrolls in landscape.
