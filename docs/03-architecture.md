@@ -582,6 +582,9 @@ locally by the app, per instance.
   - `dependency-graph.yml` – after every push to `develop` and `main`:
     submits the resolved Gradle dependencies to GitHub's dependency graph;
     GitHub raises security alerts for the default branch.
+  - CodeQL code scanning in GitHub's default setup, without a file in the
+    repository: checks the workflows for every push and pull request and
+    once a week ([maintenance 9.2](09-maintenance.md#92-continuous-integration)).
   - `release.yml` – for a pushed version tag (`vX.Y.Z` on `main`,
     `vX.Y.Z-beta.N` on `develop`): checks tag, branch, version, `versionCode`
     and changelogs (`.github/scripts/check-release.sh`, `changelog.sh`), builds and signs the

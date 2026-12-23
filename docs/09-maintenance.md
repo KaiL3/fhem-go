@@ -40,7 +40,14 @@ Setting up the repository on GitHub:
 3. In the repository's security settings (*Settings*, section *Security*),
    switch on the dependency graph and Dependabot alerts (public repositories
    have the graph already). Dependabot version updates stay off, Renovate
-   does them.
+   does them. Secret scanning with push protection is on. Code scanning:
+   CodeQL in the default setup with the language *GitHub Actions* only,
+   which checks the workflows, e.g. for script injection and permissions
+   that are too wide. *Java/Kotlin* stays off: CodeQL supports Kotlin
+   only up to 2.4 while the project uses 2.5 (December 2026), with
+   Renovate Kotlin is usually newer than what CodeQL supports, and Kotlin
+   needs a build of its own in an advanced setup. Android Lint covers
+   part of the Android checks.
 4. Protect the branches with rulesets (*Settings → Rules → Rulesets*):
    - `main`: pull request required, merge method *merge commit* only,
      required status checks `Branch policy`, `Build, test, lint` and
