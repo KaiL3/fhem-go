@@ -55,8 +55,10 @@ start.
 
 ## Installation
 
-The app needs **Android 13 or newer**. Version 0.1.0 is the first version;
-it is being tested as betas.
+The app needs **Android 13 or newer**. Version 0.1.0 is the first release.
+The betas before it have a different application ID and install as a
+separate app: export the settings in the beta (*Settings*), import them in
+0.1.0, then uninstall the beta; Obtainium users add the app again.
 
 - **GitHub:** download `fhem-go-<version>.apk` from the
   [releases](https://github.com/KaiL3/fhem-go/releases). Each APK comes with
