@@ -203,7 +203,9 @@ are the fallback.
   [maintenance 9.4](docs/09-maintenance.md#94-releases).
 - Agents prepare a release on `develop`: `versionName` equal to the planned
   tag without `v`, `versionCode` raised by 1 (betas count too), changelogs
-  `fastlane/metadata/android/{en-US,de-DE}/changelogs/<versionCode>.txt`.
+  `fastlane/metadata/android/{en-US,de-DE}/changelogs/<versionCode>.txt`
+  in the sections Important, New, Improved, Fixed
+  ([maintenance 9.4](docs/09-maintenance.md#changelogs)).
   `bash .github/scripts/check-release.sh <tag>` checks this once the tag
   exists locally. Agents never create or push tags; the maintainer does.
 - Local release builds are signed when `keystore.properties` exists in the

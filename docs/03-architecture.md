@@ -584,7 +584,7 @@ locally by the app, per instance.
     GitHub raises security alerts for the default branch.
   - `release.yml` – for a pushed version tag (`vX.Y.Z` on `main`,
     `vX.Y.Z-beta.N` on `develop`): checks tag, branch, version, `versionCode`
-    and changelogs (`.github/scripts/check-release.sh`), builds and signs the
+    and changelogs (`.github/scripts/check-release.sh`, `changelog.sh`), builds and signs the
     release APK without Gradle cache in the protected environment `release`
     (approval by the maintainer, signing key as its secrets), checks the
     signing certificate and creates the GitHub release, for betas as a

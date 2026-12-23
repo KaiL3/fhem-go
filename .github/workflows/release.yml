@@ -147,7 +147,8 @@ jobs:
           name: release
           path: dist
 
-      # Release notes: the store changelogs in both languages and the checksum.
+      # Release notes: the store changelogs in both languages, their sections as
+      # headings, and the checksum (.github/scripts/changelog.sh).
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -158,16 +159,7 @@ jobs:
           PRERELEASE: ${{ needs.check.outputs.prerelease }}
         run: |
           notes="$RUNNER_TEMP/notes.md"
-          {
-            echo "## English"
-            echo
-            cat "fastlane/metadata/android/en-US/changelogs/$VERSION_CODE.txt"
-            echo
-            echo "## Deutsch"
-            echo
-            cat "fastlane/metadata/android/de-DE/changelogs/$VERSION_CODE.txt"
-            echo
-            echo "SHA-256: \`$(cut -d ' ' -f 1 "dist/fhem-go-$VERSION.apk.sha256")\`"
-          } > "$notes"
+          sha256=$(cut -d ' ' -f 1 "dist/fhem-go-$VERSION.apk.sha256")
+          bash .github/scripts/changelog.sh notes "$VERSION_CODE" "$sha256" > "$notes"
           if [ "$PRERELEASE" = "true" ]; then kind="--prerelease"; else kind="--latest"; fi
           gh release create "$TAG" dist/* --verify-tag --title "FHEM Go $VERSION" --notes-file "$notes" "$kind"

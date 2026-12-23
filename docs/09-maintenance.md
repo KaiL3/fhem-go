@@ -83,7 +83,7 @@ the source code; betas are only published on GitHub.
 1. On `develop`: set `versionName` in `app/build.gradle.kts` to the beta
    version (`0.2.0-beta.1`), raise `versionCode` by 1, add
    `changelogs/<versionCode>.txt` in `fastlane/metadata/android/en-US/` and
-   `de-DE/`. Commit and push.
+   `de-DE/` ([format](#changelogs)). Commit and push.
 2. Tag and push the tag:
    `git tag -a v0.2.0-beta.1 -m "FHEM Go 0.2.0-beta.1"`,
    `git push origin v0.2.0-beta.1`.
@@ -98,15 +98,49 @@ the source code; betas are only published on GitHub.
    `git tag -a v0.2.0 -m "FHEM Go 0.2.0"`, `git push origin v0.2.0`.
 4. Approve the run in *Actions*.
 
+### Changelogs
+
+F-Droid shows `changelogs/<versionCode>.txt` as plain text of at most
+500 bytes, and the release workflow turns both languages into the release
+notes. So that users see at a glance what is new and what was fixed, a
+changelog consists of sections in this order; each is optional, none is
+empty:
+
+| `en-US` | `de-DE` | For |
+|---------|---------|-----|
+| `Important:` | `Wichtig:` | what users have to do or know, e.g. before the next update |
+| `New:` | `Neu:` | new features |
+| `Improved:` | `Verbessert:` | changes to existing features |
+| `Fixed:` | `Behoben:` | bug fixes |
+
+Each item is one line starting with `- `; an empty line separates the
+sections:
+
+```text
+New:
+- Export and import of the configuration (Settings).
+
+Fixed:
+- The welcome screen scrolls in landscape.
+```
+
+`.github/scripts/changelog.sh` checks this format, for example
+`bash .github/scripts/changelog.sh check en-US < fastlane/metadata/android/en-US/changelogs/4.txt`,
+and writes the release notes, in which the section lines become headings.
+The changelogs up to `versionCode` 3 are still prose.
+
+### Release workflow
+
 Before anything is built, `.github/scripts/check-release.sh` checks the tag:
 its format, the branch it lies on, `versionName` equal to the tag,
 `versionCode` higher than in every earlier release (otherwise Android refuses
-the update) and the changelogs in both languages. It can be run locally
-before pushing a tag: `bash .github/scripts/check-release.sh v0.2.0`. The
+the update) and the changelogs in both languages with their format. It can
+be run locally before pushing a tag:
+`bash .github/scripts/check-release.sh v0.2.0`. The
 workflow then runs the unit tests and the signed release build without any
 Gradle cache, compares the signing certificate with the expected one and
 publishes the APK with its SHA-256 checksum; the changelogs become the
-release notes. Beta testers can install and update the app from the GitHub
+release notes ([Changelogs](#changelogs)). Beta testers can install and update the app from the GitHub
 releases with [Obtainium](https://github.com/ImranR98/Obtainium) (with
 pre-releases switched on).
 

@@ -3,7 +3,8 @@
 #   vX.Y.Z         final release, must lie on main
 #   vX.Y.Z-beta.N  beta, must lie on develop
 # The tag has to match versionName in app/build.gradle.kts, and both store
-# languages need a changelog for the versionCode.
+# languages need a changelog for the versionCode in the format that
+# changelog.sh checks.
 #
 # Reads everything from the tagged commit, not from the working tree. Writes
 # version, version-code and prerelease as key=value lines to $GITHUB_OUTPUT,
@@ -57,7 +58,8 @@ done
 
 for locale in en-US de-DE; do
     changelog="fastlane/metadata/android/$locale/changelogs/$version_code.txt"
-    [[ -n "$(git show "$commit:$changelog" 2> /dev/null)" ]] || fail "Changelog $changelog is missing."
+    text=$(git show "$commit:$changelog" 2> /dev/null) || fail "Changelog $changelog is missing."
+    printf '%s\n' "$text" | bash "$(dirname "$0")/changelog.sh" check "$locale" "$changelog"
 done
 
 emit() {
