@@ -7,6 +7,8 @@ Jetpack Compose, Material 3) for the home automation server
 
 Read this file completely before you change anything. It sets the rules and
 points to the documents that hold the details; it does not repeat them.
+Human contributors find the way in, from bug reports to pull requests, in
+[CONTRIBUTING.md](CONTRIBUTING.md); the rules here apply to them as well.
 
 ## Mandatory rules
 
@@ -52,10 +54,11 @@ These rules apply to every change, however small.
    `.gitignore`; keep it that way.
 8. **Git.** Work on the branch `develop`; never commit to `main`. `main`
    only receives `develop` through a pull request when the maintainer makes
-   a release ([branches](README.md#branches)). Ask the maintainer before
-   every commit and commit only after an explicit yes. Never push,
-   force-push, rewrite published history or change the author; the git
-   settings of the machine stay in effect. One logical change per commit.
+   a release ([branches](docs/09-maintenance.md#91-branches)). Ask the
+   maintainer before every commit and commit only after an explicit yes.
+   Never push, force-push, rewrite published history or change the author;
+   the git settings of the machine stay in effect. One logical change per
+   commit.
 9. **Install nothing.** Do not install SDK packages, tools or runtimes
    without the maintainer's approval. Build with
    `-Pandroid.builder.sdkDownload=false`, so that the Android Gradle Plugin
@@ -65,7 +68,8 @@ These rules apply to every change, however small.
 
 | Document | Read it before you … |
 |----------|----------------------|
-| [README.md](README.md) | start: status, module table, versions, conventions, release build |
+| [README.md](README.md) | change what users see first: features, installation, connecting to FHEM, privacy |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | build the app the first time, or change how people report bugs and contribute |
 | [docs/README.md](docs/README.md) | need the big picture: key decisions, minimum Android version, glossary |
 | [01 Requirements](docs/01-requirements.md) | add or change a feature; requirement IDs such as `INS-05`, `SEC-03`, `CHT-04` come from here |
 | [02 FHEM interface](docs/02-fhem-interface.md) | touch anything that talks to FHEMWEB: login, CSRF, `jsonlist2`, commands, live events, widget specs, icons, chart data |
@@ -74,14 +78,15 @@ These rules apply to every change, however small.
 | [05 UI/UX design](docs/05-ui-ux.md) | change screens, tiles, controls, colours, settings (5.3.8) or the mapping of FHEM widgets |
 | [06 Charts](docs/06-charts.md) | change the `.gplot` parser, data retrieval, the renderer or chart gestures |
 | [07 Roadmap](docs/07-roadmap.md) | pick the next task: phases, status, risks, open questions |
-| [08 Development setup](docs/08-development-setup.md) | set up the toolchain, the emulator or a FHEM test instance |
+| [08 Development setup](docs/08-development-setup.md) | set up the toolchain, the emulator or a FHEM test instance; versions of the build (8.8) |
+| [09 Maintenance and releases](docs/09-maintenance.md) | touch branches, CI, Renovate, signing or releases |
 | [Mockups](docs/mockups/README.md) | change a mockup or regenerate the images in `docs/images/` |
 | [Fixtures](core/testing/src/main/resources/fixtures/README.md) | add recorded FHEM data for tests |
 
 ## Repository layout
 
-The module table with the contents of each module is in the
-[README](README.md#modules). In short:
+The table with the contents of each module is in
+[architecture 3.3](docs/03-architecture.md#module-contents). In short:
 
 - `app`: activity, app shell, own back stack, manifest, backup rules,
   network security config.
@@ -108,7 +113,8 @@ Studio. On Windows use `gradlew.bat` or run `./gradlew` from Git Bash.
 
 - **Tests:** JVM modules use JUnit 5 (Jupiter), Android modules JUnit 4.
   Turbine for flows, MockWebServer through `FakeFhemServer` for the
-  protocol. Test doubles for `core:data` are in
+  protocol. Database tests in `core:data` run with Robolectric on an
+  in-memory Room database. Test doubles for `core:data` are in
   `core/data/src/test/.../TestDoubles.kt`. Recorded FHEM data is loaded with
   `Fixtures`. New behaviour comes with tests; a bug fix comes with a test
   that fails without it.
@@ -120,7 +126,8 @@ Studio. On Windows use `gradlew.bat` or run `./gradlew` from Git Bash.
   ([security 4.3](docs/04-security.md#43-transport-security)).
 - **Room:** schemas are exported to `core/data/schemas/`; commit the new JSON
   file with a schema change. `app.db` and `secrets.db` hold user data and need
-  a migration; `cache.db` is rebuilt from FHEM and may be dropped.
+  a migration; `cache.db` is rebuilt from FHEM and may be dropped. A new
+  `app.db` version also needs a test in `AppDatabaseMigrationTest`.
 - **Devices:** there is no automated UI or screenshot test yet. Say so when
   you hand over a UI change that was not tried on an emulator or device.
 - **CI:** GitHub Actions run the same Gradle command for every push and pull
@@ -132,8 +139,8 @@ Studio. On Windows use `gradlew.bat` or run `./gradlew` from Git Bash.
   only the permissions the job needs. Renovate updates these pins.
 - **Renovate pull requests** change only the version files. Before one is
   merged, the CI must pass; if it changes a version listed in the
-  [README versions table](README.md#versions), update the table in the same
-  pull request.
+  [versions table](docs/08-development-setup.md#88-versions), update the
+  table in the same pull request.
 
 ## Conventions
 
@@ -165,13 +172,15 @@ are the fallback.
 |-----------------|----------|
 | a feature or its scope | [01 Requirements](docs/01-requirements.md) (the requirement row) and the phase status in [07 Roadmap](docs/07-roadmap.md) |
 | how the app talks to FHEMWEB, parses its data or sends commands | [02 FHEM interface](docs/02-fhem-interface.md) |
-| modules, data model, storage, databases, synchronisation, tests | [03 Architecture](docs/03-architecture.md) and the [README module table](README.md#modules) |
+| modules, data model, storage, databases, synchronisation, tests | [03 Architecture](docs/03-architecture.md), for modules including the [module table](docs/03-architecture.md#module-contents) |
 | a deliberate deviation from the concept, or its removal | [architecture 3.15](docs/03-architecture.md#315-state-of-the-implementation-version-010) |
 | credentials, TLS, network rules, backup rules, logging | [04 Security](docs/04-security.md) |
 | screens, tiles, controls, colours, settings | [05 UI/UX design](docs/05-ui-ux.md) |
 | charts | [06 Charts](docs/06-charts.md) |
-| toolchain, SDK levels, library versions | [08 Development setup](docs/08-development-setup.md) and the [README versions table](README.md#versions) |
-| CI and release workflows, Renovate, branches | [architecture 3.14](docs/03-architecture.md#314-build-and-ci) and the README ([branches](README.md#branches), [continuous integration](README.md#continuous-integration), [releases](README.md#releases)) |
+| toolchain, SDK levels, library versions | [08 Development setup](docs/08-development-setup.md), with the [versions table](docs/08-development-setup.md#88-versions) |
+| CI and release workflows, Renovate, branches | [architecture 3.14](docs/03-architecture.md#314-build-and-ci) and [09 Maintenance and releases](docs/09-maintenance.md) |
+| what users need to install and connect the app, or a feature worth showing | the [README](README.md) |
+| how to report bugs or vulnerabilities, build the app or open a pull request | [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and the issue and pull request templates in `.github/` |
 | something a user notices, in a release | `fastlane/metadata/android/{en-US,de-DE}/changelogs/<versionCode>.txt` |
 | how a mockup screen should look | the mockup in `docs/mockups/` and its image; if you do not regenerate the image, say in the caption what differs |
 | these rules or the workflow | this file |
@@ -191,15 +200,18 @@ are the fallback.
 - Releases are published by the workflow `release.yml` from a version tag:
   betas (`vX.Y.Z-beta.N`) from `develop` as pre-releases, final releases
   (`vX.Y.Z`) from `main` after `develop` was merged into it. The steps are in
-  the [README](README.md#releases).
+  [maintenance 9.4](docs/09-maintenance.md#94-releases).
 - Agents prepare a release on `develop`: `versionName` equal to the planned
   tag without `v`, `versionCode` raised by 1 (betas count too), changelogs
-  `fastlane/metadata/android/{en-US,de-DE}/changelogs/<versionCode>.txt`.
+  `fastlane/metadata/android/{en-US,de-DE}/changelogs/<versionCode>.txt`
+  in the sections Important, New, Improved, Fixed
+  ([maintenance 9.4](docs/09-maintenance.md#changelogs)).
   `bash .github/scripts/check-release.sh <tag>` checks this once the tag
   exists locally. Agents never create or push tags; the maintainer does.
 - Local release builds are signed when `keystore.properties` exists in the
-  project root (see the [README](README.md#release-build)). The key store and
-  its password stay outside the repository; on GitHub they are secrets of
-  the protected environment `release`.
+  project root
+  ([maintenance 9.3](docs/09-maintenance.md#93-release-build-and-signing)).
+  The key store and its password stay outside the repository; on GitHub
+  they are secrets of the protected environment `release`.
 - Go through the [release checklist](docs/04-security.md#49-release-checklist)
   before a release.

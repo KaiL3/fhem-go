@@ -12,12 +12,13 @@ hard.
 |--------|---------|----------|
 | Loss or theft of the phone | Device left unlocked, stolen | Keystore key usable only while the device is unlocked, optional app lock, password can be changed on the server |
 | Reading backups | Cloud backup, device transfer, `adb backup` | Secrets excluded from backups; the ciphertext is worthless without the Keystore key |
+| Lost export file | Export left in a cloud folder or on a USB stick | Always encrypted with an export password (PBKDF2, AES-GCM), passwords can be left out, reminder to delete the file after the import ([4.5](#export-file-ins-08)) |
 | Eavesdropping on the network (MITM) | Public Wi-Fi, compromised router | HTTPS, certificate pinning, clear warning for HTTP outside private networks |
 | Other apps on the device | Malware reads files or calls components | App sandbox, no exported components with data, no world-readable files, deep links validated |
 | Shoulder surfing / recents | Preview in the recents screen | Optional `FLAG_SECURE`, preview hidden while the app lock is active |
 | Command injection | Value with `;` in a text field | `CommandBuilder` with name check and `;` escaping ([2.7](02-fhem-interface.md#27-sending-commands)) |
 | Manipulated server responses | Compromised proxy delivers prepared data | All server data counts as untrusted: no rendering of FHEM HTML, SVG without script execution, tolerant parsers with size limits |
-| Leaks via logs | Logcat, crash reports | No credentials and command values in logs; no automatic crash reports |
+| Leaks via logs | Logcat, crash reports | No credentials and command values in logs; crash reports stay on the device without known secrets until the user shares them |
 
 ## 4.2 Storing the credentials
 
@@ -87,7 +88,9 @@ Selectable per instance ("additionally protect credentials"):
   `network_security_config` has to allow clear text in principle. The app
   therefore enforces its own rule:
   - HTTP to **private addresses** (RFC 1918, link-local, IPv6 ULA,
-    `localhost`, `*.local`, `*.fritz.box`) is allowed, with a subtle notice.
+    `localhost`, `*.local`, `*.fritz.box`) is allowed, with a subtle notice
+    in the instance editor. Without a scheme the editor completes `http://`
+    for such an address, `https://` for any other, and nothing else.
   - HTTP to **public addresses** shows a clear warning. With user name and
     password it is only possible after explicit confirmation ("I understand
     that my password is transmitted unencrypted").
@@ -98,6 +101,37 @@ Selectable per instance ("additionally protect credentials"):
     them. Only the host `demo.invalid` is answered this way; the top-level
     domain `.invalid` never resolves (RFC 2606), so no real server can be
     shadowed.
+
+### Local network (Android 17)
+
+From Android 17 on, Android keeps an app that targets it (FHEM Go targets
+API 37) out of the local network unless the user grants the runtime
+permission `ACCESS_LOCAL_NETWORK`
+([Android documentation](https://developer.android.com/privacy-and-security/local-network-permission)).
+It belongs to the group *Nearby devices*; the system dialog asks whether the
+app may find and connect to nearby devices. Without it, Android drops
+connections into the local network, which looks like a server that does not
+answer. On older Android versions the permission does not exist and nothing
+changes.
+
+- The manifest declares the permission. The app asks for it in the editor,
+  before the first test or save of a private address (as in the HTTP rule
+  above), once per visit. Whatever the answer, the test or save goes ahead:
+  a server outside the local network needs no permission.
+- If a connection times out or the server is unreachable while the
+  permission is missing, and the host is in the local network, the app names
+  that as the cause (`ConnectionProblem.Kind.LocalNetworkBlocked`). In the
+  local network means: a private, link-local or unique local address
+  (RFC 1918, RFC 3927, RFC 4193), a `.local` name, or a name that resolves
+  to such an address; loopback is not part of it (`LocalNetworkAccess`).
+  The connection test then offers "Allow access", the connection banner the
+  same instead of "Try again".
+- Once the user has turned the request down for good, Android no longer
+  shows it. The action then reads "Open settings" and opens the app's page in
+  the system settings, where the permission is under *Permissions → Nearby
+  devices*.
+- The app reads the permission again when it comes to the foreground and
+  after every answer; once it is granted, the session connects right away.
 
 ### Certificate validation
 
@@ -175,11 +209,65 @@ Dialog on first contact ("trust on first use"):
 | DataStore | App settings | yes |
 | `cache.db` | Device cache, plot definitions | no (reloaded) |
 | `secrets.db` | Encrypted passwords and headers | **no** |
+| `crash-reports/` | Up to five crash reports, in the folder without backup ([4.7](#47-logging-and-privacy)) | no |
 
 - Implemented via `dataExtractionRules` (cloud backup and device transfer).
-- After a restore the instances are present and show "Password required".
-- Export (phase 3): JSON without secrets. An encrypted export with a password
-  (PBKDF2/Argon2 + AES-GCM) is a possible extension.
+- After a restore the instances are present without their passwords: FHEM
+  rejects the login, and the app shows "Login required" with the way to the
+  editor, where the password is entered again.
+- Export and import of the configuration, including the passwords, are
+  described below.
+
+### Export file (INS-08)
+
+Export and import carry the configuration to another phone or to another
+installation of the app, including what the backup leaves out. Version 0.1.0
+needs this, because the app moves to a new application ID
+([roadmap](07-roadmap.md#next-steps)).
+
+| Part | In the file |
+|------|-------------|
+| Instances: name, colour, symbol, addresses with their certificate pins and the trust in own certificate authorities, user name, FHEMWEB name | always |
+| Room colours, dashboards with their tiles | always |
+| App settings (`settings.xml`) | always; the import applies them only if the user wants |
+| FHEM passwords | by default; a switch on export leaves them out |
+| Device cache, crash reports, the last active instance | never |
+
+- **Encryption:** the whole file is always encrypted, also without
+  passwords, because addresses and device names are private as well. The
+  key is derived from an export password with PBKDF2-HMAC-SHA256, 600,000
+  iterations (OWASP's recommendation) and a random 16-byte salt per export;
+  the content is encrypted with AES-256-GCM and a random 12-byte nonce.
+  Both are part of Android (`SecretKeyFactory`, `Cipher`); no additional
+  library is needed.
+- **Layout:** `FHEMGO` (6 bytes), format version (1 byte, currently 1),
+  iteration count (4 bytes, big endian), salt (16 bytes), nonce (12 bytes),
+  then the ciphertext with the 16-byte GCM tag. The header is the
+  associated data of the encryption, so it cannot be changed unnoticed. The
+  plaintext is UTF-8 JSON with a `format` field of its own; unknown fields
+  are ignored and unknown tile kinds skipped, as in the backup
+  ([architecture 3.8](03-architecture.md#persistence-room)).
+- **Export password:** at least 12 characters, entered twice, never stored.
+  The dialog suggests a passphrase of several words.
+- **Import:** a wrong password and a changed file cannot be told apart (the
+  GCM tag does not match) and give one message. A file over 5 MB, an
+  iteration count outside 100,000 to 10,000,000 or a newer format version
+  is rejected before the key is derived. Imported passwords are encrypted
+  with the Keystore key of this installation ([4.2](#42-storing-the-credentials));
+  certificate pins and the trust in own authorities are taken over as they
+  are, because only someone who knows the export password can write such a
+  file. Instances, dashboards and tiles get new IDs.
+- **Storage:** the user picks the place in Android's file dialog (Storage
+  Access Framework); the app needs no storage permission and keeps no copy.
+  The suggested name is `fhem-go-<date>.fhemgo`. If the export fails after
+  the file dialog has created the file, the app deletes it again.
+- **In memory:** passwords are passed as `CharArray` where possible. The JSON
+  that carries them exists as a string while it is written or read and
+  cannot be wiped; this lasts only for the export or import itself.
+- **Limit:** the protection is only as strong as the export password.
+  Whoever has the file can guess offline; PBKDF2 makes each guess expensive
+  but does not save a weak password. The result of the import therefore
+  reminds the user to delete the file.
 
 ## 4.6 Command security
 
@@ -201,8 +289,17 @@ Dialog on first contact ("trust on first use"):
 - Debug builds use the OkHttp logging interceptor only with
   `redactHeader("Authorization")` and a redacted `fwcsrf`.
 - No third-party analytics or crash services. Crashes end up in a local file
-  that the user can share themselves if needed (reviewed and without
-  credentials). Version 0.1.0 does not write this file yet.
+  that the user can share themselves if needed: `CrashLog` (`core:data`)
+  writes an uncaught exception to a text file in the app's folder without
+  backup (`noBackupFilesDir`) and then hands it on to Android, which ends
+  the app as usual. A report holds the app version, Android version, device
+  model, time, thread and stack trace. User and password in URLs, `fwcsrf`
+  tokens, `cmd` values and `Authorization` values are replaced with `***`;
+  the newest five reports of at most 16 KiB each are kept.
+- Under Settings › About › Crash reports the user reads the reports, shares
+  them with Android's share sheet or deletes them. The dialog asks them to
+  check the text for device names or addresses before sharing. Nothing is
+  sent automatically, and the app contains no address to send to.
 - The app connects only to the configured endpoints. There are no other
   servers, no update check and no fonts from the network.
 
@@ -224,13 +321,19 @@ The app shows a copyable recommendation in the setup wizard
 ## 4.9 Release checklist
 
 - [ ] No secrets in logs (automated test with log capture).
+- [ ] No secrets in crash reports (`CrashLogTest`).
 - [ ] `secrets.db` and `cache.db` not in backups (test with `bmgr`).
 - [ ] A certificate change triggers the warning (MockWebServer with two
       certificates).
 - [ ] HTTP to a public address with a password is blocked until confirmed.
 - [ ] No exported activities/services/providers except the launcher and the
       intended shortcuts/widgets.
+- [ ] The manifest asks only for `INTERNET`, `ACCESS_NETWORK_STATE` and
+      `ACCESS_LOCAL_NETWORK` ([4.3](#local-network-android-17)).
 - [ ] `;` in text input is escaped (unit test in the `CommandBuilder`).
+- [ ] The export file rejects a wrong password and a changed byte
+      (`TransferFileTest`), and an export without passwords contains none
+      (`ConfigTransferTest`).
 - [ ] Dependencies without known vulnerabilities: no open security alerts of
       the dependency graph and no open Renovate security pull requests
       ([architecture 3.14](03-architecture.md#314-build-and-ci)).

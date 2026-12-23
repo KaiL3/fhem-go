@@ -3,6 +3,8 @@
 
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <!-- Android 17 and later: FHEM usually runs in the local network (docs/04-security.md, 4.3). -->
+  <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
   <application
     android:name=".FhemApplication"

@@ -1,0 +1,1 @@
+The instance address stays as typed: the app only adds a missing http:// or https://, no longer port 8083 or the web name /fhem, so FHEM without a path, for example behind a reverse proxy, works too. If the web name is missing, the connection test names the address FHEMWEB redirects to. Unencrypted HTTP in the home network shows a notice.

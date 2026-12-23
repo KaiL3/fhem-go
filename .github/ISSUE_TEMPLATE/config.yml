@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/KaiL3/fhem-go/security/advisories/new
+    about: Report it privately, not as a public issue.
+  - name: Questions about FHEM itself
+    url: https://forum.fhem.de
+    about: Configuring FHEM, its modules and FHEMWEB is best discussed in the FHEM forum.

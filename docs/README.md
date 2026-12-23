@@ -22,7 +22,9 @@ instance for the app, secured with `allowed`
 These are mockups, not screenshots of a real app. More views (dark mode,
 instance switcher, device detail, thermostat, event monitor, setup, tablet,
 sliders) are in [UI/UX design](05-ui-ux.md#53-screens); the source is in
-[mockups/](mockups/README.md).
+[mockups/](mockups/README.md). Screenshots of the app itself, taken in the
+demo mode, are with the store texts in
+[fastlane/metadata/android/](../fastlane/metadata/android/en-US/images/phoneScreenshots/).
 
 ## Documents
 
@@ -36,6 +38,7 @@ sliders) are in [UI/UX design](05-ui-ux.md#53-screens); the source is in
 | 6 | [Charts](06-charts.md) | gplot parser, data retrieval, renderer, interaction |
 | 7 | [Roadmap](07-roadmap.md) | Phases, risks, open questions |
 | 8 | [Development setup](08-development-setup.md) | What has to be installed on the computer: Android Studio, SDK, emulator, FHEM test instance |
+| 9 | [Maintenance and releases](09-maintenance.md) | Branches, continuous integration, release build and signing, releases on GitHub |
 
 The app skeleton lives one level up; its structure and first steps are in the
 [project README](../README.md).
@@ -47,7 +50,7 @@ The app skeleton lives one level up; its structure and first steps are in the
 | Platform | Native Android: Kotlin, Jetpack Compose, Material 3 (Expressive) | Modern look and feel, Material You, best system integration (Keystore, widgets, Quick Settings) |
 | Server side | FHEMWEB only (HTTP + WebSocket), no additional modules in FHEM | Works with every current FHEM installation |
 | Multiple instances | Any number of instances, exactly **one** active session, switch at any time | Clear separation, low resource use, cache per instance for instant display |
-| Live events | Only while the app is in the foreground; it resynchronises afterwards | Battery, simplicity; background notifications are a later extension |
+| Live events | Only while the app is in the foreground; it resynchronises afterwards. Optionally manual updates instead, also only on mobile data | Battery, simplicity; background notifications are a later extension |
 | Device structure | Taken automatically from FHEM (`room`, `group`, `webCmd`, `widgetOverride` …) **plus** the app's own favourite dashboards per instance | No duplicate maintenance, but still a personal start page |
 | Commands / events | Commands via HTTP POST, WebSocket only as the event channel | Responses can be matched unambiguously; quirk of the FHEMWEB WebSocket implementation (see [02](02-fhem-interface.md#263-websocket-quirks)) |
 | Charts | Native rendering from raw data (FileLog/DbLog) based on the `.gplot` definition; FHEM SVG as fallback | Zoom, touch interaction, dark mode, Material colours |
@@ -55,6 +58,10 @@ The app skeleton lives one level up; its structure and first steps are in the
 | Licence | GPL-3.0-or-later; only dependencies with a FOSS licence, no FHEM code in the app | Copyleft as usual around FHEM, compatible with Android's Apache-2.0 libraries |
 | Distribution | F-Droid as the main channel, source code public on GitHub (account *KaiL3*); Google Play remains possible | No Google Play Services or Firebase; the build rejects non-free libraries |
 | Android version | Android 13 and newer (minSdk 33), see [below](#minimum-version-android-13-minsdk-33) | Less legacy; app language and protection of the app preview come from the system |
+| FHEM version | Current FHEM with FHEMWEB and `featurelevel` ≥ 5.8 (NFR-10); older installations are not tested explicitly | The CSRF token exists from 5.8; `csrfToken none` still works and is covered by the tests |
+| Name | **FHEM Go**, repository `fhem-go`, package `io.github.kail3.fhemgo` (the betas up to 0.1.0-beta.4: `de.kail3.fhem.go`) | Suggested in the talks with the FHEM community; other FHEM clients carry "FHEM" in their names as well. The package comes from the GitHub account, as F-Droid advises an ID from a domain of the developer |
+| Languages | English as the default, German as a translation | The FHEM community is largely German-speaking; English opens the app to everyone else |
+| Privacy | No telemetry, no third-party analytics or crash services; crash reports stay on the device until the user shares them | Nothing about the house leaves the phone except to the user's own FHEM |
 
 ## Conventions
 
@@ -65,18 +72,7 @@ The app skeleton lives one level up; its structure and first steps are in the
 - UI texts live in `strings.xml` (English as default, German as translation),
   never in code.
 
-## Assumptions (please confirm or correct)
-
-These points were set without asking because they are common defaults. They
-are easy to change:
-
-- **UI languages** English and German.
-- **No telemetry** and no third-party analytics services.
-
-Further open questions (name, crash reporting) are in the
-[roadmap](07-roadmap.md#open-questions).
-
-### Minimum version Android 13 (minSdk 33)
+## Minimum version Android 13 (minSdk 33)
 
 Android 8.0 was assumed at first. Android 13 brings concrete advantages for
 this app:

@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="app_name" translatable="false">FHEM Go</string>
+  <string name="nav_home">Home</string>
   <string name="nav_rooms">Rooms</string>
   <string name="nav_charts">Charts</string>
   <string name="nav_instances">Instances</string>
   <string name="nav_settings">Settings</string>
   <string name="action_back">Back</string>
+  <string name="action_refresh">Refresh</string>
+  <string name="action_add_to_dashboard">Add to dashboard</string>
   <string name="instance_add">Add instance</string>
   <string name="instance_edit">Edit instance</string>
   <string name="instance_switch">Switch instance</string>
   <string name="banner_retry">Try again</string>
   <string name="banner_edit">Check</string>
   <string name="banner_as_of">As of %1$s</string>
+  <string name="state_manual_as_of">Manual · as of %1$s</string>
 </resources>

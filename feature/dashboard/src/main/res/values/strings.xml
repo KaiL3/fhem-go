@@ -1,5 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="feature_dashboard_title">Favorites</string>
-  <string name="feature_dashboard_placeholder">Your favorite dashboards for this instance will appear here.</string>
+  <string name="feature_dashboard_empty_title">No dashboard yet</string>
+  <string name="feature_dashboard_no_tiles_title">No devices on this dashboard</string>
+  <string name="feature_dashboard_empty_description">A dashboard shows your favourite devices together on one page. Press and hold a device in a room to add it.</string>
+  <string name="feature_dashboard_show_rooms">Show rooms</string>
+  <string name="feature_dashboard_missing">Not found in FHEM</string>
+  <string name="feature_dashboard_remove">Remove</string>
+  <string name="feature_dashboard_add_title">Add to dashboard</string>
+  <string name="feature_dashboard_new">New dashboard…</string>
+  <string name="feature_dashboard_new_title">New dashboard</string>
+  <string name="feature_dashboard_create">Create dashboard</string>
+  <string name="feature_dashboard_create_confirm">Create</string>
+  <string name="feature_dashboard_default_name">Favourites</string>
+  <string name="feature_dashboard_name">Name</string>
+  <string name="feature_dashboard_options">Dashboard options</string>
+  <string name="feature_dashboard_rename">Rename…</string>
+  <string name="feature_dashboard_rename_title">Rename dashboard</string>
+  <string name="feature_dashboard_save">Save</string>
+  <string name="feature_dashboard_start_page">Start page</string>
+  <string name="feature_dashboard_delete">Delete…</string>
+  <string name="feature_dashboard_delete_title">Delete dashboard?</string>
+  <string name="feature_dashboard_delete_text">“%1$s” and its tiles will be removed from the app. Nothing changes in FHEM.</string>
+  <string name="feature_dashboard_delete_confirm">Delete</string>
+  <string name="feature_dashboard_edit">Edit tiles</string>
+  <string name="feature_dashboard_done">Done</string>
+  <string name="feature_dashboard_edit_hint">Press and hold a tile to move it.</string>
+  <string name="feature_dashboard_move_left">Move left</string>
+  <string name="feature_dashboard_move_right">Move right</string>
+  <string name="feature_dashboard_move_earlier">Move earlier</string>
+  <string name="feature_dashboard_move_later">Move later</string>
+  <string name="feature_dashboard_widen">Make it 2×1</string>
+  <string name="feature_dashboard_narrow">Make it 1×1</string>
+  <string name="feature_dashboard_size_small">1×1</string>
+  <string name="feature_dashboard_size_wide">2×1</string>
+  <string name="feature_dashboard_tile_removed">Tile removed</string>
+  <string name="feature_dashboard_undo">Undo</string>
 </resources>

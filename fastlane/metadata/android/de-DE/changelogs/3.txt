@@ -1,0 +1,1 @@
+Die Instanzadresse bleibt, wie du sie eingibst: Die App ergänzt nur ein fehlendes http:// oder https://, nicht mehr Port 8083 oder den Webnamen /fhem. So funktioniert auch FHEM ohne Pfad, etwa hinter einem Reverse Proxy. Fehlt der Webname, nennt der Verbindungstest die Adresse, auf die FHEMWEB umleitet. Unverschlüsseltes HTTP im Heimnetz zeigt einen Hinweis.

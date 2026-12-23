@@ -4,7 +4,7 @@ plugins {
     `kotlin-dsl`
 }
 
-group = "de.kail3.fhem.go.buildlogic"
+group = "io.github.kail3.fhemgo.buildlogic"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
@@ -28,27 +28,27 @@ gradlePlugin {
     plugins {
         register("androidApplication") {
             id = "fhem.android.application"
-            implementationClass = "de.kail3.fhem.go.buildlogic.AndroidApplicationConventionPlugin"
+            implementationClass = "io.github.kail3.fhemgo.buildlogic.AndroidApplicationConventionPlugin"
         }
         register("androidLibrary") {
             id = "fhem.android.library"
-            implementationClass = "de.kail3.fhem.go.buildlogic.AndroidLibraryConventionPlugin"
+            implementationClass = "io.github.kail3.fhemgo.buildlogic.AndroidLibraryConventionPlugin"
         }
         register("androidLibraryCompose") {
             id = "fhem.android.library.compose"
-            implementationClass = "de.kail3.fhem.go.buildlogic.AndroidLibraryComposeConventionPlugin"
+            implementationClass = "io.github.kail3.fhemgo.buildlogic.AndroidLibraryComposeConventionPlugin"
         }
         register("androidFeature") {
             id = "fhem.android.feature"
-            implementationClass = "de.kail3.fhem.go.buildlogic.AndroidFeatureConventionPlugin"
+            implementationClass = "io.github.kail3.fhemgo.buildlogic.AndroidFeatureConventionPlugin"
         }
         register("hilt") {
             id = "fhem.hilt"
-            implementationClass = "de.kail3.fhem.go.buildlogic.HiltConventionPlugin"
+            implementationClass = "io.github.kail3.fhemgo.buildlogic.HiltConventionPlugin"
         }
         register("jvmLibrary") {
             id = "fhem.jvm.library"
-            implementationClass = "de.kail3.fhem.go.buildlogic.JvmLibraryConventionPlugin"
+            implementationClass = "io.github.kail3.fhemgo.buildlogic.JvmLibraryConventionPlugin"
         }
     }
 }

@@ -14,6 +14,7 @@ control centre of the home, not like a web page in a frame.
 | Light/dark | Follows the system; additionally "pure black" for OLED. |
 | Shapes | Cards and tiles with large radii (24–28 dp). When pressed, the shape changes slightly (shape morphing); active tiles become rounder. |
 | Typography | Roboto Flex, bundled with the app (no fonts from the network). Measured values large and weighted (`displaySmall`/`headlineMedium`), labels restrained. |
+| App icon | A house with a switch that is on, white on the app's teal (`#006a60`). Adaptive icon with a monochrome layer, so that Android 13 can tint it as a themed icon. The store icon for F-Droid is rendered from [`icon.html`](mockups/icon.html) with the same paths. |
 | Icons | **Material Symbols Rounded** as a variable font: the fill animates from 0 to 1 when switching on (the light bulb "lights up"). FHEM's own icons as fallback, tinted in the theme colour. |
 | Motion | Spring animations of the M3 motion scheme "expressive"; shared element transition from the tile to the device detail; numbers visibly count up/down on changes. |
 | Haptics | Light tick per slider step, stronger feedback at min/max and when switching. |
@@ -49,7 +50,7 @@ automatically):
 
 | Destination | Contents |
 |-------------|----------|
-| **Home** | Favourite dashboards of the instance; without a dashboard, the room overview |
+| **Home** | Favourite dashboards of the instance. The app opens on the start dashboard; without one, on the room overview (DSH-03) |
 | **Rooms** | Rooms → groups → devices, as in FHEM |
 | **Charts** | All plots of the instance, grouped by room |
 | **Events** | Event monitor |
@@ -65,20 +66,34 @@ Source and regeneration: [mockups/](mockups/README.md).
 ### 5.3.1 Setup wizard (new instance)
 
 Without an instance the app shows a welcome with "Add instance" and, below
-it, "Try the demo". The demo creates the instance "Demo house" for the
+it, "Try the demo" and "Import settings". The import opens an export file
+(INS-08, [5.3.8](#538-settings)), from another phone or from the app before
+its move to a new application ID. The demo creates the instance "Demo house" for the
 simulated house (INS-09, [architecture 3.12](03-architecture.md#312-test-strategy))
-and opens it; it can be deleted like any instance. The editor keeps its
+with a dashboard of favourites as its start page and opens it; it can be
+deleted like any instance. The editor keeps its
 address `http://demo.invalid` as it is, without `/fhem` and port. As long as there is no
 demo instance, the instance list offers "Try the demo" below the list as
-well.
+well; as long as the demo is the only instance, it offers "Import settings"
+there.
 
-1. **Address:** URL field with the suggestion `https://`; port and `/fhem`
-   are added if missing. Option "Add another address" (LAN/external). For an
-   `https://` address the switch "Trust own certificate authorities" appears
-   (default: off).
+1. **Address:** URL field with the suggestion `https://`. Only a missing
+   scheme is added: `http://` for a private address, `https://` otherwise.
+   Port and path stay as typed, usually `:8083/fhem`; an address without
+   them is valid, for example behind a reverse proxy. If FHEMWEB redirects,
+   the check says that the webname is missing or wrong and shows where the
+   server points to. An `http://` address in the home network shows a notice
+   that the connection is not encrypted; outside it, the warning has to be
+   confirmed ([Security](04-security.md#43-transport-security)). Option
+   "Add another address" (LAN/external). For an `https://` address the
+   switch "Trust own certificate authorities" appears (default: off).
 2. **Check:** step-by-step display with check marks: reachable → TLS →
    FHEMWEB detected → login → CSRF token → live connection. On an error, the
    cause is shown right at the step, with a concrete hint for solving it.
+   On Android 17 and later, the app first asks for access to the local
+   network for a private address (*Nearby devices*); without it, the check
+   names that as the cause and offers "Allow access"
+   ([Security](04-security.md#local-network-android-17)).
 3. **Certificate** (if no official authority vouches for it): confirm the
    fingerprint. If a certificate authority installed on the device vouches
    for it, the dialog offers "Trust this authority for this instance"
@@ -127,6 +142,59 @@ warning colour, chart tile.*
   resized and removed; "＋" opens a picker (device, reading, chart, command).
 - Long press on a tile: quick actions (details, add to dashboard, hide).
 
+**State:** the *Home* tab is always in the navigation; its title in German
+is *Start*. It shows the dashboards of the active instance as filter chips
+and the tiles of the chosen one, otherwise of the start dashboard, in a grid
+of two columns on phones and more on tablets (`GridCells.Adaptive`, at least
+148 dp per column). Device tiles exist in two sizes:
+
+- **1×1:** compact tile with the state icon, the display name, the first
+  room FHEMWEB shows and the first line of the state. A tap runs FHEMWEB's
+  icon command, as a tap on the icon of a room view row does; without one,
+  or while not connected, it opens the device detail. A long press opens the
+  detail.
+- **2×1:** the row of the room view with all its controls.
+
+A device FHEM no longer has, e.g. after a rename, shows "Not found in FHEM"
+with *Remove*. Without a dashboard, or on a dashboard without devices, the
+tab explains what dashboards are for and how devices get there, and leads to
+the rooms; without a dashboard it also offers *Create dashboard*.
+
+**Adding devices (DSH-04):** a long press on a row of the room view, or the
+button *Add to dashboard* in the title bar of the device detail, opens a
+sheet with the device's display name and one row with a check box per
+dashboard of the instance. Checking a row adds the device at the end of that
+dashboard, unchecking it takes the device off. *New dashboard…* asks for a
+name, for the first dashboard with "Favourites" filled in, and creates the
+dashboard with the device on it. The sheet stays open, so that a device can
+go on several dashboards. A new tile is 1×1 if that tile can do all the row
+can: the device has no controls, or only an on/off switch whose job
+FHEMWEB's icon command does on a tap. Every other device, e.g. one with a
+slider or shutter keys, gets 2×1.
+
+**Managing dashboards:** the menu next to the chips has *New dashboard…*,
+*Edit tiles*, *Rename…*, *Move left*, *Move right*, *Start page* and
+*Delete…* for the dashboard on screen; the moves are missing at the ends.
+*Start page* is checked on the dashboard the app opens on; unchecking it
+makes the room overview the start page again (DSH-03). Only the first
+dashboard of an instance becomes its start page by itself. *Delete…* asks
+first; the tiles go with the dashboard, nothing changes in FHEM.
+
+**Edit mode (DSH-02):** *Edit tiles* frames every tile and puts two buttons
+on it: one switches between 1×1 and 2×1, the other removes the tile. The
+tiles' own controls do not react. A long press picks a tile up; it follows
+the finger, the others make room, and the grid scrolls at its edges. A
+removed tile can be put back with *Undo* in the message that follows,
+also a tile "Not found in FHEM" removed outside the edit mode. *Done*, or
+the back key, ends the edit mode. TalkBack reads each tile with its size and
+offers *Move earlier*, *Move later*, the size and *Remove* as actions.
+Device tiles have the sizes 1×1 and 2×1; 2×2 is for the chart tiles to
+come. Nothing wiggles
+([architecture 3.15](03-architecture.md#315-state-of-the-implementation-version-010)).
+
+Not done yet: tiles for readings, charts and commands, and the picker that
+adds them.
+
 ### 5.3.4 Rooms and room view
 
 <p>
@@ -145,6 +213,8 @@ warning colour, chart tile.*
   loses it.
 - Room view: at the top the room summary as chips; FHEM `group`s as sections,
   devices as rows (dense) or tiles (switchable). The room's charts at the end.
+- A long press on a device row opens *Add to dashboard*
+  ([5.3.3](#533-home--dashboard), DSH-04).
 
 ### 5.3.5 Device detail
 
@@ -182,6 +252,11 @@ picker described below.*
   internals.
 - Menu: customise in the app (tile type, label, send behaviour,
   confirmation), add to dashboard, open in FHEMWEB.
+
+**State:** instead of the menu, the title bar has the button *Add to
+dashboard* (DSH-04), which opens the sheet described in
+[5.3.3](#533-home--dashboard). The other entries of the menu do not exist
+yet.
 
 ### 5.3.6 Chart
 
@@ -230,10 +305,25 @@ Details in [Charts](06-charts.md). In landscape, full screen with all tools.
   right).
 - **Control:** default send behaviour for sliders (on release / live),
   haptics on/off.
+- **Connection:** "Live" (default), "Live on Wi-Fi only" or "Manual", as
+  radio buttons ([architecture 3.6](03-architecture.md#manual-mode-evt-06)).
 - **Security:** app lock, lock timeout, prevent screenshots. Own certificate
   authorities are trusted per instance in the instance editor, not globally.
 - **Instances:** manage, order, endpoints, certificates, console on/off.
-- **About:** version, licences, help for the FHEM configuration.
+- **Export and import** (INS-08,
+  [security 4.5](04-security.md#export-file-ins-08)): *Export settings*
+  asks for an export password twice and offers the switch *Include
+  passwords* (on); then Android's file dialog saves
+  `fhem-go-<date>.fhemgo`. *Import settings* opens such a file, asks for
+  its password and offers *Take over app settings* (on). Imported instances
+  are added; one with an address that already exists is skipped. The result
+  names both numbers and reminds the user to delete the file. A wrong
+  password asks again; any other error names its reason. Deriving the key
+  takes a moment, so both show a progress indicator. The welcome screen
+  and the instance list offer the import as well ([5.3.1](#531-setup-wizard-new-instance)).
+- **About:** version, crash reports (read, share or delete the reports kept
+  on the device; [security 4.7](04-security.md#47-logging-and-privacy)),
+  licences, help for the FHEM configuration.
 
 ## 5.4 Tile types
 
@@ -440,8 +530,17 @@ Further rules:
 ## 5.7 Connection status
 
 - Below the instance name in the title bar: **Live**, **Connecting …**,
-  **Offline – as of 10:32** or **Login required**.
-- When offline/stale, additionally a subtle banner with "Try again".
+  **Offline – as of 10:32** or **Login required**; in manual mode
+  **Manual · as of 10:32**.
+- When offline/stale, additionally a subtle banner with "Try again". If
+  Android keeps the app out of the local network, the banner says so and
+  offers "Allow access" instead, or "Open settings" once Android no longer
+  asks ([Security](04-security.md#local-network-android-17)).
+- In manual mode (EVT-06), the screens of the instance (home, rooms, room,
+  device, charts, chart) load again when pulled down (Material 3 pull-to-refresh),
+  and the title bar has a refresh button: not every device or user can pull
+  (TalkBack, keyboard, some launchers). While loading, the pull indicator
+  turns and the button is disabled; the tiles stay as they are.
 - Commands are disabled while offline (no queue across restarts – a delayed
   "open garage door" is more dangerous than a lost one).
 

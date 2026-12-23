@@ -79,7 +79,10 @@ perl fhem.pl fhem.cfg.demo
 
 - In the browser: <http://localhost:8083/fhem>
 - In the emulator: `http://10.0.2.2:8083/fhem` (10.0.2.2 is the host
-  computer)
+  computer). On Android 17 the app asks for access to nearby devices for
+  this address, because it is in the local network; allow it. Alternatively,
+  `adb reverse tcp:8083 tcp:8083` makes FHEM reachable in the emulator as
+  `http://127.0.0.1:8083/fhem`, which needs no permission.
 - Stop: enter `shutdown` in FHEMWEB's command line or press
   <kbd>Ctrl</kbd>+<kbd>C</kbd> in the terminal.
 
@@ -144,7 +147,7 @@ ls "$SDK/licenses"                                                # android-sdk-
 git --version
 ```
 
-In the project folder (see also the [project README](../README.md#getting-started)):
+In the project folder (see also [building the app](../CONTRIBUTING.md#building-the-app)):
 
 ```bash
 export JAVA_HOME="$STUDIO/jbr"
@@ -157,3 +160,29 @@ Checked on 2026-12-14 with Android Studio 2026.2.3 (JBR 25): `assembleDebug`
 and `test` run without errors and warnings, all 14 unit tests pass. The first
 build downloads all libraries and took a little over 4 minutes; later builds
 are much shorter.
+
+## 8.8 Versions
+
+All versions are kept in one place in
+[gradle/libs.versions.toml](../gradle/libs.versions.toml); Renovate proposes
+updates. When a merged update changes a version in this table, update the
+table as well. As of December 2026, matched to each other:
+
+| Component | Version |
+|-----------|---------|
+| Gradle | 9.9.4 |
+| Android Gradle Plugin | 9.5.3 (with built-in Kotlin, no `kotlin-android` plugin any more) |
+| Kotlin / KSP | 2.5.0 / 2.3.16 |
+| Compose BOM | 2026.12.00 (Compose 1.13, Material 3 1.5) |
+| Hilt / Room | 2.61 / 2.8.5 |
+| OkHttp (with Okio 3.18.1) | 5.5.1 |
+| kotlinx.coroutines / kotlinx.serialization | 1.11.0 / 1.13.0 |
+| Tests: JUnit Jupiter / Turbine / MockWebServer | 6.1.3 / 1.2.1 / 5.5.1 |
+| Tests: Robolectric (database tests in `core:data`, with room-testing at the Room version) | 4.18.1 |
+| SDK | compileSdk 37.2, targetSdk 37 (Android 17), **minSdk 33 (Android 13)** |
+
+compileSdk 37.2 is needed because Compose 1.13 requires at least platform
+37.1. The minor version is set in `AndroidSdk.COMPILE_MINOR` in `build-logic`.
+
+Best updated as a whole with Android Studio's *AGP Upgrade Assistant*. Kotlin
+and the Compose compiler plugin must always have the same version.

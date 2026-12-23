@@ -1,0 +1,31 @@
+name: Idea or feature request
+description: Suggest something the app could do, or do better.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please look at the existing issues and the
+        [roadmap](https://github.com/KaiL3/fhem-go/blob/develop/docs/07-roadmap.md) first: the idea
+        may be planned already. For a translation into another language, use this form as well.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do?
+      description: The situation or the problem, not yet the solution. For example "I want to see at a glance which windows are open".
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How could the app help? Sketches and screenshots of other apps are welcome.
+    validations:
+      required: false
+  - type: textarea
+    id: fhem
+    attributes:
+      label: FHEM side
+      description: Modules, attributes or widgets of FHEM that are involved, if any (for example `readingsGroup`, `widgetOverride`).
+    validations:
+      required: false

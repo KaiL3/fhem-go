@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "de.kail3.fhem.go.core.charts"
+    namespace = "io.github.kail3.fhemgo.core.charts"
 }
 
 dependencies {

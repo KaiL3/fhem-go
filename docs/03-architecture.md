@@ -95,6 +95,35 @@ The session logic lives in `core:fhem` and not in `core:data` because it is
 pure Kotlin: there it is tested on the JVM with JUnit 5 and the
 `FakeFhemServer`, without an Android runtime.
 
+### Module contents
+
+Package and `applicationId`: `io.github.kail3.fhemgo` (debug build:
+`io.github.kail3.fhemgo.debug`, so that both can be installed side by
+side). From 0.1.0 on the `applicationId` stays fixed: a new one would be a
+different app for Android. The betas up to 0.1.0-beta.4 had
+`de.kail3.fhem.go`, for a domain that does not exist
+([roadmap](07-roadmap.md#next-steps)).
+
+| Module | Kind | Contents |
+|--------|------|----------|
+| `app` | Android app | `MainActivity`, app shell (`FhemApp`: navigation bar/rail, instance chip, connection banner, snackbar), own back stack (`navigation/Screen.kt`), manifest, backup rules, network security config |
+| `build-logic` | Gradle | Convention plugins `fhem.android.application`, `…library`, `…library.compose`, `…feature`, `fhem.hilt`, `fhem.jvm.library`; guard against non-free libraries |
+| `core:model` | Kotlin/JVM | Domain model: instances, devices, presentation, widget specs, charts, certificates |
+| `core:fhem` | Kotlin/JVM | FHEMWEB protocol: HTTP client, event stream, session with endpoint selection and sync engine, TLS trust per endpoint, parsers for `jsonlist2`, events, widgets, SVG icons, `.gplot` files and log data, presentation resolver, plot time ranges |
+| `core:demo` | Kotlin/JVM | Demo mode: `DemoFhem`, an OkHttp interceptor that answers the host `demo.invalid` like FHEMWEB from a simulated house (`demo/house.json`, curves, `.gplot` files) |
+| `core:testing` | Kotlin/JVM | Recorded, anonymised FHEM data (`Fixtures`); `FakeFhemServer`, a MockWebServer that answers like FHEMWEB (also over HTTPS) |
+| `core:security` | Android library | `CredentialVault`, `KeystoreCredentialVault` (AES-256-GCM, StrongBox if available) |
+| `core:data` | Android library | Room databases `app.db`, `cache.db`, `secrets.db`; `SessionManager`, repositories for instances, devices, dashboards, icons and charts, connection test, local crash log, encrypted export and import of the configuration |
+| `core:designsystem` | Android library | `FhemTheme`, symbols, device tiles and controls (`FhemSlider` …), shared components |
+| `core:charts` | Android library | Chart renderer for Compose: second y axis on the right or one panel per axis, M4 reduction, gestures, legend with line samples, statistics |
+| `feature:instances` | Feature | Instance list, editor with connection test, switcher, certificate dialog |
+| `feature:rooms` | Feature | Room overview and room with groups |
+| `feature:device` | Feature | Device detail |
+| `feature:charts` | Feature | Plot overview and chart screen |
+| `feature:settings` | Feature | Settings entry, export and import, about |
+| `feature:dashboard` | Feature | *Home* tab: the favourite dashboards of the instance with device tiles in 1×1 and 2×1, managing dashboards, the edit mode; the sheet *Add to dashboard* |
+| `feature:events`, `search` | Feature | Placeholders for phase 2, not part of the app yet |
+
 ## 3.4 Central components
 
 | Component | Module | Task |
@@ -111,12 +140,14 @@ pure Kotlin: there it is tested on the JVM with JUnit 5 and the
 | `GplotParser`, `LogDataParser` | core:fhem | Plot definition and log data, see [Charts](06-charts.md) |
 | `CredentialVault` | core:security | Encrypts/decrypts passwords with a Keystore key |
 | `TrustStore` | core:security | Certificate pins per endpoint, checked in the `X509TrustManager` |
-| `InstanceRepository` | core:data | CRUD for instances and their order; deleting an instance also deletes its credentials |
+| `InstanceRepository` | core:data | CRUD for instances and their order; deleting an instance also deletes its credentials, cache, room colours and dashboards (INS-03) |
 | `ActiveInstanceStore` | core:data | Remembers the last active instance (plain preferences, part of the backup) |
 | `CredentialStore` | core:data | Encrypted passwords in `secrets.db` via the `CredentialVault`; hands them out as `CharArray` |
 | `SessionManager` | core:data | Holds the active `FhemSession`, creates a new one when the instance, its endpoints, user name or password change, runs it while the app is in the foreground and reconnects on network changes |
 | `ConnectionTester` | core:data | Connection test of the instance wizard: connect (reachability, TLS, login, CSRF), `jsonlist2`, event stream |
 | `DeviceRepository` | core:data | Devices and commands of the active instance for the feature modules; follows instance switches |
+| `DashboardRepository` | core:data | Favourite dashboards of the active instance with their tiles: create, rename, delete, order, start page, add, move, resize and remove tiles (DSH-01…04); follows instance switches |
+| `CrashLog` | core:data | Writes uncaught exceptions to local text files without known secrets and keeps the newest five ([security 4.7](04-security.md#47-logging-and-privacy)) |
 | `FhemSession` | core:fhem | Runtime object of a connected instance: endpoint selection, connection state, backoff, `DeviceStore`, `SyncEngine` |
 | `EndpointSelector` | core:fhem | "Happy Eyeballs" over the endpoints of an instance |
 | `DeviceStore` | core:fhem | In-memory state of all devices; one `StateFlow` per device plus a structure flow (`DeviceOutline`) for lists |
@@ -152,6 +183,10 @@ sequenceDiagram
   sent run to completion, their results are discarded.
 - Instance colour and name are permanently shown in the title bar, so that
   mix-ups are ruled out.
+- The app shell closes the screens of the old instance (room, device,
+  chart) and opens the start page of the new one: its start dashboard on
+  the *Home* tab, otherwise the room overview (DSH-03). The app starts the
+  same way; after the system ends the process, the screens are restored.
 
 ### Connection states of a session
 
@@ -165,12 +200,15 @@ stateDiagram-v2
   Authenticating --> CertificateUntrusted: unknown/changed certificate
   ConnectingStream --> Syncing: stream open
   Syncing --> Live: snapshot applied
+  Syncing --> Manual: snapshot applied (manual mode)
   Live --> Reconnecting: stream dropped / pong missing
+  Manual --> SelectingEndpoint: refresh / network change
   Reconnecting --> SelectingEndpoint: backoff elapsed / network change
   Offline --> SelectingEndpoint: network available
   AuthFailed --> Authenticating: user enters credentials
   CertificateUntrusted --> Authenticating: user confirms certificate
   Live --> Paused: app in background (after 30 s)
+  Manual --> Paused: app in background (after 30 s)
   Paused --> SelectingEndpoint: app in foreground
 ```
 
@@ -220,7 +258,9 @@ sequenceDiagram
    [FHEM interface](02-fhem-interface.md#262-message-format)).
 6. **Write the cache:** store changed devices in Room in batches every 2 s
    and when pausing. `cache_state` records when the cached devices were last
-   known to match FHEM; that is the time of the "As of" note.
+   known to match FHEM; that is the time of the "As of" note. The session
+   takes that time itself before it changes its state
+   (`FhemSession.confirmedAt`), so the write right after a stop has it.
 
 ### Lifecycle (foreground only)
 
@@ -233,11 +273,43 @@ sequenceDiagram
 ### Reconnecting
 
 - Exponential backoff with jitter: 1 s, 2 s, 4 s … at most 60 s.
-- Immediate attempt on network changes and when the app comes to the
-  foreground.
+- Immediate attempt on network changes, when the app comes to the
+  foreground, and when Android lets the app into the local network again
+  (`LocalNetworkAccess`, [security 4.3](04-security.md#local-network-android-17)).
 - Keep-alive: WebSocket ping every 30 s; a missing pong → reconnect.
 - After a FHEM restart (`global-SHUTDOWN`, then disconnect), the CSRF token is
   fetched again.
+
+### Manual mode (EVT-06)
+
+The live connection costs battery and data volume while the app is visible:
+the WebSocket ping every 30 s keeps waking the mobile radio, and every FHEM
+event is transferred. The setting *Connection* (`AppSettings.connectionMode`)
+offers three modes:
+
+| Mode | Behaviour |
+|------|-----------|
+| **Live** (default) | As described above |
+| **Live on Wi-Fi only** | Live while the default network has no data limit (`NET_CAPABILITY_NOT_METERED` or `…_TEMPORARILY_NOT_METERED`), manual otherwise, e.g. on mobile data or a phone's hotspot; a change switches at once |
+| **Manual** | Loads on request |
+
+- **Loading:** the session (`FhemSession.run(SyncMode.Manual)`) selects the
+  endpoint and logs in as usual, loads `jsonlist2` and keeps the connection
+  (CSRF token) for commands; it opens no event stream. State `Manual`, shown
+  as "Manual · as of 10:32"; the tiles are not muted, also while the next
+  load is on its way.
+- **When:** when the app comes to the foreground after the grace period, after
+  a network change, and on request: pull down on a screen of the instance,
+  or the refresh button in the title bar (for devices without pull gestures
+  and for TalkBack). After a failure the state is `Offline` with "Try again";
+  there is no automatic retry with backoff.
+- **Commands** are sent as in live mode. No event confirms them, so the
+  device is read again with `jsonlist2 <device>` after 1, 3 and 6 s, until
+  it changed ([3.7](#37-commands-and-optimistic-display)).
+- **Structural changes** (EVT-04) and new chart values arrive with the next
+  load; an open plot is loaded again with every load.
+- The network is only watched while the connection is wanted (foreground and
+  grace period); the mode can change while the app is open.
 
 ## 3.7 Commands and optimistic display
 
@@ -260,7 +332,8 @@ stateDiagram-v2
 - **Confirmation:** event on the reading of the same name (set `pct` →
   reading `pct`) or on `state`/`STATE`. Values are compared normalised
   (numbers numerically, units cut off). If the reported value differs (e.g.
-  the device rounds), the reported value wins.
+  the device rounds), the reported value wins. In manual mode, without
+  events, the device is read again instead ([3.6](#manual-mode-evt-06)).
 - **Coalescing:** per device and command at most one value is queued; a new
   value replaces one that has not been sent yet.
 - **Order:** commands to the same device are sent one after the other,
@@ -340,16 +413,34 @@ Three separate database files, so that the backup rules apply cleanly
 |------|-------|----------|
 | `app.db` | `instance` | Instance without secrets; endpoints as a JSON column |
 | `app.db` | `room_color` | `instanceId`, `room`, colour (ARGB) the user chose in the app (DEV-14) |
-| `app.db` | `dashboard` | `id`, `instanceId`, name, icon, order, start page yes/no |
-| `app.db` | `dashboard_item` | `dashboardId`, kind (device, reading, chart, command), reference, position, size, display options |
+| `app.db` | `dashboard` | `id`, `instanceId`, `name`, `position`, `isStart` (start page of the instance, DSH-03) |
+| `app.db` | `dashboard_tile` | `id`, `dashboardId` (deleted with the dashboard), `kind` (`device`, `reading`, `chart`, `command`), `reference` (device, plot or command), `options` (JSON, e.g. the reading or the label of a command), `position`, `width` and `height` in grid units |
 | `app.db` | `device_override` | `instanceId`, `device`, tile type, label, hidden, send behaviour, confirmation required |
 | `cache.db` | `device_cache` | `instanceId`, `name`, serialised `Device` (JSON), `updatedAt` |
 | `cache.db` | `cache_state` | `instanceId`, `confirmedAt` (last time the cache matched FHEM) |
 | `cache.db` | `plot_definition_cache` | `instanceId`, `gplotFile`, contents, `fetchedAt` |
 | `secrets.db` | `credential` | Encrypted secrets (ciphertext, IV, key alias) per instance/endpoint – see [Security](04-security.md#42-storing-the-credentials) |
 
-`app.db` is at version 2: version 2 added `room_color`, by Room's automatic
-migration from the exported schemas (`core/data/schemas/`).
+`app.db` is at version 3: version 2 added `room_color`, version 3
+`dashboard` and `dashboard_tile`, each by Room's automatic migration from the
+exported schemas (`core/data/schemas/`). `AppDatabaseMigrationTest` migrates
+every older version to the current one and validates the result against
+these schemas; every new version needs such a test, because the beta is
+installed. A tile kind that this version does not know (from a newer version,
+via the backup) is skipped, an unknown size becomes 1×1.
+
+**Export and import** (INS-08) live in `core:data` (package `transfer`):
+`ConfigTransfer` reads instances, room colours, dashboards and tiles through
+the DAOs, the passwords through the `CredentialStore` and the settings
+through `AppSettings`, and writes them as JSON (`TransferContent`, a format
+of its own, independent of the database schema). `TransferFile` encrypts and
+decrypts it ([security 4.5](04-security.md#export-file-ins-08)). The import
+writes all rows of one instance in a single transaction with new IDs and
+skips an instance whose address already exists. `feature:settings` holds
+the flow (`TransferViewModel`, `ConfigTransferState` with Android's file
+dialogs) and its dialogs (`TransferDialogs`). The app shows the dialogs once
+at its root, because an import from the welcome screen ends that screen;
+the settings, the welcome screen and the instance list only start the flow.
 
 The event monitor keeps events in memory only (ring buffer, 2000 entries).
 
@@ -408,6 +499,7 @@ Like FHEMWEB, so that users find their familiar structure:
 |-------|----------|-------|
 | Unit (JVM) | Parsers (`jsonlist2`, events, widgets, gplot, log data), CommandBuilder, structure derivation, sync logic | JUnit Jupiter, Turbine, test data from a real FHEM |
 | Protocol | `FhemHttpClient`/`FhemEventStream` against `FakeFhemServer` (core:testing), which answers like FHEMWEB: CSRF changes, 401, wrong webname, WebSocket and long poll, dropped streams | MockWebServer, Turbine |
+| Database | DAOs, repositories on an in-memory database, migrations of `app.db` against the exported schemas | Robolectric, Room `MigrationTestHelper` (room-testing) |
 | Integration | Real FHEM instance from `fhem-mirror` with `fhem.cfg.demo` (`perl fhem.pl fhem.cfg.demo`) on the CI runner | Gradle task starts/stops FHEM |
 | UI | Components and screens, accessibility (semantics) | Compose UI Test, Robolectric |
 | Screenshot | Tiles, sliders, charts in light/dark, font sizes | Roborazzi |
@@ -479,7 +571,7 @@ locally by the app, per instance.
 - **Branches:** all development happens on `develop`, the default branch;
   `main` holds the released state and only receives `develop` through a pull
   request with a merge commit, tagged per release
-  ([README](../README.md#branches)).
+  ([maintenance 9.1](09-maintenance.md#91-branches)).
 - **GitHub Actions** (`.github/workflows/`), on the runner image
   `ubuntu-26.04`, which already contains the Android platform and build
   tools:
@@ -493,15 +585,18 @@ locally by the app, per instance.
   - `dependency-graph.yml` – after every push to `develop` and `main`:
     submits the resolved Gradle dependencies to GitHub's dependency graph;
     GitHub raises security alerts for the default branch.
+  - CodeQL code scanning in GitHub's default setup, without a file in the
+    repository: checks the workflows for every push and pull request and
+    once a week ([maintenance 9.2](09-maintenance.md#92-continuous-integration)).
   - `release.yml` – for a pushed version tag (`vX.Y.Z` on `main`,
     `vX.Y.Z-beta.N` on `develop`): checks tag, branch, version, `versionCode`
-    and changelogs (`.github/scripts/check-release.sh`), builds and signs the
+    and changelogs (`.github/scripts/check-release.sh`, `changelog.sh`), builds and signs the
     release APK without Gradle cache in the protected environment `release`
     (approval by the maintainer, signing key as its secrets), checks the
     signing certificate and creates the GitHub release, for betas as a
     pre-release. Signing and publishing are separate jobs: the one with the
     key cannot write to the repository, the one that writes never sees the
-    key ([README](../README.md#releases)).
+    key ([maintenance 9.4](09-maintenance.md#94-releases)).
   - Actions are pinned to commit SHAs with the version as a comment, the
     workflows only get the permissions they need (`contents: read`, `write`
     only for the dependency submission), and `setup-gradle` validates the
@@ -512,6 +607,23 @@ locally by the app, per instance.
   the minor updates of GitHub Actions come as one pull request each. Nothing
   is merged automatically. Renovate runs as the GitHub app *Mend Renovate*,
   which has to be installed for the repository.
+- **Hilt and new Kotlin versions:** Hilt's processor reads Kotlin metadata
+  with the `kotlin-metadata-jvm` it brings along. That can lag behind a new
+  Kotlin version and then fails the build ("maximum supported version").
+  `HiltConventionPlugin` constrains it to the catalog's Kotlin version
+  ([google/dagger#5415](https://github.com/google/dagger/issues/5415)), so a
+  Kotlin update does not have to wait for a Dagger release.
+- **Security fixes in the build tools:** AGP, Android Lint, KSP and Hilt
+  bring libraries along (Bouncy Castle, Guava, jose4j, jdom2, commons-lang3,
+  httpclient) in versions with known vulnerabilities. They only run while
+  building, but GitHub raises security alerts for them. The catalog bundle
+  `buildtool-fixes` names fixed versions; the root `build.gradle.kts` raises
+  them on the build's own classpath and `BuildToolFixes.kt` on the
+  configurations of every module (lint, KSP and Hilt processors). A
+  constraint only raises a version that is used anyway; none of these
+  libraries is part of the app, and the APK stays the same byte for byte.
+  Renovate updates the bundle like any other library; an
+  entry goes once the tools bring a fixed version themselves.
 - Planned: screenshot tests, Detekt/ktlint, integration test against FHEM from
   `fhem-mirror` (Linux runner with Perl).
 - R8 in release builds, reproducible builds (a prerequisite for F-Droid).
@@ -527,12 +639,13 @@ layers around it.
 
 | Concept | Version 0.1.0 | Why |
 |---------|---------------|-----|
-| Navigation 3 with type-safe routes | A small back stack of its own (`app/navigation/Screen.kt`): a saveable list of screens, `rememberSaveableStateHolder` per screen, back via `BackHandler` | Six screens without deep links did not need a library; ViewModels are activity-scoped |
+| Navigation 3 with type-safe routes | A small back stack of its own (`app/navigation/Screen.kt`): a saveable list of screens, `rememberSaveableStateHolder` per screen, back via `BackHandler` | Nine screens without deep links did not need a library; ViewModels are activity-scoped |
 | `ProcessLifecycleOwner` | `MainActivity.onStart`/`onStop` call `SessionManager.resume`/`pause` | The app has one activity; same effect without another dependency |
 | DataStore for settings and the last active instance | `SharedPreferences` (`session.xml`, `settings.xml`) | A handful of values |
 | Coil 3 with SVG decoder for FHEM icons | Own parser for FHEM's SVG icons (`SvgIconParser`), drawn as `ImageVector`, loaded through the session's OkHttp client | FHEM icons use a small SVG subset; no image library needed |
 | `CommandDispatcher` | Part of `SessionDeviceRepository` (send, pending state, feedback) | One place is enough for the MVP |
 | `plot_definition_cache` in Room | In-memory cache for 10 minutes per instance | Room table with the live updates of charts (CHT-06) |
+| Dashboard edit mode: tiles wiggle; "＋" opens a picker for devices, readings, charts and commands ([UI 5.3.3](05-ui-ux.md#533-home--dashboard)) | Framed tiles with buttons for size and removal, still; devices come through *Add to dashboard* in the room view and the device detail | No motion that bothers people who are sensitive to it; the picker comes with the other kinds of tile |
 | LTTB for chart data | M4 per pixel column (see [Charts 6.5](06-charts.md#65-rendering)) | Exact peaks and steps, cheap enough for every frame |
 
 Still open from phase 0: Detekt/ktlint and screenshot tests.

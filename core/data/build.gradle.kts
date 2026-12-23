@@ -6,7 +6,12 @@ plugins {
 }
 
 android {
-    namespace = "de.kail3.fhem.go.core.data"
+    namespace = "io.github.kail3.fhemgo.core.data"
+
+    // Robolectric tests open real Room databases; MigrationTestHelper reads
+    // the exported schemas as assets.
+    testOptions.unitTests.isIncludeAndroidResources = true
+    sourceSets.getByName("test").assets.directories.add("$projectDir/schemas")
 }
 
 room {
@@ -29,4 +34,6 @@ dependencies {
 
     testImplementation(project(":core:testing"))
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.androidx.room.testing)
+    testImplementation(libs.robolectric)
 }

@@ -1,0 +1,1 @@
+Favoriten-Dashboards auf dem neuen Start-Tab: Geräte per langem Druck im Raum oder aus den Gerätedetails hinzufügen, Kacheln in 1×1 und 2×1 anordnen, Startseite wählen. Android 17: Die App fragt nach dem Zugriff auf Geräte in der Nähe, den sie für FHEM im lokalen Netz braucht, und sagt, wenn er fehlt.

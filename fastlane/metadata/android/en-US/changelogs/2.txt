@@ -1,0 +1,1 @@
+Favourite dashboards on the new Home tab: add a device by a long press in a room or from its detail, arrange the tiles in 1×1 and 2×1, choose the start page. Android 17: the app asks for access to nearby devices, which it needs to reach FHEM in the local network, and says so when it is missing.

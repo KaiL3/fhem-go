@@ -1,0 +1,3 @@
+Important:
+- First release, with a new app ID: it installs next to a beta. Export your settings in the beta (Settings), import them here, then uninstall the beta.
+- Obtainium users add the app again.
