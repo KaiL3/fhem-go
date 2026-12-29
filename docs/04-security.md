@@ -78,6 +78,11 @@ Selectable per instance ("additionally protect credentials"):
   `ContentType.Password`), so that password managers such as KeePassDX or
   Bitwarden can fill it in.
 - Show toggle (eye), hidden by default.
+- While the password is hidden, accessibility services get one bullet per
+  character instead of the password (`maskPasswordForAccessibility` in
+  `core:designsystem`). Compose's secure text fields mark the node as a
+  password, but would hand out the plain text; Android's own password fields
+  hand out the masked text as well. A shown password keeps its text.
 
 ## 4.3 Transport security
 
