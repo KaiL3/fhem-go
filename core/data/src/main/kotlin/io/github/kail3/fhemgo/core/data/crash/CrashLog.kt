@@ -49,7 +49,11 @@ class CrashLog internal constructor(
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             // The report must never stand in the way of the regular crash handling.
-            runCatching { write(app, thread, error) }
+            try {
+                write(app, thread, error)
+            } catch (_: Throwable) {
+                // The app ends anyway, just without a report.
+            }
             previous?.uncaughtException(thread, error)
         }
     }
