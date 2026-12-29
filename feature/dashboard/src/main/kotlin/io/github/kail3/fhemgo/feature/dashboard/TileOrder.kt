@@ -2,6 +2,7 @@ package io.github.kail3.fhemgo.feature.dashboard
 
 import io.github.kail3.fhemgo.core.model.DashboardTile
 import io.github.kail3.fhemgo.core.model.DashboardTileId
+import io.github.kail3.fhemgo.core.model.TileContent
 import io.github.kail3.fhemgo.core.model.TileSize
 
 /** This list with the element at [from] moved to [to]; unchanged if either is out of range. */
@@ -22,16 +23,17 @@ internal fun arranged(tiles: List<DashboardTile>, order: List<DashboardTileId>?)
     return order.mapNotNull { byId[it] } + tiles.filter { it.id !in ordered }
 }
 
-/**
- * The index of [moved] among [all] tiles of the dashboard once the tiles on
- * screen are in the order [shown]. The screen shows only some kinds of tile;
- * the others keep their places.
- */
-internal fun targetIndex(all: List<DashboardTileId>, shown: List<DashboardTileId>, moved: DashboardTileId): Int {
-    val onScreen = shown.toSet()
-    val next = shown.iterator()
-    return all.map { if (it in onScreen && next.hasNext()) next.next() else it }.indexOf(moved)
-}
+/** The sizes a tile can have, smallest first (DSH-02): a chart needs the width, all others need no second row. */
+internal val TileContent.sizes: List<TileSize>
+    get() = if (this is TileContent.Chart) CHART_SIZES else COMPACT_SIZES
 
-/** The size the edit mode switches a device tile to: 1×1 becomes 2×1, everything else 1×1 (DSH-02). */
-internal fun TileSize.toggled(): TileSize = if (this == TileSize.Small) TileSize.Wide else TileSize.Small
+/** The size on screen: the stored one, or the smallest if the content does not have it. */
+internal val DashboardTile.shownSize: TileSize
+    get() = size.takeIf { it in content.sizes } ?: content.sizes.first()
+
+/** The size the edit mode switches the tile to: the other one of its two sizes. */
+internal val DashboardTile.otherSize: TileSize
+    get() = content.sizes.first { it != shownSize }
+
+private val COMPACT_SIZES = listOf(TileSize.Small, TileSize.Wide)
+private val CHART_SIZES = listOf(TileSize.Wide, TileSize.Large)

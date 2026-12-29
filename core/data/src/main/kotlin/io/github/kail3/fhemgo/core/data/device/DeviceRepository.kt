@@ -88,6 +88,13 @@ interface DeviceRepository {
     /** Sends [command] and marks it pending until the device reports a change. */
     suspend fun send(command: DeviceCommand): CommandResult
 
+    /**
+     * Sends the `set` commands of [line], which the user wrote for a command
+     * tile (DSH-01). They may address several devices, so none is marked
+     * pending; [CommandResult.Failed] if the line holds anything but `set`.
+     */
+    suspend fun sendLine(line: String): CommandResult
+
     /** Sends `get <device> <command> <arguments>`; [CommandResult.Message] carries the answer. */
     suspend fun get(device: String, command: String, vararg arguments: String): CommandResult
 
@@ -168,6 +175,21 @@ class SessionDeviceRepository @Inject constructor(
         return result
     }
 
+    override suspend fun sendLine(line: String): CommandResult {
+        var commands = emptyList<String>()
+        val result = command { client ->
+            commands = CommandBuilder.setCommands(line)
+            client.execute(commands.joinToString("; ")).trim().ifEmpty { null }
+        }
+        if (result == CommandResult.Done && connectionState.value == ConnectionState.Manual) {
+            val known = sessions.session.value?.devices?.structure?.value?.keys.orEmpty()
+            for (device in addressedDevices(commands).filter { it in known }) {
+                scope.launch { reloadUntilChanged(device) }
+            }
+        }
+        return result
+    }
+
     override suspend fun get(device: String, command: String, vararg arguments: String): CommandResult =
         command { it.get(device, command, *arguments).trim().ifEmpty { null } }
 
@@ -236,6 +258,15 @@ class SessionDeviceRepository @Inject constructor(
         val RELOAD_DELAYS = listOf(1.seconds, 2.seconds, 3.seconds)
     }
 }
+
+/** True if [line] holds only `set` commands and can be sent with [DeviceRepository.sendLine]. */
+fun isSetCommandLine(line: String): Boolean = runCatching { CommandBuilder.setCommands(line) }.isSuccess
+
+/** The devices that `set` commands address by name; other devspecs, e.g. `room=Kitchen`, are not resolved. */
+internal fun addressedDevices(commands: List<String>): Set<String> =
+    commands.flatMapTo(LinkedHashSet()) { it.split(whitespace)[1].split(',') }
+
+private val whitespace = Regex("\\s+")
 
 /** The FHEMWEB device whose presentation the app follows (docs/03-architecture.md, 3.9). */
 internal fun webInstanceOf(session: FhemSession, structure: Map<String, DeviceOutline>, configured: String?): Device? {

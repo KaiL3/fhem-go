@@ -160,6 +160,40 @@ class SessionManagerTest {
         assertEquals(listOf("status", "level"), devices.getCommands("Radio_Volume").map { it.name })
     }
 
+    @Test
+    fun `sends the set commands of a command tile and refuses anything else`() = runBlocking<Unit> {
+        assertEquals(CommandResult.NotConnected, devices.sendLine("set Radio_Volume 40"))
+        goLiveWithPassword()
+        server.commandHandler = { if (it.startsWith("set Unknown")) "Please define Unknown first" else "" }
+
+        assertEquals(CommandResult.Done, devices.sendLine("set Radio_Volume 40;set Lamp,Socket off;"))
+        assertEquals("set Radio_Volume 40; set Lamp,Socket off", server.commands.last())
+        assertEquals(CommandResult.Message("Please define Unknown first"), devices.sendLine("set Unknown on"))
+
+        val sent = server.commands.size
+        assertTrue(devices.sendLine("set Lamp on; shutdown") is CommandResult.Failed)
+        assertEquals(sent, server.commands.size)
+    }
+
+    @Test
+    fun `reads the devices of a command tile again in manual mode`() = runBlocking<Unit> {
+        settings.connectionMode.value = ConnectionMode.Manual
+        server.login = FakeFhemServer.Login("app", "secret")
+        credentials.savePassword(home, "secret".toCharArray())
+        manager.resume()
+        manager.connectionState.await { it == ConnectionState.Manual }
+        server.commandHandler = { "" }
+        server.onCommand = { command ->
+            if (command == "set Unknown,Radio_Volume 40") {
+                server.jsonList2 = server.jsonList2.replace("\"STATE\": \"93\"", "\"STATE\": \"40\"")
+            }
+        }
+
+        assertEquals(CommandResult.Done, devices.sendLine("set Unknown,Radio_Volume 40"))
+
+        withTimeout(5.seconds) { devices.observeDevice("Radio_Volume").first { it?.state == "40" } }
+    }
+
     private fun FakeFhemServer.loads() = requests.count { it.parameters["cmd"] == "jsonlist2" }
 
     @Test

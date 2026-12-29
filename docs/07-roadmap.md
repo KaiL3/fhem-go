@@ -45,7 +45,7 @@ on GitHub on 2026-12-23 under the new application ID; F-Droid follows
 
 | Package | Requirements | Size | Status |
 |---------|--------------|------|:------:|
-| Favourite dashboards with edit mode | DSH-01…04. Done: tables `dashboard` and `dashboard_tile` in `app.db` (version 3) with a migration test, `DashboardRepository` ([architecture 3.8](03-architecture.md#persistence-room)); the *Home* tab with chips, device tiles in 1×1 and 2×1, the start page per instance and a dashboard for the demo ([UI 5.3.3](05-ui-ux.md#533-home--dashboard)); adding devices by long press in the room view and from the device detail; managing dashboards (create, rename, order, start page, delete); the edit mode with moving, resizing and removing tiles; open: tiles for readings, charts and commands | L | 🚧 |
+| Favourite dashboards with edit mode | DSH-01…04. Done: tables `dashboard` and `dashboard_tile` in `app.db` (version 3) with a migration test, `DashboardRepository` ([architecture 3.8](03-architecture.md#persistence-room)); the *Home* tab with chips, device tiles in 1×1 and 2×1, the start page per instance and a dashboard for the demo ([UI 5.3.3](05-ui-ux.md#533-home--dashboard)); adding devices by long press in the room view and from the device detail; managing dashboards (create, rename, order, start page, delete); the edit mode with moving, resizing and removing tiles; tiles for readings, charts and commands with the picker that adds them | L | ✅ |
 | Event monitor | EVT-05 | S |  |
 | Global search | DEV-08 | S |  |
 | Overrides per device, including the precedence FHEM presentation or app automatic mapping | DEV-09 | S |  |
@@ -143,7 +143,5 @@ Version 0.1.0 was released on GitHub on 2026-12-23 under the application ID
    shows the images of the release tag, so they are renewed when a version
    changes what they show. The images in `docs/images/` are mockups of the
    planned app and are not meant for the store.
-2. **Dashboards:** tiles for readings, charts and commands (DSH-02,
-   phase 2).
-3. The rest of phase 2 and of phase 0 (Detekt/ktlint, screenshot tests, log
+2. The rest of phase 2 and of phase 0 (Detekt/ktlint, screenshot tests, log
    data and `.gplot` fixtures).

@@ -131,6 +131,21 @@ class DashboardRepositoryTest {
     }
 
     @Test
+    fun `changes what a tile shows and keeps its place and size`() = runBlocking<Unit> {
+        val dashboard = repository.create("Favourites")!!
+        val evening = repository.addTile(dashboard, TileContent.Command("Evening", "set Scene x", false), TileSize.Wide)
+        val lamp = repository.addTile(dashboard, TileContent.Device("Lamp"), TileSize.Small)
+        val changed = TileContent.Command("Movie", "set Scene movie", confirm = true)
+
+        repository.changeTile(evening, changed)
+
+        val tiles = tiles(dashboard)
+        assertEquals(listOf(evening, lamp), tiles.map { it.id })
+        assertEquals(listOf(changed, TileContent.Device("Lamp")), tiles.map { it.content })
+        assertEquals(TileSize.Wide, tiles.first().size)
+    }
+
+    @Test
     fun `puts a removed tile back where it was`() = runBlocking<Unit> {
         val dashboard = repository.create("Favourites")!!
         val lamp = repository.addTile(dashboard, TileContent.Device("Lamp"), TileSize.Small)

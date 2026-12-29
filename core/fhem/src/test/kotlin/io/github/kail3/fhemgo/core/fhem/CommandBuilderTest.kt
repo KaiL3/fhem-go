@@ -56,6 +56,31 @@ class CommandBuilderTest {
     }
 
     @Test
+    fun `splits a line of set commands as FHEM does`() {
+        assertEquals(listOf("set Lamp on"), CommandBuilder.setCommands(" set Lamp on "))
+        assertEquals(
+            listOf("set Lamp,Socket off", "set room=Kitchen:FILTER=STATE!=off off"),
+            CommandBuilder.setCommands("set Lamp,Socket off; set room=Kitchen:FILTER=STATE!=off off;"),
+        )
+        // A doubled semicolon belongs to the value.
+        assertEquals(
+            listOf("set Display text a;;b", "set Lamp on"),
+            CommandBuilder.setCommands("set Display text a;;b;set Lamp on"),
+        )
+    }
+
+    @Test
+    fun `accepts only set commands in a line`() {
+        val refused = listOf(
+            "", " ; ", "set Lamp", "shutdown", "set Lamp on; shutdown", "delete Lamp", "{ system('x') }",
+            "set Lamp on;{ system('x') }", "set {Lamp} on", "setreading Lamp state on", "set Lamp on\nshutdown",
+        )
+        for (line in refused) {
+            assertThrows<IllegalArgumentException>(line) { CommandBuilder.setCommands(line) }
+        }
+    }
+
+    @Test
     fun `builds jsonlist2 for all or one device`() {
         assertEquals("jsonlist2", CommandBuilder.jsonList2())
         assertEquals("jsonlist2 Light_LR", CommandBuilder.jsonList2("Light_LR"))

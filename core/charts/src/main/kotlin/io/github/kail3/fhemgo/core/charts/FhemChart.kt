@@ -145,7 +145,8 @@ private fun PlotDefinition.sharedSecondAxis(separate: Boolean): PlotAxis? =
  * A plot rendered natively (docs/06-charts.md, 6.5 and 6.6): the second y
  * axis on the right as in FHEM, or with [axisPanels] one panel per y axis,
  * always with a shared time axis; drag for the crosshair, pinch to zoom, two
- * fingers to pan and double tap to reset.
+ * fingers to pan and double tap to reset. Without [interactive] it takes no
+ * touches, so that a dashboard tile around it can be tapped and scrolled.
  */
 @Composable
 fun FhemChart(
@@ -155,6 +156,7 @@ fun FhemChart(
     modifier: Modifier = Modifier,
     axisPanels: Boolean = false,
     panelHeight: Dp = 180.dp,
+    interactive: Boolean = true,
 ) {
     val colors = MaterialTheme.colorScheme
     val palette = if (colors.surface.luminance() < 0.5f) ChartPalette.DARK else ChartPalette.LIGHT
@@ -170,7 +172,7 @@ fun FhemChart(
     Column(
         modifier
             .semantics { contentDescription = summary }
-            .chartGestures(state, frame),
+            .then(if (interactive) Modifier.chartGestures(state, frame) else Modifier),
     ) {
         val height = if (panels.size <= 1) panelHeight else (panelHeight * 0.8f).coerceAtLeast(120.dp)
         for (panel in panels) {

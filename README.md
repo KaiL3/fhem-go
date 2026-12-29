@@ -41,8 +41,8 @@ start.
   attributes and internals.
 - **Charts:** your SVG plots drawn natively from the FileLog or DbLog data,
   with FHEM's time ranges, zoom, crosshair, legend and statistics.
-- **Dashboards:** your favourite devices on the *Home* tab, added by a long
-  press in a room and arranged in two sizes.
+- **Dashboards:** your favourite devices, single readings, charts and commands
+  such as scenes on the *Home* tab, arranged as you like.
 - **Several installations:** at home, at the holiday home, at the office;
   switching shows the last known state at once.
 - **Secure connection:** login through FHEM's `allowed` device, passwords
