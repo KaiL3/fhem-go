@@ -202,7 +202,10 @@ adds them.
 </p>
 
 - Room overview as cards with a summary (temperature, number of active
-  lights, open windows), as far as it can be derived from readings.
+  lights, open windows), as far as it can be derived from readings. So far
+  the cards count the devices and charts; a room with nothing but system devices
+  (such as *Unsorted* with `global` and the FHEMWEB instances) counts those,
+  which the room view shows in its collapsed *System* section.
 - Each card shows the room icon FHEMWEB shows in its menu (`roomIcons`,
   `ico<room>`, [2.8.6](02-fhem-interface.md#286-display-name-sorting-and-room-icons)),
   otherwise the app's room symbol.
