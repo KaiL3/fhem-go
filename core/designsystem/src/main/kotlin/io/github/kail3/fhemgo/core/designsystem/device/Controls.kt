@@ -389,7 +389,7 @@ private fun NumberSlider(
             },
             enabled = enabled,
             steps = if (stepCount in 1..100) stepCount else 0,
-            colors = tileSliderColors(),
+            colors = if (stepCount < MAX_TICKED_STEPS) tileSliderColors() else tileSliderColors().withoutTicks(),
             modifier = Modifier.semantics { contentDescription = listOfNotNull(label, text).joinToString(" ") },
         )
     }
@@ -628,6 +628,9 @@ private fun TileOutlinedButton(
         content = content,
     )
 }
+
+/** Up to this many steps a slider shows tick marks; more would merge into a line (docs/05-ui-ux.md, 5.5). */
+private const val MAX_TICKED_STEPS = 20
 
 /** Material slider driven by a plain value, on top of the [SliderState] API. */
 @Composable

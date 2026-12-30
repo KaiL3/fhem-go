@@ -72,6 +72,14 @@ internal fun tileSliderColors(): SliderColors = LocalTileColors.current?.let { t
     )
 } ?: SliderDefaults.colors()
 
+/** The same colours with invisible tick marks; the slider still snaps to its steps. */
+internal fun SliderColors.withoutTicks(): SliderColors = copy(
+    activeTickColor = Color.Transparent,
+    inactiveTickColor = Color.Transparent,
+    disabledActiveTickColor = Color.Transparent,
+    disabledInactiveTickColor = Color.Transparent,
+)
+
 /** Icon keys: filled for the command of the current state, tonal otherwise; on an active tile in its colours. */
 @Composable
 internal fun iconKeyColors(selected: Boolean): IconButtonColors {
