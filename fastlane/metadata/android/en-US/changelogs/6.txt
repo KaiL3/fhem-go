@@ -1,0 +1,8 @@
+New:
+- Dashboard tiles for single readings, charts (2×1 and 2×2) and your own set commands, e.g. scenes: "Add tile…" in the dashboard menu.
+
+Improved:
+- Room cards show the number of system devices if the room has no others.
+
+Fixed:
+- Accessibility services such as TalkBack could read hidden passwords in plain text.

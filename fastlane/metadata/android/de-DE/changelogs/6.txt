@@ -1,0 +1,8 @@
+Neu:
+- Dashboard-Kacheln für einzelne Readings, Diagramme (2×1 und 2×2) und eigene set-Befehle, z. B. Szenen: „Kachel hinzufügen…“ im Menü des Dashboards.
+
+Verbessert:
+- Raumkarten nennen die Zahl der Systemgeräte, wenn der Raum keine anderen hat.
+
+Behoben:
+- Bedienungshilfen wie TalkBack konnten verdeckte Passwörter im Klartext lesen.
