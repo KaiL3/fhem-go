@@ -51,6 +51,16 @@ class ControlRowsTest {
         compose.onNodeWithText("rgb2").assertIsDisplayed()
     }
 
+    @Test
+    fun `a fixed colour is a dot that sends its command`() {
+        val red = DeviceCommand("Lamp", "rgb", listOf("ff0000"))
+        show(listOf(on, Control.Button("rgb ff0000", red, isCurrent = false, color = "ff0000")))
+
+        compose.onNodeWithText("rgb ff0000", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithContentDescription("rgb ff0000").performClick()
+        assertEquals(red, sent.single())
+    }
+
     private fun show(row: List<Control>) = compose.setContent {
         ControlRows(listOf(row), enabled = true, onCommand = { sent += it })
     }

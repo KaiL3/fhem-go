@@ -29,6 +29,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -235,6 +236,7 @@ private fun CommandButton(
     val onClick = { onCommand(button.command) }
     when {
         button.icon != null || button.symbol != null -> IconKey(button, label, enabled, onClick, modifier)
+        button.color != null -> ColorKey(button.color, label, enabled, onClick, modifier)
         button.isCurrent -> FilledTonalButton(
             onClick = onClick,
             enabled = enabled,
@@ -242,6 +244,29 @@ private fun CommandButton(
             colors = selectedButtonColors(),
         ) { Text(label, maxLines = 1) }
         else -> TileOutlinedButton(onClick = onClick, enabled = enabled, modifier = modifier) { Text(label, maxLines = 1) }
+    }
+}
+
+/** A round key with a dot in the fixed colour it sets; [description] is read by TalkBack. */
+@Composable
+private fun ColorKey(
+    color: String?,
+    description: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedIconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.semantics { contentDescription = description },
+        border = outlinedButtonBorder(enabled),
+    ) {
+        val dot = colorOf(color) ?: Color.Transparent
+        Box(
+            Modifier.size(24.dp)
+                .background(if (enabled) dot else dot.copy(alpha = DISABLED_DOT_ALPHA), CircleShape),
+        )
     }
 }
 
@@ -583,6 +608,7 @@ fun SendButton(onClick: () -> Unit, enabled: Boolean) {
 }
 
 private const val FULL_CIRCLE = 360.0
+private const val DISABLED_DOT_ALPHA = 0.38f
 
 /** An outlined button that keeps its contrast on an active tile (see [TileColors]). */
 @Composable

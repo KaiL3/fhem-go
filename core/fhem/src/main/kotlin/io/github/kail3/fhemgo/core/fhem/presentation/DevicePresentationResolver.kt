@@ -27,6 +27,7 @@ import java.time.format.DateTimeFormatter
 object DevicePresentationResolver {
 
     private val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+    private val HEX_COLOR = Regex("[0-9A-Fa-f]{6}")
     private val INACTIVE_STATES = setOf("off", "unreachable", "disconnected", "absent", "closed", "unknown", "")
 
     /**
@@ -475,6 +476,9 @@ object DevicePresentationResolver {
             isCurrent = entry.trim().equals(state, ignoreCase = true),
             icon = icons[entry.trim()],
             caption = caption,
+            color = words.getOrNull(1)?.takeIf {
+                words.size == 2 && set?.widget is WidgetSpec.ColorPicker && HEX_COLOR.matches(it)
+            },
         )
     }
 

@@ -731,4 +731,17 @@ class PresentationTest {
         assertEquals(IconAction.ShowCommands, DevicePresentationResolver.resolve(dialog).iconAction)
         assertNull(DevicePresentationResolver.resolve(synthetic("")).stateIcon)
     }
+
+    @Test
+    fun `marks commands that set a fixed colour`() {
+        val row = DevicePresentationResolver.resolve(
+            synthetic(
+                "on:noArg off:noArg rgb:colorpicker,RGB ct:colorpicker,CT,154,1,500",
+                attributes = mapOf("webCmd" to "rgb:rgb ff0000:ct 490:rgb random"),
+            ),
+        ).controlRows.first()
+
+        assertInstanceOf(Control.Widget::class.java, row[0])
+        assertEquals(listOf("ff0000", null, null), row.drop(1).map { (it as Control.Button).color })
+    }
 }
