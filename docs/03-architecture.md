@@ -584,7 +584,9 @@ locally by the app, per instance.
     repository.
   - `dependency-graph.yml` – after every push to `develop` and `main`:
     submits the resolved Gradle dependencies to GitHub's dependency graph;
-    GitHub raises security alerts for the default branch.
+    GitHub raises security alerts for the default branch. It only reads the
+    Gradle cache: it shares the cache key with `ci.yml`, and only the build
+    there downloads everything, including the test libraries.
   - CodeQL code scanning in GitHub's default setup, without a file in the
     repository: checks the workflows for every push and pull request and
     once a week ([maintenance 9.2](09-maintenance.md#92-continuous-integration)).
