@@ -60,6 +60,7 @@ import kotlin.math.roundToInt
  * when the finger is lifted. Until the device confirms it, the handle stays
  * at the new value and pulses, and a thin mark shows the confirmed one.
  *
+ * @param shownMax the end of the range as it is shown, if the device counts in other steps; the sent value stays.
  * @param trackColors the colours the values stand for, along the track; null for a plain track.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -74,6 +75,7 @@ internal fun NumberSlider(
     pendingValue: String? = null,
     isPercent: Boolean = false,
     unit: String = "",
+    shownMax: Double? = null,
     trackColors: List<Color>? = null,
 ) {
     if (scale == null) return
@@ -93,11 +95,9 @@ internal fun NumberSlider(
     val position = dragged ?: waiting ?: confirmed
     val isWaiting = dragged == null && waiting != null
 
-    val text = if (isPercent && scale.max != PERCENT) {
-        "${(position * PERCENT).roundToInt()} %"
-    } else {
-        scale.textAt(position) + if (isPercent) " %" else unit
-    }
+    val shownUnit = if (isPercent) " %" else unit
+    val end = if (isPercent) PERCENT.takeIf { scale.max != it } else shownMax
+    val text = (end?.let { (position * it).roundToInt().toString() } ?: scale.textAt(position)) + shownUnit
     val stepCount = if (scale.step > 0 && !scale.logarithmic) {
         ((scale.max - scale.min) / scale.step).roundToInt() - 1
     } else {

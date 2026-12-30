@@ -325,6 +325,8 @@ fun WidgetControl(
                 ColorChannel.BRIGHTNESS -> ""
                 ColorChannel.HUE -> "°"
             },
+            // Some modules count the hue in their own steps, such as 0 to 65535 of Hue lamps.
+            shownMax = FULL_CIRCLE.takeIf { spec.channel == ColorChannel.HUE && spec.max > FULL_CIRCLE },
         )
         is WidgetSpec.Select -> SelectControl(label, spec.options, value, enabled, onSend, modifier)
         is WidgetSpec.Toggle -> ToggleControl(label, spec, value, enabled, onSend, modifier)
@@ -579,6 +581,8 @@ private fun colorOf(value: String?): Color? =
 fun SendButton(onClick: () -> Unit, enabled: Boolean) {
     Button(onClick = onClick, enabled = enabled) { Text(stringResource(R.string.designsystem_send)) }
 }
+
+private const val FULL_CIRCLE = 360.0
 
 /** An outlined button that keeps its contrast on an active tile (see [TileColors]). */
 @Composable

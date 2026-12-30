@@ -83,6 +83,17 @@ class NumberSliderTest {
     }
 
     @Test
+    fun `shows the hue in degrees, however the device counts it`() {
+        value = "8256"
+        show(WidgetSpec.ColorSlider(ColorChannel.HUE, 0.0, 1.0, 65535.0))
+
+        compose.onNodeWithText("45°").assertIsDisplayed()
+        setTo(0.5f)
+        // The device still gets its own steps.
+        assertEquals("32768", sent.single().arguments.single())
+    }
+
+    @Test
     fun `colours the track from the lowest to the highest value`() {
         val kelvin = trackColors(WidgetSpec.ColorSlider(ColorChannel.COLOR_TEMPERATURE, 2000.0, 10.0, 6500.0))
         val mired = trackColors(WidgetSpec.ColorSlider(ColorChannel.COLOR_TEMPERATURE, 154.0, 1.0, 500.0))

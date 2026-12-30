@@ -305,11 +305,11 @@
         "alias": { "en": "Reading lamp", "de": "Leselampe" },
         "room": { "en": "Office", "de": "Büro" },
         "group": { "en": "Lights", "de": "Licht" },
-        "setList": "on off pct:slider,0,1,100 ct:colorpicker,CT,2000,10,6500 hue:colorpicker,HUE,0,1,360",
+        "setList": "on off pct:slider,0,1,100 ct:colorpicker,CT,2000,10,6500 hue:colorpicker,HUE,0,1,65535",
         "readingList": "pct ct hue",
         "webCmd": "ct:hue"
       },
-      "readings": { "state": "on", "pct": "80", "ct": "3200", "hue": "210" }
+      "readings": { "state": "on", "pct": "80", "ct": "3200", "hue": "38229" }
     },
     {
       "name": "Office_AirQuality",

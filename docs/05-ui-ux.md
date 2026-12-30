@@ -455,7 +455,7 @@ implements them as a component family of their own (`FhemSlider`).
 | Haptics | Light tick per step if there are at most 20 steps, stronger at min/max |
 | Sending | Default **on release**. Optionally **live**: at most every 300 ms, the last value is guaranteed to be sent on release. Configurable globally and per device |
 | Pending | After release, the thumb stays at the target value and pulses subtly; a faint marker shows the last confirmed value. If the command fails, the thumb goes back |
-| Colours | `colorpicker` CT and HUE show the colours of their values on the track; CT up to 1000 counts as mired and runs from cold to warm |
+| Colours | `colorpicker` CT and HUE show the colours of their values on the track; CT up to 1000 counts as mired and runs from cold to warm. HUE is shown in degrees even if the device counts in other steps, such as 0 to 65535 |
 | Confirmation | Matching event → the thumb "snaps in" with a spring animation. If the device reports a different value, the thumb glides there |
 | Conflicts | While the finger is on the slider, incoming values are not shown |
 | Fine adjustment | − / + buttons and number field in the detail; long press on − / + repeats |
