@@ -502,7 +502,7 @@ device row (room view) this means:
 | Tap on the icon | Command of the `devStateIcon` rule (with a widget → bottom sheet, `noFhemwebLink` → no action) › toggle on `on`/`off` |
 | Name | `alias_<room>` › `alias` › device name |
 | State | `showtime` → "3 min ago" › `STATE` (can be multi-line, all lines are shown); colour from `devStateIcon`/`devStateStyle`; hidden with `hideState` |
-| Controls | `webCmd` with `webCmdLabel` and `cmdIcon` › module `webCmd` › FHEMWEB default › automatic tile type; a switch or the shutter keys sit at the end of the title line. A dimmer without a level slider gets one below ([5.4](#54-tile-types)) |
+| Controls | `webCmd` with `webCmdLabel` and `cmdIcon` › module `webCmd` › FHEMWEB default › automatic tile type; a switch or the shutter keys sit at the end of the title line. A colour is a button with a dot beside the other buttons, without its code; a dimmer without a level slider gets one below ([5.4](#54-tile-types)) |
 | Tap on the row | Device detail |
 
 Further rules:

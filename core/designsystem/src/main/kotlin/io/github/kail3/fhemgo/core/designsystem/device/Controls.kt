@@ -72,8 +72,8 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * Controls of a device row: buttons and switches flow side by side, widgets
- * take a line of their own. A caption (`webCmdLabel`) stands before its
+ * Controls of a device row: buttons, switches and colour pickers flow side by
+ * side, other widgets take a line of their own. A caption (`webCmdLabel`) stands before its
  * control, as in FHEMWEB.
  *
  * @param pending the command sent to the device that it has not confirmed yet.
@@ -88,14 +88,19 @@ fun ControlRows(
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         for (row in rows) {
-            val widgets = row.filterIsInstance<Control.Widget>()
-            val others = row.filter { it !is Control.Widget }
-            if (others.any { it !is Control.Gap || it.caption != null }) {
+            val (inline, blocks) = row.partition { it !is Control.Widget || it.spec is WidgetSpec.ColorPicker }
+            val widgets = blocks.filterIsInstance<Control.Widget>()
+            // Two colours, e.g. of a lamp with two rings, need their names.
+            val nameColors = inline.count { it is Control.Widget } > 1
+            if (inline.any { it !is Control.Gap || it.caption != null }) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
-                    for (control in others) CaptionedControl(control, pending, enabled, onCommand)
+                    for (control in inline) {
+                        val caption = control.caption ?: (control as? Control.Widget)?.setName?.takeIf { nameColors }
+                        CaptionedControl(control, caption, pending, enabled, onCommand)
+                    }
                 }
             }
             for (widget in widgets) {
@@ -115,11 +120,11 @@ fun ControlRows(
 @Composable
 private fun CaptionedControl(
     control: Control,
+    caption: String?,
     pending: DeviceCommand?,
     enabled: Boolean,
     onCommand: (DeviceCommand) -> Unit,
 ) {
-    val caption = control.caption
     if (caption == null) {
         InlineControl(control, pending, enabled, onCommand)
         return
@@ -133,7 +138,7 @@ private fun CaptionedControl(
 
 /**
  * A control that fits into a line, without its caption: button, icon key,
- * switch or gap; widgets are left out.
+ * switch, colour or gap; other widgets are left out.
  */
 @Composable
 internal fun InlineControl(
@@ -147,7 +152,40 @@ internal fun InlineControl(
         is Control.Button -> CommandButton(control, enabled, onCommand, modifier)
         is Control.Toggle -> ToggleSwitch(control, pending, enabled, onCommand, modifier)
         is Control.Gap -> Spacer(modifier.width(48.dp))
-        is Control.Widget -> Unit
+        is Control.Widget -> if (control.spec is WidgetSpec.ColorPicker) {
+            ColorButton(control, enabled, onCommand, modifier)
+        }
+    }
+}
+
+/** The current colour as a dot and the button that opens the colour dialog; only TalkBack reads the colour's code. */
+@Composable
+private fun ColorButton(
+    widget: Control.Widget,
+    enabled: Boolean,
+    onCommand: (DeviceCommand) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val change = stringResource(R.string.designsystem_change)
+    val description = listOfNotNull(widget.caption ?: widget.setName, widget.value, change)
+        .filter { it.isNotBlank() }.joinToString(" ")
+    TileOutlinedButton(
+        onClick = { open = true },
+        enabled = enabled,
+        modifier = modifier.semantics { contentDescription = description },
+    ) {
+        colorOf(widget.value)?.let {
+            Box(Modifier.size(20.dp).background(it, CircleShape))
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(change, maxLines = 1)
+    }
+    if (open) {
+        ColorDialog(widget.value, onDismiss = { open = false }) { color ->
+            open = false
+            onCommand(widget.command(color))
+        }
     }
 }
 
