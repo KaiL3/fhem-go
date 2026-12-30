@@ -1,0 +1,11 @@
+New:
+- Shutters: keys for up, stop and down plus a position slider.
+- Thermostats: − / + and a dial for the target temperature.
+
+Improved:
+- Every dimmer can be dimmed in lists and on tiles.
+- Sliders show what was sent and what the device confirmed; colour gradients for colour temperature and hue.
+- Lamp colour as a button beside on/off.
+
+Fixed:
+- The device detail opened with its header scrolled out of view.

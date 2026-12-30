@@ -1,0 +1,11 @@
+Neu:
+- Rollläden: Tasten für Auf, Stopp, Ab und ein Positionsregler.
+- Thermostate: − / + und ein Drehregler für die Solltemperatur.
+
+Verbessert:
+- Jeder Dimmer lässt sich in Listen und auf Kacheln dimmen.
+- Regler zeigen, was gesendet und was bestätigt ist; Farbverläufe für Farbtemperatur und Farbton.
+- Lampenfarbe als Knopf neben Ein/Aus.
+
+Behoben:
+- Die Geräteansicht öffnete sich mit weggescrolltem Kopfbereich.
