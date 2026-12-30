@@ -67,8 +67,8 @@ import io.github.kail3.fhemgo.core.model.ColorChannel
 import io.github.kail3.fhemgo.core.model.CommandSymbol
 import io.github.kail3.fhemgo.core.model.Control
 import io.github.kail3.fhemgo.core.model.DeviceCommand
+import io.github.kail3.fhemgo.core.model.WidgetMeaning
 import io.github.kail3.fhemgo.core.model.WidgetSpec
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
@@ -105,11 +105,17 @@ fun ControlRows(
             }
             for (widget in widgets) {
                 WidgetControl(
-                    label = widget.caption ?: widget.setName.takeIf { it.isNotEmpty() && it != "state" },
+                    label = widget.caption ?: when (widget.meaning) {
+                        WidgetMeaning.Brightness -> stringResource(R.string.designsystem_brightness)
+                        WidgetMeaning.Position -> stringResource(R.string.designsystem_position)
+                        null -> widget.setName.takeIf { it.isNotEmpty() && it != "state" }
+                    },
                     spec = widget.spec,
                     value = widget.value,
                     enabled = enabled,
                     onSend = { onCommand(widget.command(it)) },
+                    pendingValue = pending?.takeIf { it.name == widget.setName }?.arguments?.singleOrNull(),
+                    isPercent = widget.meaning != null,
                 )
             }
         }
@@ -293,6 +299,9 @@ fun readableCommand(command: String): String {
 /**
  * The control for one widget specification (docs/05-ui-ux.md, 5.6).
  * [onSend] gets the value to send; [value] is the current value.
+ *
+ * @param pendingValue the value sent that the device has not confirmed yet; a slider stays there.
+ * @param isPercent shows the value of a slider in percent of its range.
  */
 @Composable
 fun WidgetControl(
@@ -302,12 +311,15 @@ fun WidgetControl(
     enabled: Boolean,
     onSend: (String) -> Unit,
     modifier: Modifier = Modifier,
+    pendingValue: String? = null,
+    isPercent: Boolean = false,
 ) {
     when (spec) {
         is WidgetSpec.Slider, is WidgetSpec.SelectNumbers, is WidgetSpec.Knob ->
-            NumberSlider(label, value, spec.valueScale(), enabled, onSend, modifier)
+            NumberSlider(label, value, spec.valueScale(), enabled, onSend, modifier, pendingValue, isPercent)
         is WidgetSpec.ColorSlider -> NumberSlider(
-            label, value, spec.valueScale(), enabled, onSend, modifier,
+            label, value, spec.valueScale(), enabled, onSend, modifier, pendingValue, isPercent,
+            trackColors = trackColors(spec),
             unit = when (spec.channel) {
                 ColorChannel.COLOR_TEMPERATURE -> if (spec.max < 1000) " mired" else " K"
                 ColorChannel.BRIGHTNESS -> ""
@@ -317,7 +329,9 @@ fun WidgetControl(
         is WidgetSpec.Select -> SelectControl(label, spec.options, value, enabled, onSend, modifier)
         is WidgetSpec.Toggle -> ToggleControl(label, spec, value, enabled, onSend, modifier)
         is WidgetSpec.IconSwitch -> SelectControl(label, spec.states.map { it.value }, value, enabled, onSend, modifier)
-        is WidgetSpec.Shutter -> NumberSlider(label, value, ValueScale(0.0, 1.0, 100.0, 0), enabled, onSend, modifier)
+        is WidgetSpec.Shutter -> NumberSlider(
+            label, value, ValueScale(0.0, 1.0, 100.0, 0), enabled, onSend, modifier, pendingValue, isPercent,
+        )
         WidgetSpec.NoArg -> TileOutlinedButton(onClick = { onSend("") }, enabled = enabled, modifier = modifier) {
             Text(label ?: stringResource(R.string.designsystem_send))
         }
@@ -349,52 +363,6 @@ private fun ToggleControl(
 /** The numeric part of a value, as FHEMWEB does: everything but digits, sign and point is removed. */
 fun numericValue(value: String?): Double? =
     value?.let { Regex("-?\\d+(?:[.,]\\d+)?").find(it)?.value?.replace(',', '.')?.toDoubleOrNull() }
-
-@Composable
-private fun NumberSlider(
-    label: String?,
-    value: String?,
-    scale: ValueScale?,
-    enabled: Boolean,
-    onSend: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    unit: String = "",
-) {
-    if (scale == null) return
-    val current = scale.toPosition(numericValue(value) ?: scale.min)
-    var dragging by remember { mutableStateOf(false) }
-    var position by remember { mutableFloatStateOf(current) }
-    // While the finger is on the slider, incoming values are not shown (docs/05-ui-ux.md, 5.5).
-    if (!dragging && abs(position - current) > 0.0001f) position = current
-    val text = scale.textAt(position) + unit
-    val stepCount = if (scale.step > 0 && !scale.logarithmic) {
-        ((scale.max - scale.min) / scale.step).roundToInt() - 1
-    } else {
-        0
-    }
-
-    Column(modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label.orEmpty(), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-            Text(text, style = MaterialTheme.typography.labelLarge)
-        }
-        FhemSlider(
-            value = position,
-            onValueChange = {
-                dragging = true
-                position = it
-            },
-            onValueChangeFinished = {
-                dragging = false
-                onSend(scale.textAt(position))
-            },
-            enabled = enabled,
-            steps = if (stepCount in 1..100) stepCount else 0,
-            colors = if (stepCount < MAX_TICKED_STEPS) tileSliderColors() else tileSliderColors().withoutTicks(),
-            modifier = Modifier.semantics { contentDescription = listOfNotNull(label, text).joinToString(" ") },
-        )
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -629,9 +597,6 @@ private fun TileOutlinedButton(
         content = content,
     )
 }
-
-/** Up to this many steps a slider shows tick marks; more would merge into a line (docs/05-ui-ux.md, 5.5). */
-private const val MAX_TICKED_STEPS = 20
 
 /** Material slider driven by a plain value, on top of the [SliderState] API. */
 @Composable

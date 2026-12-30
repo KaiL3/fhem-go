@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import io.github.kail3.fhemgo.core.designsystem.device.SendButton
 import io.github.kail3.fhemgo.core.designsystem.device.WidgetControl
 import io.github.kail3.fhemgo.core.model.Device
+import io.github.kail3.fhemgo.core.model.DeviceCommand
 import io.github.kail3.fhemgo.core.model.SetCommand
 import io.github.kail3.fhemgo.core.model.WidgetSpec
 
@@ -52,6 +53,7 @@ internal fun CommandPicker(
     enabled: Boolean,
     onSend: (command: String, value: String) -> Unit,
     modifier: Modifier = Modifier,
+    pending: DeviceCommand? = null,
 ) {
     if (commands.isEmpty()) return
     var selectedName by rememberSaveable(device.name) { mutableStateOf(commands.first().name) }
@@ -105,7 +107,10 @@ internal fun CommandPicker(
             }
             // A control of its own per command: slider position and typed text do not carry over.
             key(selected.name) {
-                CommandInput(selected, commandValue(device, selected.name), enabled) { onSend(selected.name, it) }
+                val pendingValue = pending?.takeIf { it.name == selected.name }?.arguments?.singleOrNull()
+                CommandInput(selected, commandValue(device, selected.name), pendingValue, enabled) {
+                    onSend(selected.name, it)
+                }
             }
         }
     }
@@ -113,12 +118,25 @@ internal fun CommandPicker(
 
 /** The control for the value of [command]; single-line text is entered in place, not in a dialog. */
 @Composable
-private fun CommandInput(command: SetCommand, value: String?, enabled: Boolean, onSend: (String) -> Unit) {
+private fun CommandInput(
+    command: SetCommand,
+    value: String?,
+    pendingValue: String?,
+    enabled: Boolean,
+    onSend: (String) -> Unit,
+) {
     val spec = command.widget
     if (spec == WidgetSpec.FreeText || spec is WidgetSpec.TextField && !spec.isMultiline) {
         TextInput(value, enabled, onSend)
     } else {
-        WidgetControl(label = null, spec = spec, value = value, enabled = enabled, onSend = onSend)
+        WidgetControl(
+            label = null,
+            spec = spec,
+            value = value,
+            enabled = enabled,
+            onSend = onSend,
+            pendingValue = pendingValue,
+        )
     }
 }
 

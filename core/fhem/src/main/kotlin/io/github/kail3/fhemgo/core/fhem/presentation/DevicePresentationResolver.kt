@@ -10,6 +10,7 @@ import io.github.kail3.fhemgo.core.model.IconAction
 import io.github.kail3.fhemgo.core.model.SetCommand
 import io.github.kail3.fhemgo.core.model.StateIcon
 import io.github.kail3.fhemgo.core.model.TileType
+import io.github.kail3.fhemgo.core.model.WidgetMeaning
 import io.github.kail3.fhemgo.core.model.WidgetSpec
 import io.github.kail3.fhemgo.core.model.displayName
 import io.github.kail3.fhemgo.core.model.numberRange
@@ -129,8 +130,8 @@ object DevicePresentationResolver {
                 .filter { it.isNotEmpty() }
         }
         val level = when (tileType) {
-            TileType.Dimmer -> level(device, sets, plainState, LEVEL_SETS)
-            TileType.Shutter -> level(device, sets, plainState, POSITION_SETS)
+            TileType.Dimmer -> level(device, sets, plainState, LEVEL_SETS, WidgetMeaning.Brightness)
+            TileType.Shutter -> level(device, sets, plainState, POSITION_SETS, WidgetMeaning.Position)
             else -> null
         }
         if (level != null && rows.none { row -> row.any { it.isLevelControl() } }) rows = rows + listOf(listOf(level))
@@ -157,18 +158,28 @@ object DevicePresentationResolver {
      * widget or, as some shutter modules have it, a list of numbers. The value
      * is the reading of the same name, otherwise a state such as `dim 40` or `40 %`.
      */
-    private fun level(device: Device, sets: List<SetCommand>, state: String, names: List<String>): Control.Widget? {
+    private fun level(
+        device: Device,
+        sets: List<SetCommand>,
+        state: String,
+        names: List<String>,
+        meaning: WidgetMeaning,
+    ): Control.Widget? {
         val command = names.firstNotNullOfOrNull { name ->
             sets.firstOrNull { it.name.equals(name, ignoreCase = true) }
                 ?.let { set -> set.widget.asSlider()?.let { SetCommand(set.name, it) } }
         } ?: return null
         val value = device.readings[command.name]?.value ?: LEVEL_STATE.matchEntire(state)?.groupValues?.get(1)
-        return Control.Widget(caption = null, device.name, command.name, command.widget, value)
+        return Control.Widget(caption = null, device.name, command.name, command.widget, value, meaning)
     }
 
+    /** A numeric widget as it is, a list of nothing but evenly spaced numbers as a slider; null for others. */
     private fun WidgetSpec.asSlider(): WidgetSpec? = when {
         isNumeric() -> this
-        this is WidgetSpec.Select -> numberRange()?.let { WidgetSpec.Slider(it.min, it.step, it.max, it.decimals > 0) }
+        this is WidgetSpec.Select && options.all { it.toDoubleOrNull() != null } -> numberRange()?.let { range ->
+            // The slider must send exactly the listed values.
+            WidgetSpec.Slider(range.min, range.step, range.max, range.decimals > 0).takeIf { it.numberRange() == range }
+        }
         else -> null
     }
 
@@ -302,7 +313,8 @@ object DevicePresentationResolver {
     /**
      * FHEMWEB widgets that set the look themselves (docs/05-ui-ux.md, 5.6):
      * `uzsuToggle` becomes a switch, `iconSwitch` an icon key, `shutter_v`
-     * and `shutter_h` the shutter keys and a position slider.
+     * and `shutter_h` the shutter keys and a position slider. A longer list
+     * of evenly spaced numbers becomes a slider too.
      */
     private fun fromWidget(device: Device, control: Control): List<Control> {
         if (control !is Control.Widget) return listOf(control)
@@ -317,6 +329,10 @@ object DevicePresentationResolver {
             )
             is WidgetSpec.IconSwitch -> listOfNotNull(iconSwitch(control, spec))
             is WidgetSpec.Shutter -> shutter(device, control, spec)
+            // A few values stay buttons side by side.
+            is WidgetSpec.Select -> listOf(
+                if (spec.options.size > MAX_OPTION_BUTTONS) control.copy(spec = spec.asSlider() ?: spec) else control,
+            )
             else -> listOf(control)
         }
     }
@@ -522,6 +538,8 @@ object DevicePresentationResolver {
     /** Commands for the level of a dimmer; the first one a device has is used. */
     private val LEVEL_SETS = listOf("pct", "dim", "level", "brightness", "bri")
     private val LEVEL_STATE = Regex("""(?:dim)?\s*(\d+(?:[.,]\d+)?)\s*%?""", RegexOption.IGNORE_CASE)
+
+    private const val MAX_OPTION_BUTTONS = 4
 
     /** Commands for the position of a shutter; the first one a device has is used. */
     private val POSITION_SETS = listOf("pct", "position")

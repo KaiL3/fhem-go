@@ -429,8 +429,9 @@ implements them as a component family of their own (`FhemSlider`).
 </p>
 
 1. **Row slider** in lists (room view).
-2. **While dragging:** the handle becomes narrow, a value bubble shows the
-   target value.
+2. **While dragging:** the handle becomes narrow, the value at the end of the
+   label line grows. The mockup shows a value bubble instead; it would cover
+   the buttons above.
 3. **Pending:** the handle pulses until the event confirms it; a thin mark
    shows the last confirmed value.
 4. **With steps** (`selectnumbers`, `step`): tick marks, snapping.
@@ -448,11 +449,13 @@ implements them as a component family of their own (`FhemSlider`).
 |--------|------------|
 | Value range | `min`, `step`, `max` from the widget specification; decimals derived from `step` (as in `fhemweb.js`), floating point with `,1` |
 | Current value | Reading with the same name as the set (`pct` → `pct`); on tiles otherwise the numeric part of `STATE`, as in FHEMWEB's room view, in the device detail otherwise none, as in FHEMWEB's detail view; non-numeric characters are removed as in FHEMWEB; outside the range → clamp to the limit |
-| Steps | Snap to `step`; tick marks visible if there are at most 20 steps |
-| Value display | While dragging, a value bubble above the thumb, with unit if known (°C, %, K) |
-| Haptics | Light tick per step, stronger at min/max |
+| Steps | Snap to `step`; tick marks visible if there are at most 20 steps. A list of more than four evenly spaced numbers in `webCmd`, such as `0,10,20,…,100`, is a slider too; shorter lists stay buttons, lists with other values a menu |
+| Name | The `webCmdLabel`, otherwise the command. Only a slider the app adds itself ([5.4](#54-tile-types)) is called brightness or position and shows percent |
+| Value display | At the end of the label line, larger while dragging, with unit if known (%, K, °) |
+| Haptics | Light tick per step if there are at most 20 steps, stronger at min/max |
 | Sending | Default **on release**. Optionally **live**: at most every 300 ms, the last value is guaranteed to be sent on release. Configurable globally and per device |
-| Pending | After release, the thumb stays at the target value and pulses subtly; a faint marker shows the last confirmed value |
+| Pending | After release, the thumb stays at the target value and pulses subtly; a faint marker shows the last confirmed value. If the command fails, the thumb goes back |
+| Colours | `colorpicker` CT and HUE show the colours of their values on the track; CT up to 1000 counts as mired and runs from cold to warm |
 | Confirmation | Matching event → the thumb "snaps in" with a spring animation. If the device reports a different value, the thumb glides there |
 | Conflicts | While the finger is on the slider, incoming values are not shown |
 | Fine adjustment | − / + buttons and number field in the detail; long press on − / + repeats |

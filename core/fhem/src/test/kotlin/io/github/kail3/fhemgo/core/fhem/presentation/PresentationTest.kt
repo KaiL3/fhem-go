@@ -14,6 +14,7 @@ import io.github.kail3.fhemgo.core.model.Reading
 import io.github.kail3.fhemgo.core.model.RoomOutline
 import io.github.kail3.fhemgo.core.model.StateIcon
 import io.github.kail3.fhemgo.core.model.TileType
+import io.github.kail3.fhemgo.core.model.WidgetMeaning
 import io.github.kail3.fhemgo.core.model.WidgetSpec
 import io.github.kail3.fhemgo.core.model.numberRange
 import io.github.kail3.fhemgo.core.model.displayName
@@ -428,6 +429,7 @@ class PresentationTest {
         val plain = shutter(sets)
         assertEquals(upStopDown, plain.keys())
         assertEquals("40", (plain.controlRows.single().single() as Control.Widget).value)
+        assertEquals(WidgetMeaning.Position, (plain.controlRows.single().single() as Control.Widget).meaning)
         // Dragging across a 1×1 tile is for dimmers only.
         assertNull(plain.level)
         // With webCmd it looks the same; its other entries stay below.
@@ -441,6 +443,22 @@ class PresentationTest {
         assertEquals(listOf(listOf("position")), openClose.below())
         val renamed = shutter(sets, "eventMap" to "/up:hoch/down:runter/")
         assertEquals(listOf("hoch", "stop", "runter"), renamed.keys().map { it.first })
+    }
+
+    @Test
+    fun `turns a longer list of evenly spaced numbers into a slider`() {
+        fun control(list: String, vararg attributes: Pair<String, String>) = DevicePresentationResolver.resolve(
+            synthetic("value:$list", attributes = mapOf("webCmd" to "value", *attributes)),
+        ).controlRows.single().single() as Control.Widget
+
+        assertEquals(WidgetSpec.Slider(0.0, 10.0, 40.0, isFloat = false), control("0,10,20,30,40").spec)
+        assertEquals(WidgetSpec.Slider(1.0, 0.5, 3.0, isFloat = true), control("1.0,1.5,2.0,2.5,3.0").spec)
+        // The app's own sliders have a readable name, those of webCmd keep FHEM's.
+        assertNull(control("0,10,20,30,40").meaning)
+        // Few values, other values, uneven steps, or numbers a slider would write differently: as in FHEMWEB.
+        for (list in listOf("1,2,3", "off,10,20,30,40", "0,10,20,50,100", "1.00,2.00,3.00,4.00,5.00")) {
+            assertTrue(control(list).spec is WidgetSpec.Select, list)
+        }
     }
 
     @Test

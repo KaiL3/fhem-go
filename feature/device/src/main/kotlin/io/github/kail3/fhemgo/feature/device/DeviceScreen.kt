@@ -161,6 +161,7 @@ fun DeviceScreen(
                         enabled = enabled,
                         onSend = { command, value -> viewModel.send(DeviceCommand(name, command, listOf(value))) },
                         modifier = Modifier.padding(bottom = 8.dp),
+                        pending = pending[name],
                     )
                 }
             }

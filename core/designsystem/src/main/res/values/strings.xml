@@ -18,4 +18,5 @@
   <string name="designsystem_actual_value">Actual %1$s°</string>
   <string name="designsystem_target_lower">Lower the target</string>
   <string name="designsystem_target_raise">Raise the target</string>
+  <string name="designsystem_position">Position</string>
 </resources>

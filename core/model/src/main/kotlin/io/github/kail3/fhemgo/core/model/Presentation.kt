@@ -128,7 +128,8 @@ sealed interface Control {
      * A control for a set command with a widget. [setName] is empty for a
      * command without a name, whose value is sent as `set <device> <value>`.
      * [value] is the current value: the reading of the same name, otherwise
-     * the state.
+     * the state. [meaning] is set for a slider the app adds itself, which
+     * then has a readable name instead of [setName].
      */
     data class Widget(
         override val caption: String?,
@@ -136,6 +137,7 @@ sealed interface Control {
         val setName: String,
         val spec: WidgetSpec,
         val value: String?,
+        val meaning: WidgetMeaning? = null,
     ) : Control {
         fun command(newValue: String): DeviceCommand = DeviceCommand(device, setName, listOf(newValue))
     }
@@ -172,6 +174,9 @@ sealed interface Control {
     /** An entry consisting of a single space: an empty cell, after its [caption] if any. */
     data class Gap(override val caption: String? = null) : Control
 }
+
+/** What a slider sets that the app adds to a dimmer or a shutter; both are shown in percent. */
+enum class WidgetMeaning { Brightness, Position }
 
 /** Icons of the shutter keys (▲ ■ ▼). */
 enum class CommandSymbol { Up, Stop, Down }
