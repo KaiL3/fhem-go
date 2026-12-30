@@ -45,7 +45,8 @@ val DEVICE_TILE_MIN_HEIGHT = 120.dp
  * state icon, name, room and the first line of the state. A tap runs
  * FHEMWEB's icon command, like a tap on the icon of a [DeviceRow]; where
  * there is none, or while not connected, it opens the device detail. A long
- * press always opens the detail.
+ * press always opens the detail. Dragging across the tile of a dimmer dims it
+ * ([LevelControl]).
  *
  * @param room the room shown below the name; null shows none.
  * @param pendingCommand the command sent to the device that it has not confirmed yet.
@@ -73,6 +74,8 @@ fun DeviceTile(
     val staleText = stringResource(R.string.designsystem_stale)
     val stale = LocalDataStale.current
     val shape = MaterialTheme.shapes.extraLarge
+    val fillColor = content.copy(alpha = LEVEL_FILL_ALPHA)
+    val level = rememberLevelControl(presentation, pendingCommand, enabled, fillColor, onCommand)
     Card(
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = container, contentColor = content),
@@ -92,10 +95,12 @@ fun DeviceTile(
                     pending -> stateDescription = pendingText
                     stale -> stateDescription = staleText
                 }
+                level?.semantics(this)
             },
     ) {
         Column(
-            Modifier
+            (level?.modifier ?: Modifier)
+                .fillMaxWidth()
                 .heightIn(min = DEVICE_TILE_MIN_HEIGHT)
                 .padding(12.dp),
             verticalArrangement = Arrangement.SpaceBetween,
@@ -136,7 +141,7 @@ fun DeviceTile(
                 }
             }
             Text(
-                presentation.stateLines.firstOrNull().orEmpty(),
+                level?.text ?: presentation.stateLines.firstOrNull().orEmpty(),
                 style = MaterialTheme.typography.titleLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

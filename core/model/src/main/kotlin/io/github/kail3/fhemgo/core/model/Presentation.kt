@@ -63,11 +63,18 @@ data class DevicePresentation(
     val titleControls: List<Control>,
     /**
      * Controls from `webCmd`, split into rows by `webCmdLabel`, without
-     * [titleControls]; controls in the title line show no caption.
+     * [titleControls]; controls in the title line show no caption. The last
+     * row of a dimmer is the slider for its [level] if `webCmd` has none.
      */
     val controlRows: List<List<Control>>,
     /** Whether the state means "on/active", for the tile colour. */
     val isActive: Boolean,
+    /**
+     * The level of a dimmer: on a 1×1 tile, dragging sets it and the fill
+     * shows it (docs/05-ui-ux.md, 5.4). Its value is null if the device does
+     * not report one; null for other devices.
+     */
+    val level: Control.Widget? = null,
 )
 
 /**

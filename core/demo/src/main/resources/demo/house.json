@@ -204,6 +204,19 @@
       "curves": { "temperature": "indoorTemperature", "humidity": "indoorHumidity" }
     },
     {
+      "name": "Bedroom_CeilingLight",
+      "type": "dummy",
+      "behaviour": "dimmer",
+      "attributes": {
+        "alias": { "en": "Ceiling light", "de": "Deckenlicht" },
+        "room": { "en": "Bedroom", "de": "Schlafzimmer" },
+        "group": { "en": "Lights", "de": "Licht" },
+        "setList": "on off pct:slider,0,1,100",
+        "readingList": "pct"
+      },
+      "readings": { "state": "on", "pct": "60" }
+    },
+    {
       "name": "Bedroom_BedsideLamp",
       "type": "dummy",
       "attributes": {

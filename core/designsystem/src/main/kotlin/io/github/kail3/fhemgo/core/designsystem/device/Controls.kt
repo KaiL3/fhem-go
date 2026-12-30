@@ -69,8 +69,6 @@ import io.github.kail3.fhemgo.core.model.Control
 import io.github.kail3.fhemgo.core.model.DeviceCommand
 import io.github.kail3.fhemgo.core.model.WidgetSpec
 import kotlin.math.abs
-import kotlin.math.log10
-import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /**
@@ -267,12 +265,10 @@ fun WidgetControl(
     modifier: Modifier = Modifier,
 ) {
     when (spec) {
-        is WidgetSpec.Slider -> NumberSlider(label, value, spec.min, spec.step, spec.max, decimals(spec.step, spec.isFloat), enabled, onSend, modifier)
-        is WidgetSpec.SelectNumbers ->
-            NumberSlider(label, value, spec.min, spec.step, spec.max, spec.decimals, enabled, onSend, modifier, logarithmic = spec.isLogarithmic)
-        is WidgetSpec.Knob -> NumberSlider(label, value, spec.min, spec.step, spec.max, decimals(spec.step, false), enabled, onSend, modifier)
+        is WidgetSpec.Slider, is WidgetSpec.SelectNumbers, is WidgetSpec.Knob ->
+            NumberSlider(label, value, spec.valueScale(), enabled, onSend, modifier)
         is WidgetSpec.ColorSlider -> NumberSlider(
-            label, value, spec.min, spec.step, spec.max, decimals(spec.step, false), enabled, onSend, modifier,
+            label, value, spec.valueScale(), enabled, onSend, modifier,
             unit = when (spec.channel) {
                 ColorChannel.COLOR_TEMPERATURE -> if (spec.max < 1000) " mired" else " K"
                 ColorChannel.BRIGHTNESS -> ""
@@ -282,7 +278,7 @@ fun WidgetControl(
         is WidgetSpec.Select -> SelectControl(label, spec.options, value, enabled, onSend, modifier)
         is WidgetSpec.Toggle -> ToggleControl(label, spec, value, enabled, onSend, modifier)
         is WidgetSpec.IconSwitch -> SelectControl(label, spec.states.map { it.value }, value, enabled, onSend, modifier)
-        is WidgetSpec.Shutter -> NumberSlider(label, value, 0.0, 1.0, 100.0, 0, enabled, onSend, modifier)
+        is WidgetSpec.Shutter -> NumberSlider(label, value, ValueScale(0.0, 1.0, 100.0, 0), enabled, onSend, modifier)
         WidgetSpec.NoArg -> TileOutlinedButton(onClick = { onSend("") }, enabled = enabled, modifier = modifier) {
             Text(label ?: stringResource(R.string.designsystem_send))
         }
@@ -311,12 +307,6 @@ private fun ToggleControl(
     }
 }
 
-private fun decimals(step: Double, isFloat: Boolean): Int {
-    if (!isFloat && step == step.roundToInt().toDouble()) return 0
-    val text = step.toBigDecimal().stripTrailingZeros().toPlainString()
-    return text.substringAfter('.', "").length.coerceIn(if (isFloat) 1 else 0, 3)
-}
-
 /** The numeric part of a value, as FHEMWEB does: everything but digits, sign and point is removed. */
 fun numericValue(value: String?): Double? =
     value?.let { Regex("-?\\d+(?:[.,]\\d+)?").find(it)?.value?.replace(',', '.')?.toDoubleOrNull() }
@@ -325,36 +315,24 @@ fun numericValue(value: String?): Double? =
 private fun NumberSlider(
     label: String?,
     value: String?,
-    min: Double,
-    step: Double,
-    max: Double,
-    decimals: Int,
+    scale: ValueScale?,
     enabled: Boolean,
     onSend: (String) -> Unit,
     modifier: Modifier = Modifier,
     unit: String = "",
-    logarithmic: Boolean = false,
 ) {
-    if (max <= min) return
-    val current = (numericValue(value) ?: min).coerceIn(min, max)
-    // Position 0..1 on the track; logarithmic scales spread the low values.
-    fun toPosition(v: Double): Float = if (logarithmic && min > 0) {
-        ((log10(v) - log10(min)) / (log10(max) - log10(min))).toFloat()
-    } else {
-        ((v - min) / (max - min)).toFloat()
-    }
-    fun fromPosition(p: Float): Double {
-        val raw = if (logarithmic && min > 0) 10.0.pow(log10(min) + p * (log10(max) - log10(min))) else min + p * (max - min)
-        val snapped = if (step > 0) min + ((raw - min) / step).roundToInt() * step else raw
-        return snapped.coerceIn(min, max)
-    }
+    if (scale == null) return
+    val current = scale.toPosition(numericValue(value) ?: scale.min)
     var dragging by remember { mutableStateOf(false) }
-    var position by remember { mutableFloatStateOf(toPosition(current)) }
+    var position by remember { mutableFloatStateOf(current) }
     // While the finger is on the slider, incoming values are not shown (docs/05-ui-ux.md, 5.5).
-    if (!dragging && abs(position - toPosition(current)) > 0.0001f) position = toPosition(current)
-    val shown = fromPosition(position)
-    val text = format(shown, decimals) + unit
-    val stepCount = if (step > 0 && !logarithmic) ((max - min) / step).roundToInt() - 1 else 0
+    if (!dragging && abs(position - current) > 0.0001f) position = current
+    val text = scale.textAt(position) + unit
+    val stepCount = if (scale.step > 0 && !scale.logarithmic) {
+        ((scale.max - scale.min) / scale.step).roundToInt() - 1
+    } else {
+        0
+    }
 
     Column(modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -369,7 +347,7 @@ private fun NumberSlider(
             },
             onValueChangeFinished = {
                 dragging = false
-                onSend(format(fromPosition(position), decimals))
+                onSend(scale.textAt(position))
             },
             enabled = enabled,
             steps = if (stepCount in 1..100) stepCount else 0,
@@ -378,9 +356,6 @@ private fun NumberSlider(
         )
     }
 }
-
-private fun format(value: Double, decimals: Int): String =
-    if (decimals == 0) value.roundToInt().toString() else "%.${decimals}f".format(java.util.Locale.ROOT, value)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

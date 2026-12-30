@@ -119,6 +119,8 @@ object DevicePresentationResolver {
             rows = rows.map { row -> row.filter { control -> title.none { it === control } } }
                 .filter { it.isNotEmpty() }
         }
+        val level = if (tileType == TileType.Dimmer) level(device, sets, plainState) else null
+        if (level != null && rows.none { row -> row.any { it.isLevelSlider() } }) rows = rows + listOf(listOf(level))
         return DevicePresentation(
             name = device.name,
             displayName = device.displayName(room),
@@ -130,8 +132,25 @@ object DevicePresentationResolver {
             titleControls = title,
             controlRows = rows,
             isActive = isActive(tileType, plainState, onText, offText),
+            level = level,
         )
     }
+
+    /**
+     * The level control of a dimmer (docs/05-ui-ux.md, 5.4). The value is the
+     * reading of the same name, otherwise a state such as `dim 40` or `40 %`.
+     */
+    private fun level(device: Device, sets: List<SetCommand>, state: String): Control.Widget? {
+        val command = LEVEL_SETS.firstNotNullOfOrNull { name ->
+            sets.firstOrNull { it.name.equals(name, ignoreCase = true) && it.widget.isNumeric() }
+        } ?: return null
+        val value = device.readings[command.name]?.value ?: LEVEL_STATE.matchEntire(state)?.groupValues?.get(1)
+        return Control.Widget(caption = null, device.name, command.name, command.widget, value)
+    }
+
+    /** Whether `webCmd` already brings a slider for the level, whichever of the level commands it uses. */
+    private fun Control.isLevelSlider(): Boolean =
+        this is Control.Widget && setName.lowercase() in LEVEL_SETS && spec.isNumeric()
 
     /**
      * `PossibleSets` with `widgetOverride` of the FHEMWEB instance first, then
@@ -454,7 +473,9 @@ object DevicePresentationResolver {
 
     private val numericZero = Regex("""(?:dim)?0+(?:[.,]0+)?\s*%?""")
 
-    private val LEVEL_SETS = setOf("pct", "dim", "brightness", "level", "bri")
+    /** Commands for the level of a dimmer; the first one a device has is used. */
+    private val LEVEL_SETS = listOf("pct", "dim", "level", "brightness", "bri")
+    private val LEVEL_STATE = Regex("""(?:dim)?\s*(\d+(?:[.,]\d+)?)\s*%?""", RegexOption.IGNORE_CASE)
     private val SHUTTER_SYMBOLS = mapOf(
         "up" to CommandSymbol.Up,
         "open" to CommandSymbol.Up,

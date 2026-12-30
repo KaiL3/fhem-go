@@ -358,6 +358,54 @@ class PresentationTest {
         )
     }
 
+    // --- Controls by tile type (docs/05-ui-ux.md, 5.4) ---
+
+    @Test
+    fun `gives a dimmer a slider for its level unless webCmd has one`() {
+        val dimmer = synthetic(
+            "on:noArg off:noArg pct:slider,0,1,100 rgb:colorpicker,RGB",
+            state = "on",
+            readings = mapOf("pct" to "35"),
+        )
+        fun rows(vararg attributes: Pair<String, String>) =
+            DevicePresentationResolver.resolve(dimmer.copy(attributes = mapOf(*attributes))).controlRows
+                .map { row -> row.map { (it as? Control.Widget)?.setName ?: (it as Control.Button).label } }
+
+        val level = DevicePresentationResolver.resolve(dimmer).level
+        assertEquals("35", level?.value)
+        assertEquals(DeviceCommand("Test", "pct", listOf("40")), level?.command("40"))
+        // FHEM's own controls stay; the slider goes below them.
+        assertEquals(listOf(listOf("on", "off"), listOf("pct")), rows())
+        assertEquals(listOf(listOf("on", "off", "rgb"), listOf("pct")), rows("webCmd" to "on:off:rgb"))
+        assertEquals(
+            listOf(listOf("pct 50"), listOf("pct")),
+            rows("webCmd" to "pct 50", "devStateIcon" to "on:light_on"),
+        )
+        assertEquals(listOf(listOf("pct", "on", "off")), rows("webCmd" to "pct:on:off"))
+
+        assertNull(DevicePresentationResolver.resolve(synthetic("on:noArg off:noArg", state = "on")).level)
+    }
+
+    @Test
+    fun `takes the level of a dimmer from its state if there is no reading`() {
+        fun level(state: String) =
+            DevicePresentationResolver.resolve(synthetic("on:noArg off:noArg dim:slider,0,1,99", state = state)).level
+
+        assertEquals("40", level("dim 40")?.value)
+        assertEquals("18", level("dim18%")?.value)
+        // Other states name no level, but the lamp can still be dimmed.
+        assertEquals("dim", level("on")?.setName)
+        assertNull(level("on")?.value)
+        assertNull(level("on-for-timer 600")?.value)
+    }
+
+    @Test
+    fun `prefers percent to the raw brightness of a dimmer`() {
+        val device = synthetic("on:noArg off:noArg bri:slider,0,1,254 pct:slider,0,1,100")
+
+        assertEquals("pct", DevicePresentationResolver.resolve(device).level?.setName)
+    }
+
     // --- App-style controls (docs/05-ui-ux.md, 5.6) ---
 
     @Test
@@ -544,7 +592,7 @@ class PresentationTest {
                     attributes = mapOf("webCmd" to override.substringBefore(':'), "widgetOverride" to override),
                     readings = mapOf("pct" to "30"),
                 ),
-            ).controlRows.single().single() as Control.Button
+            ).controlRows.first().single() as Control.Button
 
         // As DOIF writes it: each value is followed by the icon of the other state.
         assertEquals(DeviceCommand("Test", "", listOf("off")), key("on").command)

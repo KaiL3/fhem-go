@@ -374,6 +374,29 @@ the state icon ([5.6](#56-mapping-fhem-widgets)).
 assistant modules (e.g. `gassistant`, `RHASSPY`) and is then a very good
 signal.
 
+**So far** the switch and the dimmer are done; shutters and thermostats
+follow ([roadmap](07-roadmap.md)):
+
+- **Tap** on the icon toggles, on a row as on a 1×1 tile, where the whole tile
+  is the icon. That is FHEMWEB's default for every device with `on` and `off`
+  ([5.6](#56-mapping-fhem-widgets)).
+- **Row of a dimmer:** a slider for the level stands below the other controls,
+  unless `webCmd` already has a slider for one of the level commands below.
+  Everything FHEM sets, such as `webCmd` and `devStateIcon`, stays; the app
+  only adds the slider.
+- **1×1 tile of a dimmer:** it has no room for a slider, so dragging
+  horizontally across the tile changes the level from where it is; the whole
+  width is the whole range. It is sent when the finger is lifted. Back at the
+  start, or if the system takes over the gesture, nothing is sent. Vertical and
+  slanted movements scroll. The fill shows the level, for a lamp that is off
+  nothing. While dragging and until FHEM confirms the command, the level in
+  percent stands in place of the state. TalkBack reads and changes the level
+  like that of a slider.
+- **Level command:** the first of `pct`, `dim`, `level`, `brightness` and `bri`
+  with a numeric widget. The current level is the reading of the same name,
+  otherwise a state such as `dim 40` or `40 %`; without either the tile has no
+  fill, and dragging a lamp that is on starts at the top.
+
 ## 5.5 Sliders
 
 Sliders are the most important control after the switch. The design system
@@ -479,7 +502,7 @@ device row (room view) this means:
 | Tap on the icon | Command of the `devStateIcon` rule (with a widget → bottom sheet, `noFhemwebLink` → no action) › toggle on `on`/`off` |
 | Name | `alias_<room>` › `alias` › device name |
 | State | `showtime` → "3 min ago" › `STATE` (can be multi-line, all lines are shown); colour from `devStateIcon`/`devStateStyle`; hidden with `hideState` |
-| Controls | `webCmd` with `webCmdLabel` and `cmdIcon` › module `webCmd` › FHEMWEB default › automatic tile type; a switch or the shutter keys sit at the end of the title line |
+| Controls | `webCmd` with `webCmdLabel` and `cmdIcon` › module `webCmd` › FHEMWEB default › automatic tile type; a switch or the shutter keys sit at the end of the title line. A dimmer without a level slider gets one below ([5.4](#54-tile-types)) |
 | Tap on the row | Device detail |
 
 Further rules:

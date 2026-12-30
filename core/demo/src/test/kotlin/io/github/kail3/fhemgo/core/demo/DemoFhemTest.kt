@@ -148,6 +148,14 @@ class DemoFhemTest {
     }
 
     @Test
+    fun `has a dimmer whose slider comes from its tile type`() = runTest {
+        val light = DevicePresentationResolver.resolve(device("Bedroom_CeilingLight"))
+
+        assertEquals("60", light.level?.value)
+        assertEquals(light.level, light.controlRows.last().single())
+    }
+
+    @Test
     fun `a shutter moves ten percent per second`() = runTest {
         assertNull(client.set("LivingRoom_Shutter", "down"))
         assertEquals("down", device("LivingRoom_Shutter").state)
