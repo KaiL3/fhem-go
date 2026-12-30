@@ -13,4 +13,9 @@
   <string name="designsystem_stale">Not up to date</string>
   <string name="designsystem_open_details">Open details</string>
   <string name="designsystem_tile_send">Send %1$s</string>
+  <string name="designsystem_target">Target</string>
+  <string name="designsystem_target_value">Target %1$s</string>
+  <string name="designsystem_actual_value">Actual %1$s°</string>
+  <string name="designsystem_target_lower">Lower the target</string>
+  <string name="designsystem_target_raise">Raise the target</string>
 </resources>

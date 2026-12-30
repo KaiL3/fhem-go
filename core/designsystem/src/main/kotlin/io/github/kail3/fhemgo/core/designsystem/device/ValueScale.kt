@@ -1,6 +1,7 @@
 package io.github.kail3.fhemgo.core.designsystem.device
 
 import io.github.kail3.fhemgo.core.model.WidgetSpec
+import io.github.kail3.fhemgo.core.model.decimalsOf
 import java.util.Locale
 import kotlin.math.log10
 import kotlin.math.pow
@@ -48,15 +49,9 @@ internal data class ValueScale(
 
 /** The scale of a numeric widget; null for other widgets and for an empty range. */
 internal fun WidgetSpec.valueScale(): ValueScale? = when (this) {
-    is WidgetSpec.Slider -> ValueScale(min, step, max, decimals(step, isFloat))
+    is WidgetSpec.Slider -> ValueScale(min, step, max, decimalsOf(step, isFloat))
     is WidgetSpec.SelectNumbers -> ValueScale(min, step, max, decimals, isLogarithmic)
-    is WidgetSpec.Knob -> ValueScale(min, step, max, decimals(step, false))
-    is WidgetSpec.ColorSlider -> ValueScale(min, step, max, decimals(step, false))
+    is WidgetSpec.Knob -> ValueScale(min, step, max, decimalsOf(step, false))
+    is WidgetSpec.ColorSlider -> ValueScale(min, step, max, decimalsOf(step, false))
     else -> null
 }?.takeIf { it.max > it.min }
-
-private fun decimals(step: Double, isFloat: Boolean): Int {
-    if (!isFloat && step == step.roundToInt().toDouble()) return 0
-    val text = step.toBigDecimal().stripTrailingZeros().toPlainString()
-    return text.substringAfter('.', "").length.coerceIn(if (isFloat) 1 else 0, 3)
-}

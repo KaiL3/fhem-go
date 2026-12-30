@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,7 +43,8 @@ val DEVICE_TILE_MIN_HEIGHT = 120.dp
 
 /**
  * A device as a compact 1×1 tile of a dashboard (docs/05-ui-ux.md, 5.3.3):
- * state icon, name, room and the first line of the state. A tap runs
+ * state icon, name, room and the first line of the state, for a thermostat
+ * followed by its target. A tap runs
  * FHEMWEB's icon command, like a tap on the icon of a [DeviceRow]; where
  * there is none, or while not connected, it opens the device detail. A long
  * press always opens the detail. Dragging across the tile of a dimmer dims it
@@ -140,15 +142,36 @@ fun DeviceTile(
                     }
                 }
             }
-            Text(
-                level?.text ?: presentation.stateLines.firstOrNull().orEmpty(),
-                style = MaterialTheme.typography.titleLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 8.dp),
-            )
+            Row(Modifier.padding(top = 8.dp)) {
+                val state = level?.text ?: presentation.stateLines.firstOrNull().orEmpty()
+                Text(
+                    state,
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
+                )
+                presentation.target?.let { target ->
+                    val value = pendingCommand.valueFor(target) ?: target.value
+                    // A state with several values usually names the target itself.
+                    if (!value.isNullOrBlank() && NUMBER.findAll(state).count() <= 1) {
+                        val description = stringResource(R.string.designsystem_target_value, value)
+                        Text(
+                            "→ $value",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = LocalContentColor.current.copy(alpha = SECONDARY_ALPHA),
+                            maxLines = 1,
+                            modifier = Modifier
+                                .padding(start = 8.dp)
+                                .alignByBaseline()
+                                .semantics { contentDescription = description },
+                        )
+                    }
+                }
+            }
         }
     }
 }
 
 private const val SECONDARY_ALPHA = 0.75f
+private val NUMBER = Regex("""\d+(?:[.,]\d+)?""")

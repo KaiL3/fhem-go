@@ -48,8 +48,8 @@ import io.github.kail3.fhemgo.core.model.IconAction
 
 /**
  * A device as a row of the room view (docs/05-ui-ux.md, 5.6): state icon
- * (tap = FHEMWEB's icon command), name, state, the title controls (on/off
- * switch or shutter keys) at the end of the title line and the other
+ * (tap = FHEMWEB's icon command), name, state, the title controls (target
+ * temperature, on/off switch or shutter keys) at the end of the title line and the other
  * controls from `webCmd` below. A tap on the row opens the device detail.
  *
  * @param onOpen opens the device detail; null where the row is the detail's header.

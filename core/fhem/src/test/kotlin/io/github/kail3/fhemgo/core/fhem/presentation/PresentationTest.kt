@@ -7,12 +7,15 @@ import io.github.kail3.fhemgo.core.model.CommandSymbol
 import io.github.kail3.fhemgo.core.model.Control
 import io.github.kail3.fhemgo.core.model.Device
 import io.github.kail3.fhemgo.core.model.DeviceCommand
+import io.github.kail3.fhemgo.core.model.DevicePresentation
 import io.github.kail3.fhemgo.core.model.IconAction
+import io.github.kail3.fhemgo.core.model.NumberRange
 import io.github.kail3.fhemgo.core.model.Reading
 import io.github.kail3.fhemgo.core.model.RoomOutline
 import io.github.kail3.fhemgo.core.model.StateIcon
 import io.github.kail3.fhemgo.core.model.TileType
 import io.github.kail3.fhemgo.core.model.WidgetSpec
+import io.github.kail3.fhemgo.core.model.numberRange
 import io.github.kail3.fhemgo.core.model.displayName
 import io.github.kail3.fhemgo.core.model.outline
 import io.github.kail3.fhemgo.core.testing.Fixtures
@@ -197,7 +200,9 @@ class PresentationTest {
         assertEquals(listOf(false, false, true), keys.map { it.isCurrent })
         assertEquals(listOf("fts_shutter_up", "fts_shutter_manual", "fts_shutter_down"), keys.map { it.icon?.name })
         assertEquals(listOf(CommandSymbol.Up, CommandSymbol.Stop, CommandSymbol.Down), keys.map { it.symbol })
-        assertTrue(shutter.controlRows.isEmpty())
+        // webCmd has no control for the position: the list 0,10,…,100 becomes a slider.
+        val position = shutter.controlRows.single().single() as Control.Widget
+        assertEquals("pct" to WidgetSpec.Slider(0.0, 10.0, 100.0, isFloat = false), position.setName to position.spec)
         assertEquals(TileType.Shutter, shutter.tileType)
     }
 
@@ -317,7 +322,9 @@ class PresentationTest {
         val presentation = DevicePresentationResolver.resolve(device)
 
         assertEquals(listOf("21.5 °C"), presentation.stateLines)
-        assertEquals("desired-temp", (presentation.controlRows.single().single() as Control.Widget).setName)
+        assertEquals("desired-temp", presentation.target?.setName)
+        assertEquals(listOf(presentation.target), presentation.titleControls)
+        assertTrue(presentation.controlRows.isEmpty())
         assertEquals(TileType.Thermostat, presentation.tileType)
     }
 
@@ -404,6 +411,78 @@ class PresentationTest {
         val device = synthetic("on:noArg off:noArg bri:slider,0,1,254 pct:slider,0,1,100")
 
         assertEquals("pct", DevicePresentationResolver.resolve(device).level?.setName)
+    }
+
+    @Test
+    fun `gives a shutter keys and a slider for its position`() {
+        val sets = "up:noArg down:noArg stop:noArg pct:slider,0,1,100"
+        fun shutter(sets: String, vararg attributes: Pair<String, String>) = DevicePresentationResolver.resolve(
+            synthetic(sets, state = "40", attributes = mapOf(*attributes), readings = mapOf("pct" to "40")),
+        )
+        fun DevicePresentation.keys() = titleControls.map { it as Control.Button }.map { it.label to it.symbol }
+        fun DevicePresentation.below() =
+            controlRows.map { row -> row.map { (it as? Control.Widget)?.setName ?: (it as Control.Button).label } }
+        val upStopDown =
+            listOf("up" to CommandSymbol.Up, "stop" to CommandSymbol.Stop, "down" to CommandSymbol.Down)
+
+        val plain = shutter(sets)
+        assertEquals(upStopDown, plain.keys())
+        assertEquals("40", (plain.controlRows.single().single() as Control.Widget).value)
+        // Dragging across a 1×1 tile is for dimmers only.
+        assertNull(plain.level)
+        // With webCmd it looks the same; its other entries stay below.
+        val withCommands = shutter("$sets half:noArg", "webCmd" to "up:stop:down:half")
+        assertEquals(upStopDown, withCommands.keys())
+        assertEquals(listOf(listOf("half"), listOf("pct")), withCommands.below())
+        assertEquals(listOf(listOf("pct")), shutter(sets, "webCmd" to "up:stop:down:pct").below())
+
+        val openClose = shutter("open:noArg close:noArg position:slider,0,1,100")
+        assertEquals(listOf("open" to CommandSymbol.Up, "close" to CommandSymbol.Down), openClose.keys())
+        assertEquals(listOf(listOf("position")), openClose.below())
+        val renamed = shutter(sets, "eventMap" to "/up:hoch/down:runter/")
+        assertEquals(listOf("hoch", "stop", "runter"), renamed.keys().map { it.first })
+    }
+
+    @Test
+    fun `gives a thermostat a target instead of its slider or value list`() {
+        val list = "desired-temp:off,on,5.0,5.5,6.0,6.5 mode:auto,manual"
+        fun thermostat(sets: String, vararg attributes: Pair<String, String>) = DevicePresentationResolver.resolve(
+            synthetic(
+                sets,
+                attributes = mapOf(*attributes),
+                readings = mapOf("desired-temp" to "6.0", "measured-temp" to "20.5"),
+            ),
+        )
+
+        val target = thermostat(list).target
+        assertEquals(NumberRange(5.0, 0.5, 6.5, 1), target?.range)
+        assertEquals("6.0", target?.value)
+        assertEquals(listOf("off", "on"), target?.others)
+        assertEquals(DeviceCommand("Test", "desired-temp", listOf("5.5")), target?.command("5.5"))
+        assertEquals("20.5", thermostat(list).actualTemperature)
+        // The other controls of webCmd stay.
+        val withMode = thermostat(list, "webCmd" to "desired-temp:mode")
+        assertEquals(listOf(target), withMode.titleControls)
+        assertEquals("mode", (withMode.controlRows.single().single() as Control.Widget).setName)
+        assertEquals(NumberRange(5.0, 0.5, 30.0, 1), thermostat("desired-temp:slider,5,0.5,30,1").target?.range)
+        // Without numbers to step through, the control stays as FHEM describes it.
+        val modes = thermostat("desired-temp:low,high")
+        assertNull(modes.target)
+        assertEquals("desired-temp", (modes.controlRows.single().single() as Control.Widget).setName)
+    }
+
+    @Test
+    fun `steps through numbers and accepts only evenly spaced lists`() {
+        val range = NumberRange(5.0, 0.5, 30.0, 1)
+        assertEquals(listOf("21.5", "20.5"), listOf(true, false).map { range.textOf(range.next(21.0, it)) })
+        // From a value between two steps to the neighbouring ones.
+        assertEquals(listOf("21.5", "21.0"), listOf(true, false).map { range.textOf(range.next(21.3, it)) })
+        assertEquals(listOf(30.0, 5.0), listOf(range.next(30.0, up = true), range.next(5.0, up = false)))
+
+        assertNull(WidgetSpec.Select(listOf("0", "10", "50", "100")).numberRange())
+        // FHEM would not accept 5.0 if it lists 5.
+        assertNull(WidgetSpec.Select(listOf("5", "5.5", "6")).numberRange())
+        assertNull(WidgetSpec.Select(listOf("on", "off")).numberRange())
     }
 
     // --- App-style controls (docs/05-ui-ux.md, 5.6) ---
@@ -503,7 +582,7 @@ class PresentationTest {
         assertEquals(listOf("open", "stop", "closed"), officeKeys.map { it.label })
         assertEquals(listOf(CommandSymbol.Up, CommandSymbol.Stop, CommandSymbol.Down), officeKeys.map { it.symbol })
         assertEquals(listOf(false, false, true), officeKeys.map { it.isCurrent })
-        assertTrue(office.controlRows.isEmpty())
+        assertEquals("pct", (office.controlRows.single().single() as Control.Widget).setName)
 
         val translated = appStyle(
             synthetic(
@@ -548,7 +627,7 @@ class PresentationTest {
     }
 
     @Test
-    fun `puts shutter keys with a cmdIcon into the title line without app-style controls`() {
+    fun `keeps the cmdIcon of shutter keys`() {
         val device = synthetic(
             "up:noArg down:noArg stop:noArg",
             attributes = mapOf(

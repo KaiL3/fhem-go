@@ -12,6 +12,7 @@ import io.github.kail3.fhemgo.core.model.StateIcon
 import io.github.kail3.fhemgo.core.model.TileType
 import io.github.kail3.fhemgo.core.model.WidgetSpec
 import io.github.kail3.fhemgo.core.model.displayName
+import io.github.kail3.fhemgo.core.model.numberRange
 import java.time.format.DateTimeFormatter
 
 /**
@@ -30,9 +31,9 @@ object DevicePresentationResolver {
     /**
      * @param room the room the row is shown in, for `alias_<room>`.
      * @param web the app's FHEMWEB instance, for its `widgetOverride`.
-     * @param appStyle app-style controls: `on` and `off` as a switch, shutter
-     *   keys with icons, both in the title line; false (the default, as after
-     *   a new installation) keeps FHEMWEB's buttons.
+     * @param appStyle app-style controls: `on` and `off` as a switch in the
+     *   title line; false (the default, as after a new installation) keeps
+     *   FHEMWEB's buttons.
      */
     fun resolve(
         device: Device,
@@ -49,7 +50,11 @@ object DevicePresentationResolver {
         val offText = eventMap.toDisplay(if (upperCase) "OFF" else "off")
         val toggleText = eventMap.toDisplay(if (upperCase) "TOGGLE" else "toggle")
 
+        val tileType = tileType(device, sets)
         var commandList = device.attributeOrInternal("webCmd")
+        if (commandList.isNullOrEmpty() && tileType == TileType.Shutter) {
+            commandList = shutterCommands(setNames, eventMap)
+        }
         val hasOwnDisplay = listOf("stateFormat", "webCmd", "devStateIcon").any { !device.attributes[it].isNullOrEmpty() } ||
             !device.internals["webCmd"].isNullOrEmpty() || !device.internals["devStateIcon"].isNullOrEmpty()
 
@@ -102,7 +107,6 @@ object DevicePresentationResolver {
         val firstState = device.state.substringBefore('\n').trim()
         // The state reading keeps the plain value when stateFormat changes what STATE shows.
         val plainState = device.readings["state"]?.value?.trim()?.takeIf { it.isNotEmpty() } ?: firstState
-        val tileType = tileType(device, sets)
         // Like FHEMWEB, the commands of the list count as set commands, so that widgetOverride reaches them.
         val controlSets = setCommands(device, web, commandNames(commandList))
         var rows = controls(device, commandList, controlSets, firstState)
@@ -113,14 +117,23 @@ object DevicePresentationResolver {
             val isOn = isActive(switchType, plainState, onText, offText)
             rows = rows.map { withToggle(it, OnOffTexts(onText, offText, toggleText), isOn) }
         }
-        if (tileType == TileType.Shutter) rows = rows.map { withSymbols(it, eventMap, onlyWithIcon = !appStyle) }
-        val title = titleControls(rows)
+        if (tileType == TileType.Shutter) rows = rows.map { withSymbols(it, eventMap) }
+        val target = if (tileType == TileType.Thermostat) target(device, sets) else null
+        if (target != null) {
+            rows = rows.map { row -> row.filterNot { it is Control.Widget && it.setName == target.setName } }
+                .filter { it.isNotEmpty() }
+        }
+        val title = if (target != null) listOf(target) else titleControls(rows)
         if (title.isNotEmpty()) {
             rows = rows.map { row -> row.filter { control -> title.none { it === control } } }
                 .filter { it.isNotEmpty() }
         }
-        val level = if (tileType == TileType.Dimmer) level(device, sets, plainState) else null
-        if (level != null && rows.none { row -> row.any { it.isLevelSlider() } }) rows = rows + listOf(listOf(level))
+        val level = when (tileType) {
+            TileType.Dimmer -> level(device, sets, plainState, LEVEL_SETS)
+            TileType.Shutter -> level(device, sets, plainState, POSITION_SETS)
+            else -> null
+        }
+        if (level != null && rows.none { row -> row.any { it.isLevelControl() } }) rows = rows + listOf(listOf(level))
         return DevicePresentation(
             name = device.name,
             displayName = device.displayName(room),
@@ -132,25 +145,59 @@ object DevicePresentationResolver {
             titleControls = title,
             controlRows = rows,
             isActive = isActive(tileType, plainState, onText, offText),
-            level = level,
+            level = level.takeIf { tileType == TileType.Dimmer },
+            target = target,
+            actualTemperature = if (target != null) actualTemperature(device) else null,
         )
     }
 
     /**
-     * The level control of a dimmer (docs/05-ui-ux.md, 5.4). The value is the
-     * reading of the same name, otherwise a state such as `dim 40` or `40 %`.
+     * The slider for the level of a dimmer or the position of a shutter
+     * (docs/05-ui-ux.md, 5.4): the first command of [names] with a numeric
+     * widget or, as some shutter modules have it, a list of numbers. The value
+     * is the reading of the same name, otherwise a state such as `dim 40` or `40 %`.
      */
-    private fun level(device: Device, sets: List<SetCommand>, state: String): Control.Widget? {
-        val command = LEVEL_SETS.firstNotNullOfOrNull { name ->
-            sets.firstOrNull { it.name.equals(name, ignoreCase = true) && it.widget.isNumeric() }
+    private fun level(device: Device, sets: List<SetCommand>, state: String, names: List<String>): Control.Widget? {
+        val command = names.firstNotNullOfOrNull { name ->
+            sets.firstOrNull { it.name.equals(name, ignoreCase = true) }
+                ?.let { set -> set.widget.asSlider()?.let { SetCommand(set.name, it) } }
         } ?: return null
         val value = device.readings[command.name]?.value ?: LEVEL_STATE.matchEntire(state)?.groupValues?.get(1)
         return Control.Widget(caption = null, device.name, command.name, command.widget, value)
     }
 
-    /** Whether `webCmd` already brings a slider for the level, whichever of the level commands it uses. */
-    private fun Control.isLevelSlider(): Boolean =
-        this is Control.Widget && setName.lowercase() in LEVEL_SETS && spec.isNumeric()
+    private fun WidgetSpec.asSlider(): WidgetSpec? = when {
+        isNumeric() -> this
+        this is WidgetSpec.Select -> numberRange()?.let { WidgetSpec.Slider(it.min, it.step, it.max, it.decimals > 0) }
+        else -> null
+    }
+
+    /** Whether `webCmd` already brings a control for the level or position, whichever of the commands it uses. */
+    private fun Control.isLevelControl(): Boolean = this is Control.Widget &&
+        (setName.lowercase() in LEVEL_SETS || setName.lowercase() in POSITION_SETS)
+
+    /** The target temperature of a thermostat, as a slider or as a list of values (docs/05-ui-ux.md, 5.4). */
+    private fun target(device: Device, sets: List<SetCommand>): Control.Stepper? {
+        val command = TARGET_SETS.firstNotNullOfOrNull { name ->
+            sets.firstOrNull { it.name.equals(name, ignoreCase = true) }
+        }
+        val range = command?.widget?.numberRange() ?: return null
+        val others = (command.widget as? WidgetSpec.Select)?.options.orEmpty()
+            .filter { it.isNotBlank() && it.toDoubleOrNull() == null }
+            .map { it.replace('#', ' ') }
+        return Control.Stepper(device.name, command.name, range, device.readings[command.name]?.value, others)
+    }
+
+    private fun actualTemperature(device: Device): String? = ACTUAL_READINGS.firstNotNullOfOrNull { name ->
+        device.readings[name]?.value?.trim()?.substringBefore(' ')?.takeIf { it.toDoubleOrNull() != null }
+    }
+
+    /** The keys of a shutter without `webCmd`: up, stop and down, whatever the device calls them. */
+    private fun shutterCommands(setNames: Set<String>, eventMap: EventMap): String? {
+        val (up, down) = SHUTTER_DIRECTIONS.firstOrNull { (up, down) -> up in setNames && down in setNames }
+            ?: return null
+        return listOfNotNull(up, "stop".takeIf { it in setNames }, down).joinToString(":") { eventMap.toDisplay(it) }
+    }
 
     /**
      * `PossibleSets` with `widgetOverride` of the FHEMWEB instance first, then
@@ -359,14 +406,13 @@ object DevicePresentationResolver {
 
     /**
      * The up, stop and down commands of a shutter become shutter keys
-     * (docs/05-ui-ux.md, 5.6); `eventMap` names count too. [onlyWithIcon]
-     * limits this to keys with a `cmdIcon`, without app-style controls.
+     * (docs/05-ui-ux.md, 5.6); `eventMap` names count too.
      */
-    private fun withSymbols(row: List<Control>, eventMap: EventMap, onlyWithIcon: Boolean): List<Control> =
-        row.map { control -> if (control is Control.Button) withSymbol(control, eventMap, onlyWithIcon) else control }
+    private fun withSymbols(row: List<Control>, eventMap: EventMap): List<Control> =
+        row.map { control -> if (control is Control.Button) withSymbol(control, eventMap) else control }
 
-    private fun withSymbol(control: Control.Button, eventMap: EventMap, onlyWithIcon: Boolean): Control.Button {
-        if (control.command.arguments.isNotEmpty() || (onlyWithIcon && control.icon == null)) return control
+    private fun withSymbol(control: Control.Button, eventMap: EventMap): Control.Button {
+        if (control.command.arguments.isNotEmpty()) return control
         val name = control.command.name
         val symbol = SHUTTER_SYMBOLS.entries.firstOrNull { (command, _) ->
             name.equals(command, ignoreCase = true) || name.equals(eventMap.toDisplay(command), ignoreCase = true)
@@ -476,6 +522,12 @@ object DevicePresentationResolver {
     /** Commands for the level of a dimmer; the first one a device has is used. */
     private val LEVEL_SETS = listOf("pct", "dim", "level", "brightness", "bri")
     private val LEVEL_STATE = Regex("""(?:dim)?\s*(\d+(?:[.,]\d+)?)\s*%?""", RegexOption.IGNORE_CASE)
+
+    /** Commands for the position of a shutter; the first one a device has is used. */
+    private val POSITION_SETS = listOf("pct", "position")
+    private val TARGET_SETS = listOf("desired-temp", "desiredTemperature")
+    private val ACTUAL_READINGS = listOf("measured-temp", "temperature")
+    private val SHUTTER_DIRECTIONS = listOf("up" to "down", "open" to "close", "open" to "closed")
     private val SHUTTER_SYMBOLS = mapOf(
         "up" to CommandSymbol.Up,
         "open" to CommandSymbol.Up,

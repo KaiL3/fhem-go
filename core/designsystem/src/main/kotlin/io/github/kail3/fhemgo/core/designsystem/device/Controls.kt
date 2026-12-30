@@ -138,7 +138,7 @@ private fun CaptionedControl(
 
 /**
  * A control that fits into a line, without its caption: button, icon key,
- * switch, colour or gap; other widgets are left out.
+ * switch, target, colour or gap; other widgets are left out.
  */
 @Composable
 internal fun InlineControl(
@@ -151,6 +151,7 @@ internal fun InlineControl(
     when (control) {
         is Control.Button -> CommandButton(control, enabled, onCommand, modifier)
         is Control.Toggle -> ToggleSwitch(control, pending, enabled, onCommand, modifier)
+        is Control.Stepper -> TargetStepper(control, pending, enabled, onCommand, modifier)
         is Control.Gap -> Spacer(modifier.width(48.dp))
         is Control.Widget -> if (control.spec is WidgetSpec.ColorPicker) {
             ColorButton(control, enabled, onCommand, modifier)

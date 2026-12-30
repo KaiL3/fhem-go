@@ -356,15 +356,15 @@ Details in [Charts](06-charts.md). In landscape, full screen with all tools.
 The app chooses the tile type automatically; users can override it per
 device. The tile type determines the **look** (icon, fill level, colour). If
 `webCmd` or `devStateIcon` are set in FHEM, they determine the controls and
-the state icon ([5.6](#56-mapping-fhem-widgets)).
+the state icon ([5.6](#56-mapping-fhem-widgets)); the app adds what they lack.
 
 | Tile type | Detection (in this order) | Control |
 |-----------|---------------------------|---------|
 | **Dimmer** | `genericDeviceType=light` or sets `on`/`off` **and** a slider set `pct`/`dim`/`brightness`/`level` | Tap = toggle; drag horizontally across the tile = dim (fill level shows brightness) |
 | **Colour light** | Like dimmer plus a `colorpicker` set | Like dimmer; the colour dot opens the colour picker |
 | **Switch** | `genericDeviceType=switch` or sets `on` and `off` | Tap = toggle |
-| **Shutter / blind** | `genericDeviceType=blind` or sets `up`/`down`/`stop` or `open`/`close` and/or slider `pct`/`position` | ▲ ■ ▼ plus vertical fill level; drag = position |
-| **Thermostat** | `genericDeviceType=thermostat` or set `desired-temp`/`desiredTemperature` | Actual value large, target value with − / +; detail with circular slider |
+| **Shutter / blind** | `genericDeviceType=blind` or sets `up`/`down`/`stop` or `open`/`close` and/or slider `pct`/`position` | ▲ ■ ▼ plus a horizontal position slider |
+| **Thermostat** | `genericDeviceType=thermostat` or set `desired-temp`/`desiredTemperature` | Actual value as the state, target value with − / + in the title line; detail with circular slider |
 | **Contact** | Reading `state` with `open`/`closed`/`tilted` without sets | State with warning colour when open |
 | **Sensor** | No control sets, numeric readings | Main value large with unit, further values small |
 | **Scene / push button** | `noArg` commands, dashboard command tiles | Tap = send the command (optionally with confirmation) |
@@ -374,8 +374,7 @@ the state icon ([5.6](#56-mapping-fhem-widgets)).
 assistant modules (e.g. `gassistant`, `RHASSPY`) and is then a very good
 signal.
 
-**So far** the switch and the dimmer are done; shutters and thermostats
-follow ([roadmap](07-roadmap.md)):
+The controls of switches, dimmers, shutters and thermostats in detail:
 
 - **Tap** on the icon toggles, on a row as on a 1×1 tile, where the whole tile
   is the icon. That is FHEMWEB's default for every device with `on` and `off`
@@ -396,6 +395,27 @@ follow ([roadmap](07-roadmap.md)):
   with a numeric widget. The current level is the reading of the same name,
   otherwise a state such as `dim 40` or `40 %`; without either the tile has no
   fill, and dragging a lamp that is on starts at the top.
+- **Shutter:** ▲ ■ ▼ in the title line. Without `webCmd` they are the first
+  pair the device has of `up`/`down`, `open`/`close` and `open`/`closed`, with
+  `stop` if there is one; with `webCmd` they are its entries of these names,
+  and the other entries stay below. A slider for the position follows, unless
+  `webCmd` already has a control for it: `pct`, otherwise `position`, as a
+  numeric widget or as an evenly spaced list such as `0,10,20,…,100`. The slider
+  is horizontal on purpose: 0 means open for some devices and closed for others,
+  so a picture of a closing shutter would be upside down for some.
+- **Thermostat:** the target (`desired-temp`, otherwise `desiredTemperature`)
+  with − and + in the title line, instead of the slider or the list of values
+  FHEMWEB shows. This keeps the row low; large changes are made in the detail.
+  It needs a linear numeric widget or a list whose numbers are evenly spaced,
+  such as `off,on,5.0,5.5,…,30.0`; otherwise the control stays as FHEM
+  describes it. Several taps become one command, one second after the last tap
+  or as soon as the screen is left. From a value such as `off` the first tap
+  goes to 20. The 1×1 tile shows the target behind the actual value, unless the
+  state has several numbers and so usually names it already.
+- **Thermostat in the detail:** a circular slider for the target with − and +
+  and the values that are no numbers (`off`, `on`) as buttons. The mark outside
+  the ring is the actual value (`measured-temp`, otherwise `temperature`). Only
+  the handle can be dragged, so scrolling past the ring changes nothing.
 
 ## 5.5 Sliders
 
@@ -415,7 +435,8 @@ implements them as a component family of their own (`FhemSlider`).
    shows the last confirmed value.
 4. **With steps** (`selectnumbers`, `step`): tick marks, snapping.
 5. **Tile as slider** (dashboard): fill level = value.
-6. **Vertical** for shutters, with ▲ ■ ▼ next to it.
+6. **Vertical** for shutters, with ▲ ■ ▼ next to it. Not used: the position
+   slider is horizontal ([5.4](#54-tile-types)).
 7. **Circular slider** for thermostats and `knob`.
 8. **Gradient slider** for `colorpicker` CT/HUE.
 9. **Value lists** such as `desired-temp`: the numeric part as a slider,
@@ -502,7 +523,7 @@ device row (room view) this means:
 | Tap on the icon | Command of the `devStateIcon` rule (with a widget → bottom sheet, `noFhemwebLink` → no action) › toggle on `on`/`off` |
 | Name | `alias_<room>` › `alias` › device name |
 | State | `showtime` → "3 min ago" › `STATE` (can be multi-line, all lines are shown); colour from `devStateIcon`/`devStateStyle`; hidden with `hideState` |
-| Controls | `webCmd` with `webCmdLabel` and `cmdIcon` › module `webCmd` › FHEMWEB default › automatic tile type; a switch or the shutter keys sit at the end of the title line. A colour is a button with a dot beside the other buttons, without its code; a dimmer without a level slider gets one below ([5.4](#54-tile-types)) |
+| Controls | `webCmd` with `webCmdLabel` and `cmdIcon` › module `webCmd` › FHEMWEB default › automatic tile type; the target of a thermostat, a switch or the shutter keys sit at the end of the title line. A colour is a button with a dot beside the other buttons, without its code; a dimmer or shutter without a level slider gets one below ([5.4](#54-tile-types)) |
 | Tap on the row | Device detail |
 
 Further rules:
@@ -530,9 +551,9 @@ Further rules:
   line, as in the mockups; rows left empty disappear. Shutter keys are the
   keys of `shutter_v`/`shutter_h` and, on a shutter tile
   ([5.4](#54-tile-types)), the commands `up`/`open`, `stop` and
-  `down`/`close`/`closed` (also under their `eventMap` names) that have a
-  `cmdIcon` or get a symbol from the setting below. Controls in the title
-  line show no `webCmdLabel`.
+  `down`/`close`/`closed` (also under their `eventMap` names), with their
+  `cmdIcon` or otherwise the symbols ▲ ■ ▼. A thermostat has its target
+  there. Controls in the title line show no `webCmdLabel`.
 - **App-style controls** (setting, off by default after a new
   installation: the buttons as in FHEMWEB). FHEM decides which commands
   appear, in which order and what is sent; the setting only changes
@@ -557,9 +578,6 @@ Further rules:
     `attr <device> webCmd <set>`; FHEMWEB then shows a switch too, and the
     app does so without this setting), or a `state` reading with `on` and
     `off`, for an MQTT2_DEVICE through its `readingList`.
-  - **Shutter keys:** the up, stop and down commands of a shutter tile
-    without a `cmdIcon` become round keys with the symbols ▲ ■ ▼. Other
-    commands such as `half` stay buttons.
   - A switch takes the `webCmdLabel` of `on` or `off`, which it shows only
     when it stays in a row. Other entries, such as `on-for-timer 600` or a
     `pct` slider, stay as they are.

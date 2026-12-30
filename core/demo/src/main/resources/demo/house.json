@@ -270,6 +270,34 @@
       "readings": { "state": "on" }
     },
     {
+      "name": "Office_Shutter",
+      "type": "dummy",
+      "behaviour": "shutter",
+      "shutter": { "position": "pct", "open": 100, "up": "up", "down": "down", "stop": "stop" },
+      "attributes": {
+        "alias": { "en": "Shutter", "de": "Rollladen" },
+        "room": { "en": "Office", "de": "Büro" },
+        "group": { "en": "Shutters", "de": "Rollläden" },
+        "setList": "up down stop pct:0,10,20,30,40,50,60,70,80,90,100",
+        "readingList": "pct"
+      },
+      "readings": { "state": "40", "pct": "40" }
+    },
+    {
+      "name": "Office_Heating",
+      "type": "dummy",
+      "behaviour": "thermostat",
+      "attributes": {
+        "alias": { "en": "Heating", "de": "Heizung" },
+        "room": { "en": "Office", "de": "Büro" },
+        "group": { "en": "Climate", "de": "Klima" },
+        "setList": "desired-temp:off,on,5.0,5.5,6.0,6.5,7.0,7.5,8.0,8.5,9.0,9.5,10.0,10.5,11.0,11.5,12.0,12.5,13.0,13.5,14.0,14.5,15.0,15.5,16.0,16.5,17.0,17.5,18.0,18.5,19.0,19.5,20.0,20.5,21.0,21.5,22.0,22.5,23.0,23.5,24.0,24.5,25.0,25.5,26.0,26.5,27.0,27.5,28.0,28.5,29.0,29.5,30.0",
+        "readingList": "desired-temp",
+        "stateFormat": "measured-temp °C"
+      },
+      "readings": { "measured-temp": "20.5", "desired-temp": "21.0" }
+    },
+    {
       "name": "Office_AirQuality",
       "type": "MQTT2_DEVICE",
       "attributes": {

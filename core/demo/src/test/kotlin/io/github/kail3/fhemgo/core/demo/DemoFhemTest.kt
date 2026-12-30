@@ -156,6 +156,18 @@ class DemoFhemTest {
     }
 
     @Test
+    fun `has a shutter and a thermostat whose controls come from their tile types`() = runTest {
+        val shutter = DevicePresentationResolver.resolve(device("Office_Shutter"))
+        assertEquals(3, shutter.titleControls.size)
+        assertEquals(1, shutter.controlRows.size)
+
+        assertNull(client.set("Office_Heating", "desired-temp", "22.5"))
+        val heating = DevicePresentationResolver.resolve(device("Office_Heating"))
+        assertEquals("22.5", heating.target?.value)
+        assertEquals(listOf("off", "on"), heating.target?.others)
+    }
+
+    @Test
     fun `a shutter moves ten percent per second`() = runTest {
         assertNull(client.set("LivingRoom_Shutter", "down"))
         assertEquals("down", device("LivingRoom_Shutter").state)

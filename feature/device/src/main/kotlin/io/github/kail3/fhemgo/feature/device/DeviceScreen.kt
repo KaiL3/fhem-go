@@ -50,6 +50,7 @@ import io.github.kail3.fhemgo.core.designsystem.component.LoadingState
 import io.github.kail3.fhemgo.core.designsystem.component.PlaceholderScreen
 import io.github.kail3.fhemgo.core.designsystem.component.SectionHeader
 import io.github.kail3.fhemgo.core.designsystem.device.DeviceRow
+import io.github.kail3.fhemgo.core.designsystem.device.ThermostatDial
 import io.github.kail3.fhemgo.core.designsystem.device.WidgetControl
 import io.github.kail3.fhemgo.core.designsystem.device.readableCommand
 import io.github.kail3.fhemgo.core.model.DeviceCommand
@@ -66,9 +67,10 @@ import java.time.format.FormatStyle
 
 /**
  * Device detail (DEV-06, docs/05-ui-ux.md 5.3.5): the row as in the room view
- * on top, then the set commands (those without a value as buttons, the others
- * in a [CommandPicker]), the get commands, the live readings with their time
- * and, collapsed, attributes and internals (read-only).
+ * on top, for a thermostat with a dial for its target below, then the set
+ * commands (those without a value as buttons, the others in a
+ * [CommandPicker]), the get commands, the live readings with their time and,
+ * collapsed, attributes and internals (read-only).
  */
 @Composable
 fun DeviceScreen(
@@ -114,12 +116,25 @@ fun DeviceScreen(
     LazyColumn(modifier, contentPadding = PaddingValues(16.dp)) {
         item(key = "header") {
             DeviceRow(
-                presentation = header,
+                // The dial below shows the target of a thermostat.
+                presentation = header.copy(titleControls = header.titleControls - setOfNotNull(header.target)),
                 pendingCommand = pending[name],
                 enabled = enabled,
                 onCommand = viewModel::send,
                 onOpen = null,
             )
+        }
+        header.target?.let { target ->
+            item(key = "target") {
+                ThermostatDial(
+                    target = target,
+                    actual = header.actualTemperature,
+                    pending = pending[name],
+                    enabled = enabled,
+                    onCommand = viewModel::send,
+                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                )
+            }
         }
 
         val sets = current.setCommands.sortedBy { it.name.lowercase() }

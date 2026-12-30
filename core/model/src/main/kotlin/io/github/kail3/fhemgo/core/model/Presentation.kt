@@ -57,14 +57,16 @@ data class DevicePresentation(
     val stateIcon: StateIcon?,
     val iconAction: IconAction,
     /**
-     * Controls at the end of the title line: the on/off switch or the keys of
-     * a shutter (app-style controls, docs/05-ui-ux.md, 5.6); empty otherwise.
+     * Controls at the end of the title line: the target of a thermostat, the
+     * on/off switch or the keys of a shutter (docs/05-ui-ux.md, 5.6); empty
+     * otherwise.
      */
     val titleControls: List<Control>,
     /**
      * Controls from `webCmd`, split into rows by `webCmdLabel`, without
      * [titleControls]; controls in the title line show no caption. The last
-     * row of a dimmer is the slider for its [level] if `webCmd` has none.
+     * row of a dimmer or shutter is the slider for its level or position if
+     * `webCmd` has none.
      */
     val controlRows: List<List<Control>>,
     /** Whether the state means "on/active", for the tile colour. */
@@ -75,6 +77,10 @@ data class DevicePresentation(
      * not report one; null for other devices.
      */
     val level: Control.Widget? = null,
+    /** The target temperature of a thermostat, also part of [titleControls]; null for other devices. */
+    val target: Control.Stepper? = null,
+    /** The temperature a thermostat measures, as a number; null if it reports none. */
+    val actualTemperature: String? = null,
 )
 
 /**
@@ -147,11 +153,27 @@ sealed interface Control {
         override val caption: String? = null,
     ) : Control
 
+    /**
+     * − and + around a number (docs/05-ui-ux.md, 5.4): the target of a
+     * thermostat. [value] is the reading of the same name; [others] are the
+     * values of the command that are no numbers, such as `off`.
+     */
+    data class Stepper(
+        val device: String,
+        val setName: String,
+        val range: NumberRange,
+        val value: String?,
+        val others: List<String> = emptyList(),
+        override val caption: String? = null,
+    ) : Control {
+        fun command(newValue: String): DeviceCommand = DeviceCommand(device, setName, listOf(newValue))
+    }
+
     /** An entry consisting of a single space: an empty cell, after its [caption] if any. */
     data class Gap(override val caption: String? = null) : Control
 }
 
-/** Icons of the shutter keys (▲ ■ ▼) in app-style controls. */
+/** Icons of the shutter keys (▲ ■ ▼). */
 enum class CommandSymbol { Up, Stop, Down }
 
 /**

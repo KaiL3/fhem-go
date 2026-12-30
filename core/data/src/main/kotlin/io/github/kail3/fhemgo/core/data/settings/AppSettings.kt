@@ -29,8 +29,7 @@ interface AppSettings {
 
     /**
      * App-style controls (docs/05-ui-ux.md, 5.6): where FHEM sets no look of
-     * its own, `on` and `off` as a switch and shutter keys with icons, in the
-     * title line. Off, the default: FHEMWEB's buttons.
+     * its own, `on` and `off` as a switch in the title line. Off, the default: FHEMWEB's buttons.
      */
     val appStyleControls: StateFlow<Boolean>
 

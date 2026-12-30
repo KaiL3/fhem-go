@@ -519,12 +519,15 @@ This is how FHEMWEB builds the controls of a device line
   a widget. It shows the FHEM icon of the instance, as for state icons, and
   keeps the command text as the description for TalkBack.
 
-With the setting "App-style controls" (off by default) the app deviates in
-the appearance ([UI/UX 5.6](05-ui-ux.md#56-mapping-fhem-widgets)): `on` and
-`off` in the same row, together with `toggle` if listed, appear as one
-switch, and the up, stop and down commands of a shutter as keys with icons.
+The app deviates in the appearance
+([UI/UX 5.4](05-ui-ux.md#54-tile-types)): the up, stop and down commands of a
+shutter are keys with icons, the target temperature of a thermostat has − and
++, and dimmers and shutters get a slider if `webCmd` has none. With the setting
+"App-style controls" (off by default,
+[UI/UX 5.6](05-ui-ux.md#56-mapping-fhem-widgets)), `on` and `off` in the same
+row, together with `toggle` if listed, appear as one switch.
 The commands sent stay the same `set <device> <entry>`; the switch sends
-`on` or `off` and never `toggle`. With the setting off, the app shows the
+`on` or `off` and never `toggle`. With the setting off, the app shows these
 buttons as FHEMWEB does. The look FHEM sets itself (`cmdIcon`, widgets such
 as `uzsuToggle`) applies either way.
 

@@ -15,6 +15,7 @@ import io.github.kail3.fhemgo.core.model.TileType
  */
 object FhemSymbols {
     val Add = symbol("add", "M12 5v14", "M5 12h14")
+    val Remove = symbol("remove", "M5 12h14")
     val Close = symbol("close", "M6 6l12 12", "M18 6L6 18")
     val Check = symbol("check", "M5 12.5l4.5 4.5L19 7")
     val ChevronRight = symbol("chevron_right", "M9 6l6 6-6 6")

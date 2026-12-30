@@ -49,7 +49,7 @@ on GitHub on 2026-12-23 under the new application ID; F-Droid follows
 | Event monitor | EVT-05 | S |  |
 | Global search | DEV-08 | S |  |
 | Overrides per device, including the precedence FHEM presentation or app automatic mapping | DEV-09 | S |  |
-| Controls by tile type where FHEM sets none ([UI 5.4](05-ui-ux.md#54-tile-types)): tap to switch, slider on the row and dragging on the 1×1 tile to dim, fill level, vertical slider for shutters, thermostat with − / + and a circular slider in the detail. Done: switches and dimmers; open: shutters and thermostats | DEV-04 | M | 🚧 |
+| Controls by tile type where FHEM sets none ([UI 5.4](05-ui-ux.md#54-tile-types)): tap to switch, slider on the row and dragging on the 1×1 tile to dim, fill level, keys and a position slider for shutters, thermostat with − / + and a circular slider in the detail | DEV-04 | M | ✅ |
 | Slider details ([UI 5.5](05-ui-ux.md#55-sliders)): value bubble, pulsing pending state with a mark for the last confirmed value, haptics, − / + in the detail, value lists such as `desired-temp` as a slider plus chips, gradient tracks for colour sliders | DEV-05 | M |  |
 | Room summary: temperature, active lights and open windows on the room cards and as chips in the room view ([UI 5.3.4](05-ui-ux.md#534-rooms-and-room-view)) | DEV-01 | S |  |
 | More FHEMWEB presentation: `showtime`, `devStateStyle`, `devStateIcon` in Perl form, the widgets `iconRadio`, `iconButtons` and `iconLabel` | DEV-13, DEV-04 | M |  |
