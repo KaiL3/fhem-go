@@ -99,6 +99,8 @@ fun DeviceScreen(
         }
         return
     }
+    // Without the header, the list would start with the commands and keep them at the top once it comes.
+    val header = presentation ?: return
     val runGet: (String, String) -> Unit = { command, argument ->
         scope.launch {
             val title = listOf(command, argument).filter { it.isNotEmpty() }.joinToString(" ")
@@ -110,16 +112,14 @@ fun DeviceScreen(
     }
 
     LazyColumn(modifier, contentPadding = PaddingValues(16.dp)) {
-        presentation?.let { header ->
-            item(key = "header") {
-                DeviceRow(
-                    presentation = header,
-                    pendingCommand = pending[name],
-                    enabled = enabled,
-                    onCommand = viewModel::send,
-                    onOpen = null,
-                )
-            }
+        item(key = "header") {
+            DeviceRow(
+                presentation = header,
+                pendingCommand = pending[name],
+                enabled = enabled,
+                onCommand = viewModel::send,
+                onOpen = null,
+            )
         }
 
         val sets = current.setCommands.sortedBy { it.name.lowercase() }
