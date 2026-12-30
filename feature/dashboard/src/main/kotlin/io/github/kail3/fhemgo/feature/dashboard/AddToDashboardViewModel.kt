@@ -50,7 +50,7 @@ class AddToDashboardViewModel @Inject constructor(
                     ?: return@withLock
                 val tiles = current.tilesOf(device)
                 if (tiles.isEmpty()) {
-                    repository.addTile(dashboard, TileContent.Device(device), tileSizeFor(device))
+                    repository.addTile(dashboard, TileContent.Device(device), devices.tileSizeFor(device))
                 } else {
                     tiles.forEach { repository.removeTile(it.id) }
                 }
@@ -63,20 +63,22 @@ class AddToDashboardViewModel @Inject constructor(
         viewModelScope.launch {
             changes.withLock {
                 val id = repository.create(name) ?: return@withLock
-                repository.addTile(id, TileContent.Device(device), tileSizeFor(device))
+                repository.addTile(id, TileContent.Device(device), devices.tileSizeFor(device))
             }
         }
     }
 
-    private suspend fun tileSizeFor(device: String): TileSize = defaultTileSize(
-        withTimeoutOrNull(PRESENTATION_TIMEOUT_MS) { devices.observePresentation(device, room = null).first() },
-    )
-
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
-        const val PRESENTATION_TIMEOUT_MS = 1_000L
     }
 }
+
+/** [defaultTileSize] for [device] as FHEM describes it now. */
+internal suspend fun DeviceRepository.tileSizeFor(device: String): TileSize = defaultTileSize(
+    withTimeoutOrNull(PRESENTATION_TIMEOUT_MS) { observePresentation(device, room = null).first() },
+)
+
+private const val PRESENTATION_TIMEOUT_MS = 1_000L
 
 /** The tiles of [device] on this dashboard; usually one. */
 internal fun Dashboard.tilesOf(device: String): List<DashboardTile> =

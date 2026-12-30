@@ -114,10 +114,11 @@ Studio. On Windows use `gradlew.bat` or run `./gradlew` from Git Bash.
 - **Tests:** JVM modules use JUnit 5 (Jupiter), Android modules JUnit 4.
   Turbine for flows, MockWebServer through `FakeFhemServer` for the
   protocol. Database tests in `core:data` run with Robolectric on an
-  in-memory Room database. Test doubles for `core:data` are in
-  `core/data/src/test/.../TestDoubles.kt`. Recorded FHEM data is loaded with
-  `Fixtures`. New behaviour comes with tests; a bug fix comes with a test
-  that fails without it.
+  in-memory Room database; Compose UI tests (`createComposeRule`, so far in
+  `core:designsystem`) run with Robolectric as well. Test doubles for
+  `core:data` are in `core/data/src/test/.../TestDoubles.kt`. Recorded FHEM
+  data is loaded with `Fixtures`. New behaviour comes with tests; a bug fix
+  comes with a test that fails without it.
 - **Lint:** the change must not add findings. Currently only the `app`
   module reports warnings, all known: newer library and AGP versions
   (`NewerVersionAvailable`, `AndroidGradlePluginVersion`) and
@@ -128,8 +129,9 @@ Studio. On Windows use `gradlew.bat` or run `./gradlew` from Git Bash.
   file with a schema change. `app.db` and `secrets.db` hold user data and need
   a migration; `cache.db` is rebuilt from FHEM and may be dropped. A new
   `app.db` version also needs a test in `AppDatabaseMigrationTest`.
-- **Devices:** there is no automated UI or screenshot test yet. Say so when
-  you hand over a UI change that was not tried on an emulator or device.
+- **Devices:** the screens have no automated UI test and there are no
+  screenshot tests yet. Say so when you hand over a UI change that was not
+  tried on an emulator or device.
 - **CI:** GitHub Actions run the same Gradle command for every push and pull
   request, plus an offline check of all links and anchors in the Markdown
   files ([architecture 3.14](docs/03-architecture.md#314-build-and-ci)).

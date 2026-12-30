@@ -21,8 +21,8 @@ android {
     defaultConfig {
         // Fixed once the app is published: a new ID would be a different app for Android.
         applicationId = "io.github.kail3.fhemgo"
-        versionCode = 5
-        versionName = "0.1.0"
+        versionCode = 6
+        versionName = "0.2.0"
     }
 
     androidResources {

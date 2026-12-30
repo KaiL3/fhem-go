@@ -139,10 +139,10 @@ internal class TileDragState(private val grid: LazyGridState, private val scope:
 internal data class TilePlace(val index: Int, val count: Int)
 
 /**
- * A tile in the edit mode (docs/05-ui-ux.md, 5.3.3): framed, with buttons to
- * change its size and to remove it below it. Its controls do not react; a long press
- * picks it up to move it. TalkBack offers the same as actions: earlier,
- * later, size and remove.
+ * A tile in the edit mode (docs/05-ui-ux.md, 5.3.3): framed, with buttons
+ * below it to change its size, to remove it and, with [onEdit], to change
+ * what it does. Its controls do not react; a long press picks it up to move
+ * it. TalkBack offers the same as actions, moving as earlier and later.
  */
 @Composable
 internal fun LazyGridItemScope.EditableTile(
@@ -155,6 +155,7 @@ internal fun LazyGridItemScope.EditableTile(
     onMove: (Int) -> Unit,
     onResize: () -> Unit,
     onRemove: () -> Unit,
+    onEdit: (() -> Unit)?,
     content: @Composable () -> Unit,
 ) {
     val dragged = drag.dragged == tile.id
@@ -163,15 +164,27 @@ internal fun LazyGridItemScope.EditableTile(
     val shape = MaterialTheme.shapes.extraLarge
     val earlier = stringResource(R.string.feature_dashboard_move_earlier)
     val later = stringResource(R.string.feature_dashboard_move_later)
+    val otherSize = tile.otherSize
     val resize = stringResource(
-        if (tile.size == TileSize.Small) R.string.feature_dashboard_widen else R.string.feature_dashboard_narrow,
+        when (otherSize) {
+            TileSize.Small -> R.string.feature_dashboard_make_small
+            TileSize.Wide -> R.string.feature_dashboard_make_wide
+            TileSize.Large -> R.string.feature_dashboard_make_large
+        },
     )
+    val resizeIcon = when {
+        otherSize == TileSize.Large -> FhemSymbols.ExpandMore
+        tile.shownSize == TileSize.Large -> FhemSymbols.ExpandLess
+        otherSize == TileSize.Wide -> FhemSymbols.Widen
+        else -> FhemSymbols.Narrow
+    }
+    val edit = stringResource(R.string.feature_dashboard_edit_command)
     val remove = stringResource(R.string.feature_dashboard_remove)
     val size = stringResource(
-        if (tile.size == TileSize.Small) {
-            R.string.feature_dashboard_size_small
-        } else {
-            R.string.feature_dashboard_size_wide
+        when (tile.shownSize) {
+            TileSize.Small -> R.string.feature_dashboard_size_small
+            TileSize.Wide -> R.string.feature_dashboard_size_wide
+            TileSize.Large -> R.string.feature_dashboard_size_large
         },
     )
     val placement = if (dragged) {
@@ -200,6 +213,7 @@ internal fun LazyGridItemScope.EditableTile(
                     action(earlier) { onMove(-1) }.takeIf { place.index > 0 },
                     action(later) { onMove(1) }.takeIf { place.index < place.count - 1 },
                     action(resize, onResize),
+                    onEdit?.let { action(edit, it) },
                     action(remove, onRemove),
                 )
             },
@@ -234,7 +248,8 @@ internal fun LazyGridItemScope.EditableTile(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            EditButton(if (tile.size == TileSize.Small) FhemSymbols.Widen else FhemSymbols.Narrow, resize, onResize)
+            EditButton(resizeIcon, resize, onResize)
+            if (onEdit != null) EditButton(FhemSymbols.Edit, edit, onEdit)
             EditButton(FhemSymbols.Close, remove, onRemove)
         }
     }

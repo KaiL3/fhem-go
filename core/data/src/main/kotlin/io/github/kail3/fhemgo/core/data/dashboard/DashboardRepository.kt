@@ -73,6 +73,9 @@ interface DashboardRepository {
     suspend fun moveTile(dashboard: DashboardId, id: DashboardTileId, toIndex: Int)
 
     suspend fun resizeTile(id: DashboardTileId, size: TileSize)
+
+    /** Changes what the tile shows, e.g. the command of a command tile; place and size stay. */
+    suspend fun changeTile(id: DashboardTileId, content: TileContent)
 }
 
 /** A tile that is yet to be added: what it shows and how large it is. */
@@ -146,6 +149,11 @@ class DatabaseDashboardRepository internal constructor(
     override suspend fun resizeTile(id: DashboardTileId, size: TileSize) =
         dao.resizeTile(id.value, size.columns, size.rows)
 
+    override suspend fun changeTile(id: DashboardTileId, content: TileContent) {
+        val stored = content.toStored()
+        dao.changeTile(id.value, stored.kind, stored.reference, stored.options)
+    }
+
     private fun DashboardEntity.toModel(tiles: List<DashboardTileEntity>) = Dashboard(
         id = DashboardId(id),
         name = name,
@@ -170,24 +178,32 @@ class DatabaseDashboardRepository internal constructor(
         options?.let { runCatching { json.decodeFromString(TileOptions.serializer(), it) }.getOrNull() }
 
     private fun TileContent.toEntity(id: String, dashboardId: String, size: TileSize): DashboardTileEntity {
-        val (kind, reference, options) = when (this) {
-            is TileContent.Device -> Triple(KIND_DEVICE, name, null)
-            is TileContent.Reading -> Triple(KIND_READING, device, TileOptions(reading = reading))
-            is TileContent.Chart -> Triple(KIND_CHART, plot, null)
-            is TileContent.Command -> Triple(KIND_COMMAND, command, TileOptions(label = label, confirm = confirm))
-        }
+        val stored = toStored()
         return DashboardTileEntity(
             id = id,
             dashboardId = dashboardId,
-            kind = kind,
-            reference = reference,
-            options = options?.let { json.encodeToString(TileOptions.serializer(), it) },
+            kind = stored.kind,
+            reference = stored.reference,
+            options = stored.options,
             // The DAO puts the tile at the end.
             position = 0,
             width = size.columns,
             height = size.rows,
         )
     }
+
+    private fun TileContent.toStored(): StoredContent = when (this) {
+        is TileContent.Device -> StoredContent(KIND_DEVICE, name)
+        is TileContent.Reading -> StoredContent(KIND_READING, device, TileOptions(reading = reading).toJson())
+        is TileContent.Chart -> StoredContent(KIND_CHART, plot)
+        is TileContent.Command ->
+            StoredContent(KIND_COMMAND, command, TileOptions(label = label, confirm = confirm).toJson())
+    }
+
+    private fun TileOptions.toJson(): String = json.encodeToString(TileOptions.serializer(), this)
+
+    /** The columns of a tile that say what it shows. */
+    private class StoredContent(val kind: String, val reference: String, val options: String? = null)
 
     /** Settings of a tile beyond its reference; unknown keys from newer versions are ignored. */
     @Serializable

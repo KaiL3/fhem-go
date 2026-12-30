@@ -146,7 +146,7 @@ warning colour, chart tile.*
 is *Start*. It shows the dashboards of the active instance as filter chips
 and the tiles of the chosen one, otherwise of the start dashboard, in a grid
 of two columns on phones and more on tablets (`GridCells.Adaptive`, at least
-148 dp per column). Device tiles exist in two sizes:
+148 dp per column). Every tile has two sizes. Device tiles:
 
 - **1×1:** compact tile with the state icon, the display name, the first
   room FHEMWEB shows and the first line of the state. A tap runs FHEMWEB's
@@ -155,10 +155,36 @@ of two columns on phones and more on tablets (`GridCells.Adaptive`, at least
   detail.
 - **2×1:** the row of the room view with all its controls.
 
-A device FHEM no longer has, e.g. after a rename, shows "Not found in FHEM"
-with *Remove*. Without a dashboard, or on a dashboard without devices, the
-tab explains what dashboards are for and how devices get there, and leads to
-the rooms; without a dashboard it also offers *Create dashboard*.
+The other kinds of tile:
+
+- **Reading** (1×1, 2×1): the device's display name, the reading, its value
+  shown large and its time, or its date if that is not today. A tap opens
+  the device detail.
+- **Chart** (2×1, 2×2): an SVG plot in its own time range with both axes and
+  a key for more than one line. It takes no gestures of its own, so the page
+  scrolls over it; a tap opens the chart with zoom and crosshair. The data
+  loads while the tile is on screen, at once and then every five minutes, in
+  manual mode with each new load of the devices. The last data stays when a
+  reload fails.
+- **Command** (1×1, 2×1): a name and one or more `set` commands separated by
+  `;`, e.g. a scene. A tap sends them, after a question if *Ask before
+  sending* is on; the tile shows that it is sending and then a check mark,
+  FHEM's error text appears as a message. Without a connection it does not
+  react. Commands other than `set` and Perl are refused
+  ([security 4.6](04-security.md#46-command-security)).
+
+A device, reading or plot FHEM no longer has, e.g. after a rename, shows "Not
+found in FHEM" with *Remove*. Without a dashboard, or on a dashboard without
+tiles, the tab explains what dashboards are for and how tiles get there, and
+leads to the rooms; without a dashboard it also offers *Create dashboard*, on
+an empty one *Add tile*.
+
+**Adding tiles (DSH-01):** *Add tile…* in the menu next to the chips and "＋"
+in the edit mode open a sheet with the four kinds. Devices, the readings of a
+device and plots are chosen from lists with a search by display name, name
+and room; devices in the room `hidden` appear only in a search. A command is
+entered in a dialog. The new tile goes to the end, and the page scrolls to
+it.
 
 **Adding devices (DSH-04):** a long press on a row of the room view, or the
 button *Add to dashboard* in the title bar of the device detail, opens a
@@ -172,8 +198,8 @@ can: the device has no controls, or only an on/off switch whose job
 FHEMWEB's icon command does on a tap. Every other device, e.g. one with a
 slider or shutter keys, gets 2×1.
 
-**Managing dashboards:** the menu next to the chips has *New dashboard…*,
-*Edit tiles*, *Rename…*, *Move left*, *Move right*, *Start page* and
+**Managing dashboards:** the menu next to the chips has *Add tile…*,
+*Edit tiles*, *New dashboard…*, *Rename…*, *Move left*, *Move right*, *Start page* and
 *Delete…* for the dashboard on screen; the moves are missing at the ends.
 *Start page* is checked on the dashboard the app opens on; unchecking it
 makes the room overview the start page again (DSH-03). Only the first
@@ -181,19 +207,16 @@ dashboard of an instance becomes its start page by itself. *Delete…* asks
 first; the tiles go with the dashboard, nothing changes in FHEM.
 
 **Edit mode (DSH-02):** *Edit tiles* frames every tile and puts two buttons
-on it: one switches between 1×1 and 2×1, the other removes the tile. The
+on it: one switches to the other size, the other removes the tile; a command
+tile has a third one to change its command. The
 tiles' own controls do not react. A long press picks a tile up; it follows
 the finger, the others make room, and the grid scrolls at its edges. A
 removed tile can be put back with *Undo* in the message that follows,
 also a tile "Not found in FHEM" removed outside the edit mode. *Done*, or
 the back key, ends the edit mode. TalkBack reads each tile with its size and
 offers *Move earlier*, *Move later*, the size and *Remove* as actions.
-Device tiles have the sizes 1×1 and 2×1; 2×2 is for the chart tiles to
-come. Nothing wiggles
+Nothing wiggles
 ([architecture 3.15](03-architecture.md#315-state-of-the-implementation-version-010)).
-
-Not done yet: tiles for readings, charts and commands, and the picker that
-adds them.
 
 ### 5.3.4 Rooms and room view
 
@@ -202,7 +225,10 @@ adds them.
 </p>
 
 - Room overview as cards with a summary (temperature, number of active
-  lights, open windows), as far as it can be derived from readings.
+  lights, open windows), as far as it can be derived from readings. So far
+  the cards count the devices and charts; a room with nothing but system devices
+  (such as *Unsorted* with `global` and the FHEMWEB instances) counts those,
+  which the room view shows in its collapsed *System* section.
 - Each card shows the room icon FHEMWEB shows in its menu (`roomIcons`,
   `ico<room>`, [2.8.6](02-fhem-interface.md#286-display-name-sorting-and-room-icons)),
   otherwise the app's room symbol.

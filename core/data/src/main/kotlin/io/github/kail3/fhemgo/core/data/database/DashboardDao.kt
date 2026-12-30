@@ -99,6 +99,9 @@ abstract class DashboardDao {
     @Query("UPDATE dashboard_tile SET width = :width, height = :height WHERE id = :id")
     abstract suspend fun resizeTile(id: String, width: Int, height: Int)
 
+    @Query("UPDATE dashboard_tile SET kind = :kind, reference = :reference, options = :options WHERE id = :id")
+    abstract suspend fun changeTile(id: String, kind: String, reference: String, options: String?)
+
     @Query("DELETE FROM dashboard_tile WHERE id = :id")
     abstract suspend fun deleteTile(id: String)
 

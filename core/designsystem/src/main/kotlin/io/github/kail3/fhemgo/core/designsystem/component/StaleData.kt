@@ -9,4 +9,4 @@ import androidx.compose.runtime.compositionLocalOf
 val LocalDataStale = compositionLocalOf { false }
 
 /** Opacity of tiles whose values are not live. */
-internal const val STALE_ALPHA = 0.6f
+const val STALE_ALPHA = 0.6f

@@ -281,6 +281,7 @@ private fun ScreenContent(
     when (screen) {
         Screen.Home -> DashboardScreen(
             onOpenDevice = { open(Screen.Device(it, room = null)) },
+            onOpenChart = { open(Screen.Chart(it)) },
             onShowRooms = { select(Screen.Rooms) },
         )
         Screen.Rooms -> RoomsScreen(onOpenRoom = { open(Screen.Room(it)) })

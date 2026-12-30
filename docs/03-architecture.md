@@ -121,7 +121,7 @@ different app for Android. The betas up to 0.1.0-beta.4 had
 | `feature:device` | Feature | Device detail |
 | `feature:charts` | Feature | Plot overview and chart screen |
 | `feature:settings` | Feature | Settings entry, export and import, about |
-| `feature:dashboard` | Feature | *Home* tab: the favourite dashboards of the instance with device tiles in 1×1 and 2×1, managing dashboards, the edit mode; the sheet *Add to dashboard* |
+| `feature:dashboard` | Feature | *Home* tab: the favourite dashboards of the instance with tiles for devices, readings, charts and commands, the picker that adds them, managing dashboards, the edit mode; the sheet *Add to dashboard* |
 | `feature:events`, `search` | Feature | Placeholders for phase 2, not part of the app yet |
 
 ## 3.4 Central components
@@ -146,7 +146,7 @@ different app for Android. The betas up to 0.1.0-beta.4 had
 | `SessionManager` | core:data | Holds the active `FhemSession`, creates a new one when the instance, its endpoints, user name or password change, runs it while the app is in the foreground and reconnects on network changes |
 | `ConnectionTester` | core:data | Connection test of the instance wizard: connect (reachability, TLS, login, CSRF), `jsonlist2`, event stream |
 | `DeviceRepository` | core:data | Devices and commands of the active instance for the feature modules; follows instance switches |
-| `DashboardRepository` | core:data | Favourite dashboards of the active instance with their tiles: create, rename, delete, order, start page, add, move, resize and remove tiles (DSH-01…04); follows instance switches |
+| `DashboardRepository` | core:data | Favourite dashboards of the active instance with their tiles: create, rename, delete, order, start page, add, change, move, resize and remove tiles (DSH-01…04); follows instance switches |
 | `CrashLog` | core:data | Writes uncaught exceptions to local text files without known secrets and keeps the newest five ([security 4.7](04-security.md#47-logging-and-privacy)) |
 | `FhemSession` | core:fhem | Runtime object of a connected instance: endpoint selection, connection state, backoff, `DeviceStore`, `SyncEngine` |
 | `EndpointSelector` | core:fhem | "Happy Eyeballs" over the endpoints of an instance |
@@ -645,7 +645,7 @@ layers around it.
 | Coil 3 with SVG decoder for FHEM icons | Own parser for FHEM's SVG icons (`SvgIconParser`), drawn as `ImageVector`, loaded through the session's OkHttp client | FHEM icons use a small SVG subset; no image library needed |
 | `CommandDispatcher` | Part of `SessionDeviceRepository` (send, pending state, feedback) | One place is enough for the MVP |
 | `plot_definition_cache` in Room | In-memory cache for 10 minutes per instance | Room table with the live updates of charts (CHT-06) |
-| Dashboard edit mode: tiles wiggle; "＋" opens a picker for devices, readings, charts and commands ([UI 5.3.3](05-ui-ux.md#533-home--dashboard)) | Framed tiles with buttons for size and removal, still; devices come through *Add to dashboard* in the room view and the device detail | No motion that bothers people who are sensitive to it; the picker comes with the other kinds of tile |
+| Dashboard edit mode: tiles wiggle; "＋" opens a picker for devices, readings, charts and commands ([UI 5.3.3](05-ui-ux.md#533-home--dashboard)) | Framed tiles with buttons for size and removal, still; the picker is also in the menu, devices come through *Add to dashboard* as well | No motion that bothers people who are sensitive to it |
 | LTTB for chart data | M4 per pixel column (see [Charts 6.5](06-charts.md#65-rendering)) | Exact peaks and steps, cheap enough for every frame |
 
 Still open from phase 0: Detekt/ktlint and screenshot tests.

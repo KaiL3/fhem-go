@@ -1,9 +1,12 @@
 package io.github.kail3.fhemgo.feature.dashboard
 
+import android.os.SystemClock
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.kail3.fhemgo.core.data.chart.ChartRepository
+import io.github.kail3.fhemgo.core.data.chart.ChartResult
 import io.github.kail3.fhemgo.core.data.dashboard.DashboardRepository
 import io.github.kail3.fhemgo.core.data.device.CommandResult
 import io.github.kail3.fhemgo.core.data.device.DeviceRepository
@@ -16,26 +19,36 @@ import io.github.kail3.fhemgo.core.model.DashboardTileId
 import io.github.kail3.fhemgo.core.model.DeviceCommand
 import io.github.kail3.fhemgo.core.model.DeviceOutline
 import io.github.kail3.fhemgo.core.model.DevicePresentation
+import io.github.kail3.fhemgo.core.model.Reading
 import io.github.kail3.fhemgo.core.model.RoomOutline
+import io.github.kail3.fhemgo.core.model.TileContent
 import io.github.kail3.fhemgo.core.model.TileSize
+import io.github.kail3.fhemgo.core.model.displayName
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * The favourite dashboards of the active instance with their device tiles;
+ * The favourite dashboards of the active instance with their tiles;
  * managing and arranging them (DSH-01…03).
  */
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val repository: DashboardRepository,
     private val devices: DeviceRepository,
+    charts: ChartRepository,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
 
@@ -59,6 +72,13 @@ class DashboardViewModel @Inject constructor(
 
     val pendingCommands: StateFlow<Map<String, DeviceCommand>> = devices.pendingCommands
 
+    private val chartTiles = ChartTileLoader(charts, devices.connectionState, SystemClock::elapsedRealtime)
+
+    private val progress = MutableStateFlow<Map<DashboardTileId, CommandProgress>>(emptyMap())
+
+    /** The command tiles that are sending their command or have just sent it. */
+    internal val commandProgress: StateFlow<Map<DashboardTileId, CommandProgress>> = progress.asStateFlow()
+
     private val feedbackChannel = Channel<CommandFeedback>(Channel.BUFFERED)
     val feedback: Flow<CommandFeedback> = feedbackChannel.receiveAsFlow()
 
@@ -70,12 +90,47 @@ class DashboardViewModel @Inject constructor(
     /** A dashboard is not a room: tiles show the device's plain display name. */
     fun presentation(name: String): Flow<DevicePresentation?> = devices.observePresentation(name, room = null)
 
+    /** [reading] of [device] with the name to show for the device; null while the device is unknown. */
+    internal fun reading(device: String, reading: String): Flow<ReadingValue?> = devices.observeDevice(device)
+        .map { it?.let { known -> ReadingValue(known.displayName(null), known.readings[reading]) } }
+        .distinctUntilChanged()
+
+    /** The data for a chart tile, loaded while the flow is collected; null until there is any. */
+    fun chart(tile: DashboardTileId, plot: String): Flow<ChartResult?> = chartTiles.observe(tile, plot)
+
     fun select(id: DashboardId) {
         savedState[KEY_SELECTED] = id.value
     }
 
     fun send(command: DeviceCommand) {
         viewModelScope.launch { devices.send(command).toFeedback()?.let { feedbackChannel.send(it) } }
+    }
+
+    /** Sends the command of a command tile, unless the last tap on it is still on its way. */
+    fun sendTileCommand(tile: DashboardTileId, content: TileContent.Command) {
+        if (progress.value[tile] == CommandProgress.Sending) return
+        progress.update { it + (tile to CommandProgress.Sending) }
+        viewModelScope.launch {
+            val feedback = devices.sendLine(content.command).toFeedback()
+            if (feedback == null) {
+                progress.update { it + (tile to CommandProgress.Sent) }
+                delay(SENT_MS)
+                // A second tap meanwhile has a progress of its own.
+                progress.update { if (it[tile] == CommandProgress.Sent) it - tile else it }
+            } else {
+                progress.update { it - tile }
+                feedbackChannel.send(feedback)
+            }
+        }
+    }
+
+    /** Adds a command tile at the end of [dashboard]. */
+    fun addCommand(dashboard: DashboardId, content: TileContent.Command) {
+        viewModelScope.launch { repository.addTile(dashboard, content, content.sizes.first()) }
+    }
+
+    fun changeCommand(tile: DashboardTileId, content: TileContent.Command) {
+        viewModelScope.launch { repository.changeTile(tile, content) }
     }
 
     /** Removes [tile] from [dashboard]; [undo] puts it back. */
@@ -100,9 +155,9 @@ class DashboardViewModel @Inject constructor(
         viewModelScope.launch { repository.moveTile(dashboard, tile, toIndex) }
     }
 
-    /** Switches a device tile between 1×1 and 2×1 (DSH-02). */
+    /** Switches a tile to the other one of its two sizes (DSH-02). */
     fun resizeTile(tile: DashboardTile) {
-        viewModelScope.launch { repository.resizeTile(tile.id, tile.size.toggled()) }
+        viewModelScope.launch { repository.resizeTile(tile.id, tile.otherSize) }
     }
 
     /** Moves the dashboard [by] places along the chips: -1 to the left, 1 to the right. */
@@ -134,6 +189,9 @@ class DashboardViewModel @Inject constructor(
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
+
+        /** How long a command tile shows that its command was sent. */
+        const val SENT_MS = 2_000L
         const val KEY_SELECTED = "selectedDashboard"
     }
 }
@@ -174,6 +232,20 @@ internal fun deviceTileState(
     presentation != null -> DeviceTileState.Shown(presentation)
     outlines.isNotEmpty() && name !in outlines -> DeviceTileState.Missing
     else -> DeviceTileState.Loading
+}
+
+/** A reading as its tile shows it; [reading] is null if the device does not have it. */
+internal data class ReadingValue(val deviceName: String, val reading: Reading?)
+
+/** What to call a tile: for TalkBack in the edit mode and when FHEM no longer has what it shows. */
+internal fun TileContent.label(outlines: Map<String, DeviceOutline>): String {
+    fun displayName(name: String) = outlines[name]?.displayName(null) ?: name
+    return when (this) {
+        is TileContent.Device -> displayName(name)
+        is TileContent.Reading -> "${displayName(device)}: $reading"
+        is TileContent.Chart -> displayName(plot)
+        is TileContent.Command -> label
+    }
 }
 
 /** The room shown on a 1×1 tile: the device's first room that FHEMWEB shows. */

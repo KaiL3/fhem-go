@@ -18,9 +18,9 @@
 
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="180" alt="Home tab with favourite devices">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="180" alt="A room with its devices">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="180" alt="Chart of temperature and humidity">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="180" alt="A room in the dark theme">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="180" alt="A room with its devices">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="180" alt="Chart of temperature and humidity">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" width="180" alt="A room in the dark theme">
 </p>
 
 FHEM Go talks to FHEMWEB, the web interface every FHEM installation already
@@ -41,8 +41,8 @@ start.
   attributes and internals.
 - **Charts:** your SVG plots drawn natively from the FileLog or DbLog data,
   with FHEM's time ranges, zoom, crosshair, legend and statistics.
-- **Dashboards:** your favourite devices on the *Home* tab, added by a long
-  press in a room and arranged in two sizes.
+- **Dashboards:** your favourite devices, single readings, charts and commands
+  such as scenes on the *Home* tab, arranged as you like.
 - **Several installations:** at home, at the holiday home, at the office;
   switching shows the last known state at once.
 - **Secure connection:** login through FHEM's `allowed` device, passwords
@@ -66,7 +66,7 @@ separate app: export the settings in the beta (*Settings*), import them in
 - **Obtainium:** add `https://github.com/KaiL3/fhem-go` in
   [Obtainium](https://github.com/ImranR98/Obtainium) to be told about
   updates; switch on *Include prereleases* to get the betas.
-- **F-Droid:** planned after version 0.1.0.
+- **F-Droid:** planned.
 
 All releases are signed with the same key. Its SHA-256 certificate
 fingerprint, for example for

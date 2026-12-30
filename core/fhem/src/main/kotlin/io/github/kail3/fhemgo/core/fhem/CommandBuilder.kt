@@ -22,6 +22,9 @@ object CommandBuilder {
     /** Set/get names follow the reading name rule (`goodReadingName`), e.g. `desired-temp`. */
     private val commandNamePattern = Regex("^[A-Za-z0-9._/-]+$")
 
+    /** `set <devspec> <value …>`; the devspec may name several devices, e.g. `Lamp,Socket` or `room=Kitchen`. */
+    private val setCommandPattern = Regex("^set\\s+[^\\s;{}]+\\s+\\S.*$")
+
     private val timestampPattern = Regex("^\\d{4}-\\d{2}-\\d{2}_\\d{2}:\\d{2}:\\d{2}$")
 
     fun set(device: String, command: String, vararg arguments: String): String =
@@ -38,6 +41,23 @@ object CommandBuilder {
         requireDeviceName(device)
         require(value.isNotBlank()) { "The value must not be empty" }
         return "set $device ${escapeValue(value)}"
+    }
+
+    /**
+     * The `set` commands of a line the user wrote for a command tile (DSH-01),
+     * separated by `;` as in FHEM; `;;` stands for a semicolon within a value
+     * and stays doubled. Anything but `set` is refused: other commands and
+     * Perl are left to the command console (docs/04-security.md, 4.6).
+     */
+    fun setCommands(line: String): List<String> {
+        require(line.none { it.isISOControl() }) { "Line breaks are not allowed in commands" }
+        val commands = line.replace(";;", ESCAPED_SEMICOLON)
+            .split(';')
+            .map { it.replace(ESCAPED_SEMICOLON, ";;").trim() }
+            .filter { it.isNotEmpty() }
+        require(commands.isNotEmpty()) { "The command must not be empty" }
+        require(commands.all { setCommandPattern.matches(it) }) { "Only set commands are allowed" }
+        return commands
     }
 
     /** `get <device> ?`: FHEM answers with the list of the device's get commands. */
@@ -85,4 +105,7 @@ object CommandBuilder {
         require('\n' !in value && '\r' !in value) { "Line breaks are not allowed in command values" }
         return value.replace(";", ";;")
     }
+
+    /** Stands for `;;` while a line is split; the line itself cannot contain it. */
+    private const val ESCAPED_SEMICOLON = "\u0000"
 }

@@ -407,6 +407,9 @@ Rules for the app's `CommandBuilder`:
   (`goodDeviceName`, the reading name rule) and are only taken from the known
   model.
 - In freely entered values, every `;` is doubled to `;;`.
+- The line of a dashboard's command tile may hold several commands separated
+  by `;` (`;;` within a value). Only `set <devspec> <value>` is accepted, so
+  a line can address several devices but do nothing else.
 - Line breaks in values are not sent (except for `textField-long`, where
   FHEMWEB's convention applies).
 - The app never assembles Perl expressions (`{…}`). The only exception is the

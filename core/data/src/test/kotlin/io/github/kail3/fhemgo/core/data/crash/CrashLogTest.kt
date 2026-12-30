@@ -114,6 +114,25 @@ class CrashLogTest {
         }
     }
 
+    @Test
+    fun `hands an uncaught exception on when the report cannot be written`() {
+        // A file where the folder should be: the report cannot be written.
+        directory.writeText("")
+        val original = Thread.getDefaultUncaughtExceptionHandler()
+        var handedOn: Throwable? = null
+        Thread.setDefaultUncaughtExceptionHandler { _, error -> handedOn = error }
+        try {
+            log.install()
+            val error = IllegalStateException("uncaught")
+
+            Thread.getDefaultUncaughtExceptionHandler()!!.uncaughtException(Thread("main"), error)
+
+            assertSame(error, handedOn)
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(original)
+        }
+    }
+
     private companion object {
         const val APP = "FHEM Go 0.1.0 (1)\nAndroid 14 (API 34), Test Device"
     }

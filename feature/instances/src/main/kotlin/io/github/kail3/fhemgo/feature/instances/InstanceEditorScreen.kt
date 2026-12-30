@@ -66,6 +66,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.kail3.fhemgo.core.data.session.ConnectionProblem
 import io.github.kail3.fhemgo.core.data.session.ConnectionTestResult
 import io.github.kail3.fhemgo.core.demo.DemoFhem
+import io.github.kail3.fhemgo.core.designsystem.component.maskPasswordForAccessibility
 import io.github.kail3.fhemgo.core.designsystem.icon.FhemSymbols
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -225,7 +226,8 @@ fun InstanceEditorScreen(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .semantics { contentType = ContentType.Password },
+                    .semantics { contentType = ContentType.Password }
+                    .maskPasswordForAccessibility(password, masked = !showPassword),
             )
         }
         // Offered for HTTPS only; still shown when on, so it can be switched off after the URL changed.

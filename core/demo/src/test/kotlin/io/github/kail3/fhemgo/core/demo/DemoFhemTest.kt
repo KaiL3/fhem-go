@@ -126,6 +126,17 @@ class DemoFhemTest {
     }
 
     @Test
+    fun `executes several commands and devices in one line`() = runTest {
+        assertEquals("", client.execute("set Kitchen_Light,LivingRoom_Light on; set Garden_Irrigation start 07:15"))
+        assertEquals("on", device("Kitchen_Light").state)
+        assertEquals("on", device("LivingRoom_Light").state)
+        assertEquals("07:15", device("Garden_Irrigation").readings.getValue("start").value)
+
+        assertEquals("Please define Nothing first", client.execute("set Nothing on; set Kitchen_Light off"))
+        assertEquals("off", device("Kitchen_Light").state)
+    }
+
+    @Test
     fun `a dimmer is on while its level is above zero`() = runTest {
         assertNull(client.set("LivingRoom_Light", "pct", "0"))
         assertEquals("off", device("LivingRoom_Light").state)

@@ -40,20 +40,20 @@ class TileOrderTest {
     }
 
     @Test
-    fun `finds the place among all tiles when some are not on screen`() {
-        // A chart tile the screen does not show yet stays at index 1.
-        val all = listOf(id("lamp"), id("chart"), id("socket"), id("shutter"))
-
-        assertEquals(3, targetIndex(all, ids(socket, shutter, lamp), id("lamp")))
-        assertEquals(0, targetIndex(all, ids(shutter, lamp, socket), id("shutter")))
-        assertEquals(2, targetIndex(all, ids(lamp, socket, shutter), id("socket")))
+    fun `switches a tile between the two sizes of its kind`() {
+        assertEquals(TileSize.Wide, lamp.otherSize)
+        assertEquals(TileSize.Small, lamp.copy(size = TileSize.Wide).otherSize)
+        val chart = DashboardTile(id("chart"), TileContent.Chart("SVG_Climate"), TileSize.Wide)
+        assertEquals(TileSize.Large, chart.otherSize)
+        assertEquals(TileSize.Wide, chart.copy(size = TileSize.Large).otherSize)
     }
 
     @Test
-    fun `switches a device tile between 1x1 and 2x1`() {
-        assertEquals(TileSize.Wide, TileSize.Small.toggled())
-        assertEquals(TileSize.Small, TileSize.Wide.toggled())
-        assertEquals(TileSize.Small, TileSize.Large.toggled())
+    fun `shows a size the content does not have as its smallest one`() {
+        assertEquals(TileSize.Small, lamp.copy(size = TileSize.Large).shownSize)
+        val chart = DashboardTile(id("chart"), TileContent.Chart("SVG_Climate"), TileSize.Small)
+        assertEquals(TileSize.Wide, chart.shownSize)
+        assertEquals(TileSize.Large, chart.otherSize)
     }
 
     private fun id(value: String) = DashboardTileId(value)

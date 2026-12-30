@@ -16,6 +16,10 @@
     <item quantity="one">%1$d chart</item>
     <item quantity="other">%1$d charts</item>
   </plurals>
+  <plurals name="feature_rooms_system_devices">
+    <item quantity="one">%1$d system device</item>
+    <item quantity="other">%1$d system devices</item>
+  </plurals>
   <string name="feature_rooms_hidden">Hidden</string>
   <string name="feature_rooms_color_action">Choose colour</string>
   <string name="feature_rooms_color_title">Colour of %1$s</string>

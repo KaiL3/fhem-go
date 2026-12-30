@@ -127,11 +127,13 @@ private fun RoomCard(room: RoomOutline, color: Long?, onClick: () -> Unit, onLon
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                val summary = buildList {
-                    add(pluralStringResource(R.plurals.feature_rooms_devices, room.deviceCount, room.deviceCount))
-                    if (room.charts.isNotEmpty()) {
-                        add(pluralStringResource(R.plurals.feature_rooms_charts, room.charts.size, room.charts.size))
+                val summary = room.cardCounts().map { (kind, count) ->
+                    val plural = when (kind) {
+                        RoomCount.Devices -> R.plurals.feature_rooms_devices
+                        RoomCount.Charts -> R.plurals.feature_rooms_charts
+                        RoomCount.System -> R.plurals.feature_rooms_system_devices
                     }
+                    pluralStringResource(plural, count, count)
                 }
                 Text(
                     summary.joinToString(" · "),
@@ -141,6 +143,21 @@ private fun RoomCard(room: RoomOutline, color: Long?, onClick: () -> Unit, onLon
             }
         }
     }
+}
+
+/** What a room card counts, in this order. */
+internal enum class RoomCount { Devices, Charts, System }
+
+/**
+ * The counts on a room card (docs/05-ui-ux.md, 5.3.4): devices and charts; the
+ * system devices only in a room without other devices, such as "Unsorted" with
+ * `global` and the FHEMWEB instances, so its card does not read "0 devices".
+ */
+internal fun RoomOutline.cardCounts(): List<Pair<RoomCount, Int>> = buildList {
+    if (deviceCount > 0) add(RoomCount.Devices to deviceCount)
+    if (charts.isNotEmpty()) add(RoomCount.Charts to charts.size)
+    if (deviceCount == 0 && system.isNotEmpty()) add(RoomCount.System to system.size)
+    if (isEmpty()) add(RoomCount.Devices to 0)
 }
 
 /** FHEMWEB's "Unsorted" room in the app's language; other rooms keep their FHEM name. */

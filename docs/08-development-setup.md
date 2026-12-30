@@ -178,7 +178,7 @@ table as well. As of December 2026, matched to each other:
 | OkHttp (with Okio 3.18.1) | 5.5.1 |
 | kotlinx.coroutines / kotlinx.serialization | 1.11.0 / 1.13.0 |
 | Tests: JUnit Jupiter / Turbine / MockWebServer | 6.1.3 / 1.2.1 / 5.5.1 |
-| Tests: Robolectric (database tests in `core:data`, with room-testing at the Room version) | 4.18.1 |
+| Tests: Robolectric (database tests in `core:data` with room-testing at the Room version, Compose UI tests in `core:designsystem` with ui-test from the Compose BOM) | 4.18.1 |
 | SDK | compileSdk 37.2, targetSdk 37 (Android 17), **minSdk 33 (Android 13)** |
 
 compileSdk 37.2 is needed because Compose 1.13 requires at least platform

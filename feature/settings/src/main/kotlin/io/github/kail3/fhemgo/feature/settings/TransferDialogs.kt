@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import io.github.kail3.fhemgo.core.data.transfer.ConfigTransfer
+import io.github.kail3.fhemgo.core.designsystem.component.maskPasswordForAccessibility
 import io.github.kail3.fhemgo.core.designsystem.icon.FhemSymbols
 
 /**
@@ -264,7 +265,8 @@ private fun PasswordField(
         },
         modifier = Modifier
             .fillMaxWidth()
-            .semantics { contentType = if (newPassword) ContentType.NewPassword else ContentType.Password },
+            .semantics { contentType = if (newPassword) ContentType.NewPassword else ContentType.Password }
+            .maskPasswordForAccessibility(state, masked = !visible),
     )
 }
 

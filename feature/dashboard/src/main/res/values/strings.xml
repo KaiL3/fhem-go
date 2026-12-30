@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="feature_dashboard_empty_title">No dashboard yet</string>
-  <string name="feature_dashboard_no_tiles_title">No devices on this dashboard</string>
-  <string name="feature_dashboard_empty_description">A dashboard shows your favourite devices together on one page. Press and hold a device in a room to add it.</string>
+  <string name="feature_dashboard_no_tiles_title">No tiles on this dashboard</string>
+  <string name="feature_dashboard_empty_description">A dashboard shows your favourite devices, readings, charts and commands together on one page. Press and hold a device in a room to add it, or choose “Add tile” in the menu of a dashboard.</string>
   <string name="feature_dashboard_show_rooms">Show rooms</string>
   <string name="feature_dashboard_missing">Not found in FHEM</string>
   <string name="feature_dashboard_remove">Remove</string>
@@ -29,10 +29,37 @@
   <string name="feature_dashboard_move_right">Move right</string>
   <string name="feature_dashboard_move_earlier">Move earlier</string>
   <string name="feature_dashboard_move_later">Move later</string>
-  <string name="feature_dashboard_widen">Make it 2×1</string>
-  <string name="feature_dashboard_narrow">Make it 1×1</string>
+  <string name="feature_dashboard_make_wide">Make it 2×1</string>
+  <string name="feature_dashboard_make_small">Make it 1×1</string>
+  <string name="feature_dashboard_make_large">Make it 2×2</string>
   <string name="feature_dashboard_size_small">1×1</string>
   <string name="feature_dashboard_size_wide">2×1</string>
+  <string name="feature_dashboard_size_large">2×2</string>
   <string name="feature_dashboard_tile_removed">Tile removed</string>
   <string name="feature_dashboard_undo">Undo</string>
+  <string name="feature_dashboard_add_tile">Add tile</string>
+  <string name="feature_dashboard_add_tile_menu">Add tile…</string>
+  <string name="feature_dashboard_back">Back</string>
+  <string name="feature_dashboard_search">Search</string>
+  <string name="feature_dashboard_nothing_found">Nothing found</string>
+  <string name="feature_dashboard_kind_device">Device</string>
+  <string name="feature_dashboard_kind_device_hint">State and controls</string>
+  <string name="feature_dashboard_kind_reading">Reading</string>
+  <string name="feature_dashboard_kind_reading_hint">A single value, shown large</string>
+  <string name="feature_dashboard_kind_chart">Chart</string>
+  <string name="feature_dashboard_kind_chart_hint">An SVG plot from FHEM</string>
+  <string name="feature_dashboard_kind_command">Command</string>
+  <string name="feature_dashboard_kind_command_hint">Sends set commands, e.g. a scene</string>
+  <string name="feature_dashboard_open_chart">Open chart</string>
+  <string name="feature_dashboard_chart_unsupported">The app cannot draw this plot itself.</string>
+  <string name="feature_dashboard_chart_failed">The data could not be loaded.</string>
+  <string name="feature_dashboard_new_command">New command</string>
+  <string name="feature_dashboard_edit_command">Change command</string>
+  <string name="feature_dashboard_command">Command</string>
+  <string name="feature_dashboard_command_example">set Lamp off; set Radio off</string>
+  <string name="feature_dashboard_command_hint">Only set commands, several separated by ;</string>
+  <string name="feature_dashboard_command_confirm">Ask before sending</string>
+  <string name="feature_dashboard_command_question">Send “%1$s” to FHEM?</string>
+  <string name="feature_dashboard_command_sending">Sending</string>
+  <string name="feature_dashboard_command_sent">Sent</string>
 </resources>

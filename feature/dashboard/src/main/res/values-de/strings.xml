@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="feature_dashboard_empty_title">Noch kein Dashboard</string>
-  <string name="feature_dashboard_no_tiles_title">Keine Geräte auf diesem Dashboard</string>
-  <string name="feature_dashboard_empty_description">Ein Dashboard zeigt deine Lieblingsgeräte zusammen auf einer Seite. Halte ein Gerät in einem Raum gedrückt, um es hinzuzufügen.</string>
+  <string name="feature_dashboard_no_tiles_title">Keine Kacheln auf diesem Dashboard</string>
+  <string name="feature_dashboard_empty_description">Ein Dashboard zeigt deine Lieblingsgeräte, Readings, Diagramme und Befehle zusammen auf einer Seite. Halte ein Gerät in einem Raum gedrückt, um es hinzuzufügen, oder wähle im Menü eines Dashboards „Kachel hinzufügen“.</string>
   <string name="feature_dashboard_show_rooms">Räume anzeigen</string>
   <string name="feature_dashboard_missing">In FHEM nicht gefunden</string>
   <string name="feature_dashboard_remove">Entfernen</string>
@@ -29,10 +29,37 @@
   <string name="feature_dashboard_move_right">Nach rechts verschieben</string>
   <string name="feature_dashboard_move_earlier">Nach vorne verschieben</string>
   <string name="feature_dashboard_move_later">Nach hinten verschieben</string>
-  <string name="feature_dashboard_widen">Auf 2×1 vergrößern</string>
-  <string name="feature_dashboard_narrow">Auf 1×1 verkleinern</string>
+  <string name="feature_dashboard_make_wide">Auf 2×1 ändern</string>
+  <string name="feature_dashboard_make_small">Auf 1×1 ändern</string>
+  <string name="feature_dashboard_make_large">Auf 2×2 ändern</string>
   <string name="feature_dashboard_size_small">1×1</string>
   <string name="feature_dashboard_size_wide">2×1</string>
+  <string name="feature_dashboard_size_large">2×2</string>
   <string name="feature_dashboard_tile_removed">Kachel entfernt</string>
   <string name="feature_dashboard_undo">Rückgängig</string>
+  <string name="feature_dashboard_add_tile">Kachel hinzufügen</string>
+  <string name="feature_dashboard_add_tile_menu">Kachel hinzufügen…</string>
+  <string name="feature_dashboard_back">Zurück</string>
+  <string name="feature_dashboard_search">Suchen</string>
+  <string name="feature_dashboard_nothing_found">Nichts gefunden</string>
+  <string name="feature_dashboard_kind_device">Gerät</string>
+  <string name="feature_dashboard_kind_device_hint">Zustand und Bedienung</string>
+  <string name="feature_dashboard_kind_reading">Reading</string>
+  <string name="feature_dashboard_kind_reading_hint">Ein einzelner Wert in groß</string>
+  <string name="feature_dashboard_kind_chart">Diagramm</string>
+  <string name="feature_dashboard_kind_chart_hint">Ein SVG-Plot aus FHEM</string>
+  <string name="feature_dashboard_kind_command">Befehl</string>
+  <string name="feature_dashboard_kind_command_hint">Sendet set-Befehle, z. B. eine Szene</string>
+  <string name="feature_dashboard_open_chart">Diagramm öffnen</string>
+  <string name="feature_dashboard_chart_unsupported">Diesen Plot kann die App nicht selbst zeichnen.</string>
+  <string name="feature_dashboard_chart_failed">Die Daten konnten nicht geladen werden.</string>
+  <string name="feature_dashboard_new_command">Neuer Befehl</string>
+  <string name="feature_dashboard_edit_command">Befehl ändern</string>
+  <string name="feature_dashboard_command">Befehl</string>
+  <string name="feature_dashboard_command_example">set Lampe off; set Radio off</string>
+  <string name="feature_dashboard_command_hint">Nur set-Befehle, mehrere mit ; getrennt</string>
+  <string name="feature_dashboard_command_confirm">Vor dem Senden nachfragen</string>
+  <string name="feature_dashboard_command_question">„%1$s“ an FHEM senden?</string>
+  <string name="feature_dashboard_command_sending">Wird gesendet</string>
+  <string name="feature_dashboard_command_sent">Gesendet</string>
 </resources>

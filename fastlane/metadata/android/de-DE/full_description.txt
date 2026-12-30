@@ -3,6 +3,7 @@ Eine native Android-App für FHEM, den Open-Source-Server für die Hausautomatio
 Funktionen
 • Mehrere FHEM-Installationen, Wechsel mit zwei Tipps; der letzte bekannte Stand ist sofort zu sehen
 • Räume und Gruppen so, wie FHEMWEB sie zeigt, mit FHEMs Raumsymbolen und Farben nach Wahl
+• Eigene Dashboards mit Kacheln für Geräte, einzelne Readings, Diagramme und Befehle wie Szenen, frei angeordnet
 • Gerätekacheln mit FHEMs eigener Darstellung: stateFormat, devStateIcon, webCmd, widgetOverride
 • Schalter, Schieberegler, Auswahllisten und freie Befehle; der neue Wert erscheint sofort und wird von FHEM bestätigt
 • Live-Aktualisierung über WebSocket oder Long Polling, automatischer Neuaufbau und Abgleich der Verbindung

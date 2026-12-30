@@ -78,6 +78,11 @@ Selectable per instance ("additionally protect credentials"):
   `ContentType.Password`), so that password managers such as KeePassDX or
   Bitwarden can fill it in.
 - Show toggle (eye), hidden by default.
+- While the password is hidden, accessibility services get one bullet per
+  character instead of the password (`maskPasswordForAccessibility` in
+  `core:designsystem`). Compose's secure text fields mark the node as a
+  password, but would hand out the plain text; Android's own password fields
+  hand out the masked text as well. A shown password keeps its text.
 
 ## 4.3 Transport security
 
@@ -273,6 +278,11 @@ needs this, because the app moves to a new application ID
 
 - Commands are built exclusively by the `CommandBuilder`
   ([rules](02-fhem-interface.md#27-sending-commands)).
+- **Command tiles** on a dashboard hold a line the user wrote. The
+  `CommandBuilder` splits it at `;` as FHEM does and sends it only if every
+  part is a `set` command; anything else (`shutdown`, `delete`, `{Perl}`) is
+  refused, both when the tile is edited and when it is sent, so a tile from
+  an imported file cannot do more either.
 - The **command console** is switched off for new instances and has to be
   enabled deliberately in the instance settings.
 - **Confirmation for critical devices:** per device, "Confirm before

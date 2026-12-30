@@ -126,7 +126,7 @@ class FakeFhemServer(
     val requests: List<FakeRequest> get() = recordedRequests.toList()
 
     /** Event streams currently open, WebSocket and long poll. */
-    val openEventStreams: Int get() = streams.size
+    val openEventStreams: Int get() = streams.count { it.isOpen }
 
     /**
      * Serves HTTPS, by default with the self-signed certificate of
@@ -166,7 +166,7 @@ class FakeFhemServer(
         streams.forEach { it.send(lines.toList()) }
     }
 
-    /** Ends every open stream from the server side. */
+    /** Ends every stream from the server side, also one whose response is still on its way. */
     fun closeEventStreams() {
         streams.forEach { it.close() }
     }
@@ -244,19 +244,23 @@ class FakeFhemServer(
             return response(200).setHeader("Content-Type", "text/html; charset=UTF-8").body(body).build()
         }
 
-        private fun webSocketResponse(): MockResponse =
-            response(101).webSocketUpgrade(WebSocketEventStream()).build()
+        private fun webSocketResponse(): MockResponse {
+            val stream = WebSocketEventStream()
+            streams += stream
+            return response(101).webSocketUpgrade(stream).build()
+        }
 
-        private fun longPollResponse(): MockResponse =
-            response(200)
+        private fun longPollResponse(): MockResponse {
+            val stream = LongPollEventStream()
+            streams += stream
+            return response(200)
                 .removeHeader("Content-Length")
                 .setHeader("Content-Type", "application/octet-stream; charset=UTF-8")
                 .socketHandler(
                     object : SocketHandler {
                         // No Content-Length: the body ends when the connection closes, as in FW_initInform.
                         override fun handle(socket: Socket) {
-                            val stream = LongPollEventStream()
-                            streams += stream
+                            stream.started = true
                             // The client sends nothing after its request: end of input means it left.
                             thread(isDaemon = true, name = "FakeFhemServer long-poll watcher") {
                                 try {
@@ -278,6 +282,7 @@ class FakeFhemServer(
                     },
                 )
                 .build()
+        }
 
         /** Every response carries the token header, as FHEMWEB's `$FW_headerlines` do. */
         private fun response(code: Int): MockResponse.Builder {
@@ -302,22 +307,39 @@ class FakeFhemServer(
         ).toString()
     }
 
+    /**
+     * A stream is registered when the request is dispatched, before its
+     * response goes out, as FHEMWEB registers the client in the same call
+     * that answers it: whatever a test pushes or closes once the client saw
+     * the response reaches the client. MockWebServer only starts the server
+     * side after it has sent the response, so a stream keeps what comes
+     * earlier until then.
+     */
     private interface EventStream {
+        /** True while the server side runs, until either side ends the stream. */
+        val isOpen: Boolean
         fun send(lines: List<String>)
         fun close()
     }
 
     /** FHEMWEB sends the initial block as one frame and every later notification as its own frame. */
     private inner class WebSocketEventStream : WebSocketListener(), EventStream {
-        @Volatile
+        private val lock = Any()
         private var socket: WebSocket? = null
+        private val pending = mutableListOf<String>()
+        private var closeRequested = false
+
+        override val isOpen: Boolean get() = synchronized(lock) { socket != null && !closeRequested }
 
         override fun onOpen(webSocket: WebSocket, response: Response) {
-            socket = webSocket
-            // Registered first, so that events pushed after the client saw the initial block arrive.
-            streams += this
-            val initial = initialEventLines
-            if (initial.isNotEmpty()) webSocket.send(initial.joinToString("") { "$it\n" })
+            synchronized(lock) {
+                socket = webSocket
+                val initial = initialEventLines
+                if (initial.isNotEmpty()) webSocket.send(initial.joinToString("") { "$it\n" })
+                pending.forEach { webSocket.send(it) }
+                pending.clear()
+                if (closeRequested) webSocket.close(NORMAL_CLOSURE, CLOSE_REASON)
+            }
         }
 
         override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
@@ -334,12 +356,24 @@ class FakeFhemServer(
         }
 
         override fun send(lines: List<String>) {
-            if (lines.isNotEmpty()) socket?.send(lines.joinToString("") { "$it\n" })
+            if (lines.isEmpty()) return
+            val frame = lines.joinToString("") { "$it\n" }
+            synchronized(lock) {
+                val open = socket
+                if (open != null) {
+                    open.send(frame)
+                } else if (!closeRequested) {
+                    pending.add(frame)
+                }
+            }
         }
 
         override fun close() {
             streams -= this
-            socket?.close(NORMAL_CLOSURE, "FHEM restart")
+            synchronized(lock) {
+                closeRequested = true
+                socket?.close(NORMAL_CLOSURE, CLOSE_REASON)
+            }
         }
     }
 
@@ -347,13 +381,19 @@ class FakeFhemServer(
         private val queue = LinkedBlockingQueue<List<String>>()
 
         @Volatile
+        var started = false
+
+        @Volatile
         private var ended = false
 
+        override val isOpen: Boolean get() = started && !ended
+
+        /** Writes the initial block, then every notification pushed until the stream ends, also before [started]. */
         fun pump(sink: BufferedSink) {
             sink.writeLines(initialEventLines)
-            while (!ended && !closed) {
-                val lines = queue.poll(POLL_MILLIS, TimeUnit.MILLISECONDS) ?: continue
-                sink.writeLines(lines)
+            while (true) {
+                val lines = queue.poll(POLL_MILLIS, TimeUnit.MILLISECONDS)
+                if (lines != null) sink.writeLines(lines) else if (ended || closed) break
             }
         }
 
@@ -375,6 +415,7 @@ class FakeFhemServer(
     private companion object {
         const val CSRF_HEADER = "X-FHEM-csrfToken"
         const val NORMAL_CLOSURE = 1000
+        const val CLOSE_REASON = "FHEM restart"
         const val POLL_MILLIS = 20L
         const val HEX_RADIX = 16
 

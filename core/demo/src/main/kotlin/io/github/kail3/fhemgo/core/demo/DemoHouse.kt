@@ -88,13 +88,27 @@ internal class DemoHouse(
         stream
     }
 
-    /** Executes a FHEM command and returns FHEM's answer; empty means success. */
-    fun execute(command: String, language: String): String {
-        // CommandBuilder doubles a ';' inside values, as FHEM expects.
-        val parts = command.trim().replace(";;", ";").split(Regex("\\s+"))
+    /**
+     * Executes a line of FHEM commands, separated by `;`, and returns FHEM's
+     * answers; empty means success. `;;` is a semicolon within a value.
+     */
+    fun execute(line: String, language: String): String = line.replace(";;", ESCAPED_SEMICOLON)
+        .split(';')
+        .map { it.replace(ESCAPED_SEMICOLON, ";").trim() }
+        .filter { it.isNotEmpty() }
+        .map { executeCommand(it, language) }
+        .filter { it.isNotEmpty() }
+        .joinToString("\n")
+
+    private fun executeCommand(command: String, language: String): String {
+        val parts = command.split(Regex("\\s+"))
         return when (parts[0]) {
             "jsonlist2" -> jsonList2(parts.getOrNull(1), language)
-            "set" -> if (parts.size < 2) "Usage: set <name> <type-dependent-options>" else set(parts[1], parts.drop(2)).orEmpty()
+            "set" -> if (parts.size < 2) {
+                "Usage: set <name> <type-dependent-options>"
+            } else {
+                parts[1].split(',').mapNotNull { set(it, parts.drop(2)) }.joinToString("\n")
+            }
             "get" -> if (parts.size < 2) "Usage: get <name> <type-dependent-options>" else get(parts[1], parts.drop(2))
             else -> "Unknown command ${parts[0]}, try help."
         }
@@ -418,6 +432,8 @@ internal class DemoHouse(
 
         val FAST_TICK: Duration = Duration.ofSeconds(1)
         val SLOW_TICK: Duration = Duration.ofSeconds(30)
+        /** Stands for `;;` while a line of commands is split. */
+        const val ESCAPED_SEMICOLON = "\u0000"
         const val MILLIS_PER_SECOND = 1000L
         const val SECONDS_PER_MINUTE = 60.0
         const val SECONDS_PER_HOUR = 3600.0

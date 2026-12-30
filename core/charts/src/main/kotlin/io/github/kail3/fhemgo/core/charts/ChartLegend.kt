@@ -75,6 +75,26 @@ fun ChartLegend(
     }
 }
 
+/** Line names with their samples and nothing to tap, for a chart on a dashboard tile. */
+@Composable
+fun ChartKey(data: ChartData, modifier: Modifier = Modifier) {
+    val palette = chartPalette()
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        data.definition.lines.forEachIndexed { index, line ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                LineSwatch(line, palette.color(line.colorSlot), Modifier.size(width = 16.dp, height = 8.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    lineTitle(data, index),
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
 /** Minimum, maximum, average and last value of each visible line in the visible window. */
 @Composable
 fun ChartStatistics(
