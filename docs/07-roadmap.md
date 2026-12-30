@@ -128,9 +128,12 @@ on GitHub on 2026-12-23 under the new application ID; F-Droid follows
 
 Version 0.1.0 was released on GitHub on 2026-12-23 under the application ID
 `io.github.kail3.fhemgo`, after four betas from 2026-12-18 on
-([maintenance 9.4](09-maintenance.md#94-releases)). Then:
+([maintenance 9.4](09-maintenance.md#94-releases)). Version 0.2.0 followed on
+2026-12-30 with the first package of phase 2: dashboard tiles for readings,
+charts and commands (DSH-01, DSH-02). Then:
 
-1. **F-Droid.** The metadata for `fdroiddata` are written for 0.1.0, with
+1. **F-Droid.** The metadata for `fdroiddata` are written for 0.1.0 and move
+   to the current version before the request. They use
    reproducible builds: F-Droid builds the app itself, compares it with the
    signed APK of the GitHub release and publishes that one, so users can
    switch between both channels. A rebuild of beta 3 on Windows
