@@ -95,6 +95,26 @@ class NumberSliderTest {
     }
 
     @Test
+    fun `shows the colour temperature in kelvin, however the device counts it`() {
+        value = "366"
+        show(WidgetSpec.ColorSlider(ColorChannel.COLOR_TEMPERATURE, 153.0, 1.0, 500.0))
+
+        compose.onNodeWithText("2730 K").assertIsDisplayed()
+        setTo(1f)
+        compose.onNodeWithText("2000 K").assertIsDisplayed()
+        // The device still gets mired.
+        assertEquals("500", sent.single().arguments.single())
+    }
+
+    @Test
+    fun `leaves a colour temperature in kelvin as it is`() {
+        value = "2725"
+        show(WidgetSpec.ColorSlider(ColorChannel.COLOR_TEMPERATURE, 2000.0, 1.0, 6500.0))
+
+        compose.onNodeWithText("2725 K").assertIsDisplayed()
+    }
+
+    @Test
     fun `colours the track from the lowest to the highest value`() {
         val kelvin = trackColors(WidgetSpec.ColorSlider(ColorChannel.COLOR_TEMPERATURE, 2000.0, 10.0, 6500.0))
         val mired = trackColors(WidgetSpec.ColorSlider(ColorChannel.COLOR_TEMPERATURE, 154.0, 1.0, 500.0))

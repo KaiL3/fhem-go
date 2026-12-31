@@ -61,7 +61,7 @@ import kotlin.math.roundToInt
  * when the finger is lifted. Until the device confirms it, the handle stays
  * at the new value and pulses, and a thin mark shows the confirmed one.
  *
- * @param shownMax the end of the range as it is shown, if the device counts in other steps; the sent value stays.
+ * @param shownValue turns a value into the one shown, if the device counts in another unit; the sent value stays.
  * @param trackColors the colours the values stand for, along the track; null for a plain track.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -76,7 +76,7 @@ internal fun NumberSlider(
     pendingValue: String? = null,
     isPercent: Boolean = false,
     unit: String = "",
-    shownMax: Double? = null,
+    shownValue: ((Double) -> Int)? = null,
     trackColors: List<Color>? = null,
 ) {
     if (scale == null) return
@@ -97,8 +97,12 @@ internal fun NumberSlider(
     val isWaiting = dragged == null && waiting != null
 
     val shownUnit = if (isPercent) " %" else unit
-    val end = if (isPercent) PERCENT.takeIf { scale.max != it } else shownMax
-    val text = (end?.let { (position * it).roundToInt().toString() } ?: scale.textAt(position)) + shownUnit
+    val shown = when {
+        isPercent && scale.max != PERCENT -> (position * PERCENT).roundToInt()
+        isPercent -> null
+        else -> shownValue?.invoke(scale.toValue(position))
+    }
+    val text = (shown?.toString() ?: scale.textAt(position)) + shownUnit
     val stepCount = if (scale.step > 0 && !scale.logarithmic) {
         ((scale.max - scale.min) / scale.step).roundToInt() - 1
     } else {
@@ -228,10 +232,25 @@ private fun ColorTrack(colors: List<Color>, enabled: Boolean) {
 /** The colours of a `colorpicker` slider from its lowest to its highest value; null for the brightness. */
 internal fun trackColors(spec: WidgetSpec.ColorSlider): List<Color>? = when (spec.channel) {
     // Mired count the other way round than kelvin: low values are cold.
-    ColorChannel.COLOR_TEMPERATURE -> if (spec.max < MAX_MIRED) WARM_TO_COLD.reversed() else WARM_TO_COLD
+    ColorChannel.COLOR_TEMPERATURE -> if (spec.isMired) WARM_TO_COLD.reversed() else WARM_TO_COLD
     ColorChannel.HUE -> HUES
     ColorChannel.BRIGHTNESS -> null
 }
+
+/**
+ * How a value of a `colorpicker` slider is shown if the device counts in a unit
+ * few people know: mired in kelvin, the steps of a hue in degrees. Null if it is shown as it is.
+ */
+internal fun shownValue(spec: WidgetSpec.ColorSlider): ((Double) -> Int)? = when {
+    // Rounded to tens: one mired is between 4 and 40 kelvin.
+    spec.isMired -> { mired -> (KELVIN_TIMES_MIRED / mired.coerceAtLeast(1.0) / 10).roundToInt() * 10 }
+    // Hue lamps count from 0 to 65535.
+    spec.channel == ColorChannel.HUE && spec.max > FULL_CIRCLE -> { hue -> (hue / spec.max * FULL_CIRCLE).roundToInt() }
+    else -> null
+}
+
+private val WidgetSpec.ColorSlider.isMired: Boolean
+    get() = channel == ColorChannel.COLOR_TEMPERATURE && max < MAX_MIRED
 
 /** The colour of the track at [value]; null for a plain track. */
 internal fun trackColorAt(spec: WidgetSpec.ColorSlider, value: Double): Color? {
@@ -249,6 +268,9 @@ private val HUES = listOf(Color.Red, Color.Yellow, Color.Green, Color.Cyan, Colo
 private const val MAX_TICKED_STEPS = 20
 private const val MAX_SNAPPED_STEPS = 100
 private const val MAX_MIRED = 1000
+/** Kelvin = 1,000,000 / mired, and the other way round. */
+private const val KELVIN_TIMES_MIRED = 1_000_000.0
+private const val FULL_CIRCLE = 360.0
 private const val PERCENT = 100.0
 private const val SENT_MS = 1_000L
 private const val DRAGGED_TEXT_SCALE = 1.5f

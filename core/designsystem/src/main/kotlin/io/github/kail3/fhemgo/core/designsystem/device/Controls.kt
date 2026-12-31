@@ -356,12 +356,11 @@ fun WidgetControl(
             label, value, spec.valueScale(), enabled, onSend, modifier, pendingValue, isPercent,
             trackColors = trackColors(spec),
             unit = when (spec.channel) {
-                ColorChannel.COLOR_TEMPERATURE -> if (spec.max < 1000) " mired" else " K"
+                ColorChannel.COLOR_TEMPERATURE -> " K"
                 ColorChannel.BRIGHTNESS -> ""
                 ColorChannel.HUE -> "°"
             },
-            // Some modules count the hue in their own steps, such as 0 to 65535 of Hue lamps.
-            shownMax = FULL_CIRCLE.takeIf { spec.channel == ColorChannel.HUE && spec.max > FULL_CIRCLE },
+            shownValue = shownValue(spec),
         )
         is WidgetSpec.Select -> SelectControl(label, spec.options, value, enabled, onSend, modifier)
         is WidgetSpec.Toggle -> ToggleControl(label, spec, value, enabled, onSend, modifier)
@@ -620,7 +619,6 @@ fun SendButton(onClick: () -> Unit, enabled: Boolean) {
     Button(onClick = onClick, enabled = enabled) { Text(stringResource(R.string.designsystem_send)) }
 }
 
-private const val FULL_CIRCLE = 360.0
 private const val DISABLED_DOT_ALPHA = 0.38f
 
 /** An outlined button that keeps its contrast on an active tile (see [TileColors]). */
