@@ -56,6 +56,7 @@
   <string name="feature_dashboard_new_command">Neuer Befehl</string>
   <string name="feature_dashboard_edit_command">Befehl ändern</string>
   <string name="feature_dashboard_command">Befehl</string>
+  <string name="feature_dashboard_command_name_hint">Optional; ohne Namen zeigt die Kachel den Befehl</string>
   <string name="feature_dashboard_command_example">set Lampe off; set Radio off</string>
   <string name="feature_dashboard_command_hint">Nur set-Befehle, mehrere mit ; getrennt</string>
   <string name="feature_dashboard_command_confirm">Vor dem Senden nachfragen</string>

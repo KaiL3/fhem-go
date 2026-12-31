@@ -40,8 +40,11 @@ sealed interface TileContent {
     /** A plot, i.e. an SVG device of FHEM. */
     data class Chart(val plot: String) : TileContent
 
-    /** A command the user defined, e.g. a scene; [confirm] asks before it is sent. */
-    data class Command(val label: String, val command: String, val confirm: Boolean) : TileContent
+    /** A command the user defined, e.g. a scene; [label] can be empty, [confirm] asks before it is sent. */
+    data class Command(val label: String, val command: String, val confirm: Boolean) : TileContent {
+        /** What the tile shows: its name, without one the command. */
+        val title: String get() = label.ifEmpty { command }
+    }
 }
 
 /** Size of a tile in grid units (DSH-02); a phone shows two columns. */

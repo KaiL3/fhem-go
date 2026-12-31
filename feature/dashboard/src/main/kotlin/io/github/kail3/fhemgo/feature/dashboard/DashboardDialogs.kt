@@ -103,7 +103,7 @@ internal fun DeleteDashboardDialog(name: String, onConfirm: () -> Unit, onDismis
 }
 
 /**
- * Asks for the name and the `set` commands of a command tile (DSH-01), for a
+ * Asks for the `set` commands of a command tile (DSH-01) and, if the user wants one, its name, for a
  * new one or, with [initial], to change one.
  */
 @Composable
@@ -133,6 +133,7 @@ internal fun CommandTileDialog(
                     value = label,
                     onValueChange = { if (it.length <= MAX_DASHBOARD_NAME_LENGTH) label = it },
                     label = { Text(stringResource(R.string.feature_dashboard_name)) },
+                    supportingText = { Text(stringResource(R.string.feature_dashboard_command_name_hint)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Sentences,
@@ -181,11 +182,9 @@ internal fun CommandTileDialog(
     )
 }
 
-/** The command tile as entered; null without a name or if [command] is not a line of `set` commands. */
-internal fun commandContent(label: String, command: String, confirm: Boolean): TileContent.Command? {
-    val name = dashboardName(label) ?: return null
-    return if (isSetCommandLine(command)) TileContent.Command(name, command.trim(), confirm) else null
-}
+/** The command tile as entered, with or without a name; null if [command] is not a line of `set` commands. */
+internal fun commandContent(label: String, command: String, confirm: Boolean): TileContent.Command? =
+    if (isSetCommandLine(command)) TileContent.Command(label.trim(), command.trim(), confirm) else null
 
 /** The name as entered, without spaces around it; null if nothing is left. */
 internal fun dashboardName(input: String): String? = input.trim().takeIf { it.isNotEmpty() }

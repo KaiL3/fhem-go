@@ -1,6 +1,7 @@
 package io.github.kail3.fhemgo.feature.dashboard
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -144,16 +145,16 @@ internal fun CommandTile(
                 CommandProgress.Sending -> CircularProgressIndicator(Modifier.size(ICON_SIZE), strokeWidth = 3.dp)
                 CommandProgress.Sent -> Icon(FhemSymbols.Check, contentDescription = null, Modifier.size(ICON_SIZE))
             }
-            Column(Modifier.padding(top = 8.dp)) {
-                TileTitle(content.label)
-                TileDetail(content.command)
+            Box(Modifier.padding(top = 8.dp)) {
+                TileTitle(content.title, maxLines = 3)
             }
         }
     }
     if (asking) {
         AlertDialog(
             onDismissRequest = { asking = false },
-            title = { Text(content.label) },
+            // Without a name, the question itself says it all.
+            title = content.label.takeIf { it.isNotEmpty() }?.let { { Text(it) } },
             text = { Text(stringResource(R.string.feature_dashboard_command_question, content.command)) },
             confirmButton = {
                 TextButton(
@@ -232,8 +233,8 @@ private fun TileCard(
 }
 
 @Composable
-private fun TileTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+private fun TileTitle(text: String, maxLines: Int = 2) {
+    Text(text, style = MaterialTheme.typography.titleSmall, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
 }
 
 @Composable

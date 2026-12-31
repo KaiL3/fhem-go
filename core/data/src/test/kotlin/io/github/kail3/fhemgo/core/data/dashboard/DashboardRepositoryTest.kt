@@ -101,8 +101,9 @@ class DashboardRepositoryTest {
             TileContent.Reading("Outdoor", "temperature"),
             TileContent.Chart("SVG_Outdoor"),
             TileContent.Command("Evening", "set Scene evening", confirm = true),
+            TileContent.Command("", "set Scene night", confirm = false),
         )
-        val sizes = listOf(TileSize.Small, TileSize.Small, TileSize.Large, TileSize.Wide)
+        val sizes = listOf(TileSize.Small, TileSize.Small, TileSize.Large, TileSize.Wide, TileSize.Small)
 
         contents.zip(sizes).forEach { (content, size) -> repository.addTile(dashboard, content, size) }
 

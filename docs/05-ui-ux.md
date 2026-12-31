@@ -166,8 +166,8 @@ The other kinds of tile:
   loads while the tile is on screen, at once and then every five minutes, in
   manual mode with each new load of the devices. The last data stays when a
   reload fails.
-- **Command** (1×1, 2×1): a name and one or more `set` commands separated by
-  `;`, e.g. a scene. A tap sends them, after a question if *Ask before
+- **Command** (1×1, 2×1): one or more `set` commands separated by `;`, e.g. a
+  scene. The tile shows its name, or the commands if it has none. A tap sends them, after a question if *Ask before
   sending* is on; the tile shows that it is sending and then a check mark,
   FHEM's error text appears as a message. Without a connection it does not
   react. Commands other than `set` and Perl are refused

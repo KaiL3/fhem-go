@@ -244,7 +244,7 @@ internal fun TileContent.label(outlines: Map<String, DeviceOutline>): String {
         is TileContent.Device -> displayName(name)
         is TileContent.Reading -> "${displayName(device)}: $reading"
         is TileContent.Chart -> displayName(plot)
-        is TileContent.Command -> label
+        is TileContent.Command -> title
     }
 }
 

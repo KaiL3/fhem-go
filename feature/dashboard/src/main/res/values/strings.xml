@@ -56,6 +56,7 @@
   <string name="feature_dashboard_new_command">New command</string>
   <string name="feature_dashboard_edit_command">Change command</string>
   <string name="feature_dashboard_command">Command</string>
+  <string name="feature_dashboard_command_name_hint">Optional; without a name, the tile shows the command</string>
   <string name="feature_dashboard_command_example">set Lamp off; set Radio off</string>
   <string name="feature_dashboard_command_hint">Only set commands, several separated by ;</string>
   <string name="feature_dashboard_command_confirm">Ask before sending</string>

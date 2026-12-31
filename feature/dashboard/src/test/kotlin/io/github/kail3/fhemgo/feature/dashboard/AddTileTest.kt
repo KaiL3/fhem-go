@@ -33,12 +33,15 @@ class AddTileTest {
     }
 
     @Test
-    fun `takes a command only with a name and set commands`() {
+    fun `takes only set commands, with or without a name`() {
         assertEquals(
             TileContent.Command("Evening", "set Lamp off; set Socket off", confirm = true),
             commandContent(" Evening ", " set Lamp off; set Socket off ", confirm = true),
         )
-        assertNull(commandContent(" ", "set Lamp off", confirm = false))
+        assertEquals(
+            TileContent.Command("", "set Lamp off", confirm = false),
+            commandContent(" ", "set Lamp off", confirm = false),
+        )
         assertNull(commandContent("Evening", "", confirm = false))
         assertNull(commandContent("Evening", "set Lamp off; shutdown", confirm = false))
     }
@@ -51,6 +54,7 @@ class AddTileTest {
         assertEquals("ceiling light: power", TileContent.Reading("Lamp", "power").label(outlines))
         assertEquals("Climate", TileContent.Chart("SVG_Climate").label(outlines))
         assertEquals("Evening", TileContent.Command("Evening", "set Lamp off", false).label(outlines))
+        assertEquals("set Lamp off", TileContent.Command("", "set Lamp off", false).label(outlines))
         // Gone from FHEM: only the name is left.
         assertEquals("Renamed: power", TileContent.Reading("Renamed", "power").label(outlines))
     }
