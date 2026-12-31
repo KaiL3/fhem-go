@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -230,6 +231,14 @@ internal fun trackColors(spec: WidgetSpec.ColorSlider): List<Color>? = when (spe
     ColorChannel.COLOR_TEMPERATURE -> if (spec.max < MAX_MIRED) WARM_TO_COLD.reversed() else WARM_TO_COLD
     ColorChannel.HUE -> HUES
     ColorChannel.BRIGHTNESS -> null
+}
+
+/** The colour of the track at [value]; null for a plain track. */
+internal fun trackColorAt(spec: WidgetSpec.ColorSlider, value: Double): Color? {
+    val colors = trackColors(spec) ?: return null
+    val position = (spec.valueScale() ?: return null).toPosition(value) * colors.lastIndex
+    val index = position.toInt().coerceAtMost(colors.lastIndex - 1)
+    return lerp(colors[index], colors[index + 1], position - index)
 }
 
 private val WARM_TO_COLD =

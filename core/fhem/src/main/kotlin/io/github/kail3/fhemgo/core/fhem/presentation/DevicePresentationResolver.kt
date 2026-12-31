@@ -1,6 +1,7 @@
 package io.github.kail3.fhemgo.core.fhem.presentation
 
 import io.github.kail3.fhemgo.core.fhem.WidgetSpecParser
+import io.github.kail3.fhemgo.core.model.ColorChannel
 import io.github.kail3.fhemgo.core.model.CommandSymbol
 import io.github.kail3.fhemgo.core.model.Control
 import io.github.kail3.fhemgo.core.model.Device
@@ -476,10 +477,16 @@ object DevicePresentationResolver {
             isCurrent = entry.trim().equals(state, ignoreCase = true),
             icon = icons[entry.trim()],
             caption = caption,
-            color = words.getOrNull(1)?.takeIf {
-                words.size == 2 && set?.widget is WidgetSpec.ColorPicker && HEX_COLOR.matches(it)
-            },
+            colorSpec = set?.widget?.takeIf { words.size == 2 && it.hasColor(words[1]) },
         )
+    }
+
+    /** Whether [value] stands for a colour in this widget: a colour code, a colour temperature or a hue. */
+    private fun WidgetSpec.hasColor(value: String): Boolean = when (this) {
+        is WidgetSpec.ColorPicker -> HEX_COLOR.matches(value)
+        is WidgetSpec.ColorSlider ->
+            channel != ColorChannel.BRIGHTNESS && value.toDoubleOrNull()?.let { it in min..max } == true
+        else -> false
     }
 
     /** Detection order of docs/05-ui-ux.md, 5.4. */

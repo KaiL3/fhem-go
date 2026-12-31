@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -100,6 +101,16 @@ class NumberSliderTest {
 
         assertEquals(kelvin, mired?.reversed())
         assertNull(trackColors(WidgetSpec.ColorSlider(ColorChannel.BRIGHTNESS, 0.0, 1.0, 100.0)))
+    }
+
+    @Test
+    fun `gives a fixed value the colour it has on the track`() {
+        val mired = WidgetSpec.ColorSlider(ColorChannel.COLOR_TEMPERATURE, 154.0, 1.0, 500.0)
+        val hue = WidgetSpec.ColorSlider(ColorChannel.HUE, 0.0, 1.0, 360.0)
+
+        assertEquals(trackColors(mired)?.first(), trackColorAt(mired, 154.0))
+        assertEquals(trackColors(mired)?.last(), trackColorAt(mired, 500.0))
+        assertEquals(Color.Green, trackColorAt(hue, 120.0))
     }
 
     /** Applies the changes, which nothing else does while the clock stands still, and draws them. */

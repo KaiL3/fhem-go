@@ -122,8 +122,8 @@ sealed interface Control {
         val symbol: CommandSymbol? = null,
         val icon: StateIcon? = null,
         override val caption: String? = null,
-        /** The fixed colour the command sets, such as `rgb ff0000`, as six hex digits. */
-        val color: String? = null,
+        /** The colour widget of the command if it sets a fixed colour, such as `rgb ff0000` or `ct 370`. */
+        val colorSpec: WidgetSpec? = null,
     ) : Control
 
     /**

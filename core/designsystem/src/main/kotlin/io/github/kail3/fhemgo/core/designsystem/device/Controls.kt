@@ -236,7 +236,7 @@ private fun CommandButton(
     val onClick = { onCommand(button.command) }
     when {
         button.icon != null || button.symbol != null -> IconKey(button, label, enabled, onClick, modifier)
-        button.color != null -> ColorKey(button.color, label, enabled, onClick, modifier)
+        button.colorSpec != null -> ColorKey(fixedColor(button), label, enabled, onClick, modifier)
         button.isCurrent -> FilledTonalButton(
             onClick = onClick,
             enabled = enabled,
@@ -247,10 +247,20 @@ private fun CommandButton(
     }
 }
 
+/** The colour a command such as `rgb ff0000` or `ct 370` sets, the latter as on the track of its slider. */
+private fun fixedColor(button: Control.Button): Color? {
+    val value = button.command.arguments.singleOrNull()
+    return when (val spec = button.colorSpec) {
+        is WidgetSpec.ColorPicker -> colorOf(value)
+        is WidgetSpec.ColorSlider -> value?.toDoubleOrNull()?.let { trackColorAt(spec, it) }
+        else -> null
+    }
+}
+
 /** A round key with a dot in the fixed colour it sets; [description] is read by TalkBack. */
 @Composable
 private fun ColorKey(
-    color: String?,
+    color: Color?,
     description: String,
     enabled: Boolean,
     onClick: () -> Unit,
@@ -262,7 +272,7 @@ private fun ColorKey(
         modifier = modifier.semantics { contentDescription = description },
         border = outlinedButtonBorder(enabled),
     ) {
-        val dot = colorOf(color) ?: Color.Transparent
+        val dot = color ?: Color.Transparent
         Box(
             Modifier.size(24.dp)
                 .background(if (enabled) dot else dot.copy(alpha = DISABLED_DOT_ALPHA), CircleShape),

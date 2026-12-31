@@ -3,6 +3,7 @@ package io.github.kail3.fhemgo.core.fhem.presentation
 import io.github.kail3.fhemgo.core.fhem.JsonList2Parser
 import io.github.kail3.fhemgo.core.fhem.WidgetSpecParser
 import io.github.kail3.fhemgo.core.model.ColorChannel
+import io.github.kail3.fhemgo.core.model.ColorModel
 import io.github.kail3.fhemgo.core.model.CommandSymbol
 import io.github.kail3.fhemgo.core.model.Control
 import io.github.kail3.fhemgo.core.model.Device
@@ -737,11 +738,20 @@ class PresentationTest {
         val row = DevicePresentationResolver.resolve(
             synthetic(
                 "on:noArg off:noArg rgb:colorpicker,RGB ct:colorpicker,CT,154,1,500",
-                attributes = mapOf("webCmd" to "rgb:rgb ff0000:ct 490:rgb random"),
+                attributes = mapOf("webCmd" to "rgb:rgb ff0000:ct 490:rgb random:ct 6500"),
             ),
         ).controlRows.first()
 
         assertInstanceOf(Control.Widget::class.java, row[0])
-        assertEquals(listOf("ff0000", null, null), row.drop(1).map { (it as Control.Button).color })
+        assertEquals(
+            listOf(
+                WidgetSpec.ColorPicker(ColorModel.RGB),
+                WidgetSpec.ColorSlider(ColorChannel.COLOR_TEMPERATURE, 154.0, 1.0, 500.0),
+                null,
+                // Outside the range, the colour would be wrong.
+                null,
+            ),
+            row.drop(1).map { (it as Control.Button).colorSpec },
+        )
     }
 }

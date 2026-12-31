@@ -307,7 +307,7 @@
         "group": { "en": "Lights", "de": "Licht" },
         "setList": "on off pct:slider,0,1,100 rgb:colorpicker,RGB ct:colorpicker,CT,2000,10,6500 hue:colorpicker,HUE,0,1,65535",
         "readingList": "pct rgb ct hue",
-        "webCmd": "rgb:rgb FF0000:rgb DEFF26:rgb 0000FF:ct:hue"
+        "webCmd": "rgb:rgb FF0000:rgb DEFF26:rgb 0000FF:ct 2100:ct 2700:ct 4000:ct 6000:ct:hue"
       },
       "readings": { "state": "on", "pct": "80", "rgb": "FFC799", "ct": "3200", "hue": "38229" }
     },

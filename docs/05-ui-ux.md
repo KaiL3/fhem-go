@@ -526,7 +526,7 @@ device row (room view) this means:
 | Tap on the icon | Command of the `devStateIcon` rule (with a widget → bottom sheet, `noFhemwebLink` → no action) › toggle on `on`/`off` |
 | Name | `alias_<room>` › `alias` › device name |
 | State | `showtime` → "3 min ago" › `STATE` (can be multi-line, all lines are shown); colour from `devStateIcon`/`devStateStyle`; hidden with `hideState` |
-| Controls | `webCmd` with `webCmdLabel` and `cmdIcon` › module `webCmd` › FHEMWEB default › automatic tile type; the target of a thermostat, a switch or the shutter keys sit at the end of the title line. A colour is a button with a dot beside the other buttons, without its code; a fixed colour such as `rgb ff0000` is a round key with a dot, whose command only TalkBack reads; a dimmer or shutter without a level slider gets one below ([5.4](#54-tile-types)) |
+| Controls | `webCmd` with `webCmdLabel` and `cmdIcon` › module `webCmd` › FHEMWEB default › automatic tile type; the target of a thermostat, a switch or the shutter keys sit at the end of the title line. A colour is a button with a dot beside the other buttons, without its code; a fixed colour such as `rgb ff0000`, `ct 370` or `hue 120` is a round key with a dot, whose command only TalkBack reads; a dimmer or shutter without a level slider gets one below ([5.4](#54-tile-types)) |
 | Tap on the row | Device detail |
 
 Further rules:

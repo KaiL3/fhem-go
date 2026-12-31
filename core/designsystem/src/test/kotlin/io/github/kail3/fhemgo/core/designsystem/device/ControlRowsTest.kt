@@ -54,7 +54,8 @@ class ControlRowsTest {
     @Test
     fun `a fixed colour is a dot that sends its command`() {
         val red = DeviceCommand("Lamp", "rgb", listOf("ff0000"))
-        show(listOf(on, Control.Button("rgb ff0000", red, isCurrent = false, color = "ff0000")))
+        val picker = WidgetSpec.ColorPicker(ColorModel.RGB)
+        show(listOf(on, Control.Button("rgb ff0000", red, isCurrent = false, colorSpec = picker)))
 
         compose.onNodeWithText("rgb ff0000", useUnmergedTree = true).assertDoesNotExist()
         compose.onNodeWithContentDescription("rgb ff0000").performClick()
