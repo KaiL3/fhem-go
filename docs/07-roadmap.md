@@ -52,6 +52,7 @@ on GitHub on 2026-12-23 under the new application ID; F-Droid follows
 | Controls by tile type where FHEM sets none ([UI 5.4](05-ui-ux.md#54-tile-types)): tap to switch, slider on the row and dragging on the 1×1 tile to dim, fill level, keys and a position slider for shutters, thermostat with − / + and a circular slider in the detail | DEV-04 | M | ✅ |
 | Slider details ([UI 5.5](05-ui-ux.md#55-sliders)): pulsing pending state with a mark for the last confirmed value, larger value while dragging, haptics, readable names, number lists as sliders, gradient tracks for colour sliders. Done; open: − / + for dimmers in the detail, value lists with `off`/`on` as a slider plus chips outside thermostats | DEV-05 | M | 🚧 |
 | Option to add sliders for colour temperature and hue to lamps whose `webCmd` has none; off by default, because `webCmd` is the user's choice | DEV-04 | S |  |
+| Short error messages: only the first part of FHEM's answer, such as `Unknown argument opened`; the list of allowed commands after `choose one of` on request, because it covers half the screen | DEV-07 | S |  |
 | Room summary: temperature, active lights and open windows on the room cards and as chips in the room view ([UI 5.3.4](05-ui-ux.md#534-rooms-and-room-view)) | DEV-01 | S |  |
 | More FHEMWEB presentation: `showtime`, `devStateStyle`, `devStateIcon` in Perl form, the widgets `iconRadio`, `iconButtons` and `iconLabel` | DEV-13, DEV-04 | M |  |
 | Colour picker, time, multiple choice | DEV-10 | M |  |
