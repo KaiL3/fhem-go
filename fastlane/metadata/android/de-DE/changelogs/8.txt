@@ -1,0 +1,7 @@
+Verbessert:
+- Dashboard: Der Name einer Befehlskachel ist optional; sie zeigt den Namen, sonst den Befehl.
+- Feste Farben im webCmd, z. B. rgb ff0000 oder ct 370, erscheinen als Farbpunkte.
+
+Behoben:
+- Die Tastatur konnte Befehle beim Tippen verändern, z. B. pct in PCT.
+- Der Farbton mancher Lampen stand in Rohwerten statt in Grad da.

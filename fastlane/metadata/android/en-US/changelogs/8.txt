@@ -1,0 +1,7 @@
+Improved:
+- Dashboard: the name of a command tile is optional; the tile shows the name or else the command.
+- Fixed colours in webCmd, e.g. rgb ff0000 or ct 370, appear as dots.
+
+Fixed:
+- The keyboard could change commands while typing, e.g. pct to PCT.
+- The hue of some lamps was shown in raw steps instead of degrees.
