@@ -154,7 +154,7 @@ private fun TextInput(value: String?, enabled: Boolean, onSend: (String) -> Unit
             onValueChange = { text = it },
             label = { Text(stringResource(R.string.feature_device_value)) },
             singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Send),
             keyboardActions = KeyboardActions(onSend = { if (enabled) send() }),
             modifier = Modifier.weight(1f),
         )

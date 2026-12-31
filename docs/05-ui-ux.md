@@ -478,7 +478,7 @@ implements them as a component family of their own (`FhemSlider`).
 | Value list / `select` with > 4 entries | Dropdown menu (exposed dropdown); evenly spaced number lists → slider |
 | `multiple`, `multiple-strict` | Bottom sheet with filter chips |
 | `time` | Material 3 time picker (dialog) |
-| `textField`, `textFieldNL` | Text field with a send button |
+| `textField`, `textFieldNL` | Text field with a send button, without auto-correction |
 | `textField-long` | Bottom sheet with a multi-line text field |
 | `colorpicker,RGB/HSV/HSVp` | Bottom sheet with colour wheel, brightness slider and favourite colours |
 | `colorpicker,CT/BRI/HUE` | Gradient slider |

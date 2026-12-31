@@ -34,6 +34,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import io.github.kail3.fhemgo.core.designsystem.component.VerbatimTextInput
 import io.github.kail3.fhemgo.core.data.device.isSetCommandLine
 import io.github.kail3.fhemgo.core.model.TileContent
 import io.github.kail3.fhemgo.core.designsystem.R as DesignR
@@ -139,22 +140,24 @@ internal fun CommandTileDialog(
                     ),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedTextField(
-                    value = command,
-                    // Pasted lines become one: FHEM separates commands by semicolons only.
-                    onValueChange = { command = it.replace('\n', ' ') },
-                    label = { Text(stringResource(R.string.feature_dashboard_command)) },
-                    placeholder = { Text(stringResource(R.string.feature_dashboard_command_example)) },
-                    supportingText = { Text(stringResource(R.string.feature_dashboard_command_hint)) },
-                    isError = invalid,
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.None,
-                        autoCorrectEnabled = false,
-                        imeAction = ImeAction.Done,
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                VerbatimTextInput {
+                    OutlinedTextField(
+                        value = command,
+                        // Pasted lines become one: FHEM separates commands by semicolons only.
+                        onValueChange = { command = it.replace('\n', ' ') },
+                        label = { Text(stringResource(R.string.feature_dashboard_command)) },
+                        placeholder = { Text(stringResource(R.string.feature_dashboard_command_example)) },
+                        supportingText = { Text(stringResource(R.string.feature_dashboard_command_hint)) },
+                        isError = invalid,
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.None,
+                            autoCorrectEnabled = false,
+                            imeAction = ImeAction.Done,
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 Row(
                     Modifier
                         .fillMaxWidth()

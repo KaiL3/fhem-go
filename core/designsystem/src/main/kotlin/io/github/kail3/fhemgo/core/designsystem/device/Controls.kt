@@ -502,7 +502,10 @@ private fun TextDialog(label: String?, value: String?, multiline: Boolean, onDis
                 onValueChange = { text = it },
                 singleLine = !multiline,
                 minLines = if (multiline) 4 else 1,
-                keyboardOptions = KeyboardOptions(imeAction = if (multiline) ImeAction.Default else ImeAction.Send),
+                keyboardOptions = KeyboardOptions(
+                    autoCorrectEnabled = false,
+                    imeAction = if (multiline) ImeAction.Default else ImeAction.Send,
+                ),
                 keyboardActions = KeyboardActions(onSend = { onSend(text) }),
                 modifier = Modifier.fillMaxWidth(),
             )
