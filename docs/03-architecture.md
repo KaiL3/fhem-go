@@ -475,7 +475,7 @@ Like FHEMWEB, so that users find their familiar structure:
 | Login rejected | `401` | The instance's login dialog |
 | CSRF | `400` | Fetch the token again, repeat once, then show the error |
 | Command not permitted | Error text from `allowed` | Notice with an explanation of `allowedCommands` |
-| Module error | Non-empty response to `set` | Snackbar with the text, reset the slider |
+| Module error | Non-empty response to `set` | Snackbar with the text, reset the slider. Of a long `Unknown argument …, choose one of …` only the first part; the button *Commands* opens the list. FHEM finds the list by the same wording (`getAllSets` in `fhem.pl`) |
 | Parser error | Exception in the parser | Skip the entry, log it, show the rest |
 
 ## 3.11 Performance
